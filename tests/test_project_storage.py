@@ -19,12 +19,14 @@ class HubTransport:
 
     def request(self, method, url, **kwargs):
         kwargs.pop("timeout", None)
+        kwargs.pop("stream", None)
         kwargs["follow_redirects"] = kwargs.pop("allow_redirects", True)
         if "data" in kwargs:
             kwargs["content"] = kwargs.pop("data")
         result = self.api.request(method, url, **kwargs)
         response = requests.Response()
         response.status_code, response._content = result.status_code, result.content
+        response._content_consumed = True
         response.headers, response.url = dict(result.headers), str(result.url)
         return response
 
@@ -505,6 +507,7 @@ def test_sync_real_graph_example_then_explicit_server_build(storage, tmp_path):
     assert any(issue["code"] == "coordinate_mismatch" and issue["severity"] == "warning"
                for issue in warning_report["issues"])
     assert json.loads(compiled.read_text())["build_report"]["issues"] == warning_report["issues"]
+    assert (local / "compiled_scenario.json").read_bytes() == compiled.read_bytes()
 
 
 def test_sdk_never_uploads_session_credentials_even_when_listed(sync_project):

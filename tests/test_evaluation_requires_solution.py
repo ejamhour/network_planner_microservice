@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 import pytest
-from app.routes_planning import _evaluation_payload, _solution_response
+from app.planning_support import _evaluation_payload, _solution_response
 
 
 def test_evaluation_rejects_unsolved_planner_before_serializing_initial_state():

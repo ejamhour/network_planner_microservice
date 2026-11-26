@@ -27,11 +27,13 @@ class UserRuntime:
         self._next_pool_number = 0
         self._pool_lock = asyncio.Lock()
         self.planning_scenarios = {}
+        self.project_equipment = None
         self.project_lock = asyncio.Lock()
         self.active_project = None
         self.candidate_options = {}
         self.planning_runs = {}
         self.active_project_source = None
+        self.active_compiled_hash = None
         self.project_cleanup_pending = False
         self.planning_planners = {}
         self.mesh_planners = {}
@@ -79,6 +81,16 @@ class UserRuntime:
                     del self.geo_pools[key]
                 raise
             return pool
+
+    async def cancel_mesh_jobs(self) -> None:
+        """Record orderly interruption before closing owned feature resources."""
+        import asyncio
+        tasks = [state.get("task") for state in self.mesh_progress.values()]
+        tasks = [task for task in tasks if task is not None and not task.done()]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     async def close_geo_pools(self) -> None:
         """Close owned pools; retain failed cleanup for inspection and retry."""

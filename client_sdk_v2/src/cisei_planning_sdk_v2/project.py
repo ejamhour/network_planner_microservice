@@ -22,8 +22,12 @@ class ProjectChoiceRequired(ValueError):
     """An interface or agent must choose resume/new; the SDK never calls input()."""
     choices = ("resume", "new")
 
-    def __init__(self, project_id, server_url):
+    def __init__(self, project_id, server_url, *, closed=False):
         self.project_id, self.server_url = project_id, server_url
+        if closed:
+            self.choices = ("new",)
+            super().__init__(f"This folder belongs to explicitly closed project {project_id}. Choose mode='new', sync inputs and restore saved artifacts.")
+            return
         super().__init__(f"This folder has saved metadata for remote project {project_id} at {server_url}. Choose mode='resume' or mode='new'.")
 
 
@@ -50,9 +54,18 @@ class Project:
     def scenario_path(self):
         return self.path / "scenario.toml"
 
+    @cached_property
+    def _outputs(self):
+        from .output_delivery import OutputDelivery
+        return OutputDelivery(self)
+
+    def recover_operation(self, operation_id):
+        """Retry delivery of a recorded operation without rerunning its planner."""
+        return self._outputs.recover(operation_id)
+
     def sync(self, *, files=None):
         """Explicitly upload inputs without validation, compilation or planning."""
-        from .project_sync import sync_project
+        from .project_lifecycle import sync_project
         return sync_project(self, files=files)
 
     def validate(self):
@@ -61,36 +74,36 @@ class Project:
         Does not sync local changes or compile. Inspect report['valid'] and
         report['issues']; transport/authentication failures remain exceptions.
         """
-        return self._client._request(
-            "post", f"/projects/{self.project_id}/validate",
-            headers={"X-Project-Token": self._recovery_token},
-        )["data"]
+        return self._outputs.request("post", "validate")
+
+    def restore(self, *, source_project_id=None, archive=None):
+        """Restore saved generated files into new storage after explicit input sync."""
+        from .project_lifecycle import restore_project
+        return restore_project(self, source_project_id=source_project_id, archive=archive)
+
+    def status(self, *, include_runtime=True):
+        """Inspect storage and, when already connected, this worker's prerequisites."""
+        return self._outputs.request("get", "status", worker=include_runtime and self._client.user_id is not None)
 
 
     def build(self):
         """Compile uploaded inputs remotely; return errors/warnings as report data.
 
         No implicit upload or planning. Failed builds preserve the previous
-        compiled artifact; successful builds replace it on the server.
+        compiled artifact. Success verifies/saves compiled_scenario.json locally
+        before returning. Transfer failure raises OutputDeliveryError carrying
+        the operation ID; recover_operation retries delivery without compiling.
         """
-        return self._client._request(
-            "post", f"/projects/{self.project_id}/build",
-            headers={"X-Project-Token": self._recovery_token},
-        )["data"]
+        return self._outputs.request("post", "build", artifact_operation=True)
 
     def activate(self):
-        """Load the current compiled artifact in this user's worker, without build."""
-        return self._client._worker_request(
-            "post", f"/projects/{self.project_id}/activate",
-            headers={"X-Project-Token": self._recovery_token},
-        )["data"]
+        """Load compilation and matching saved planning/cache state without replanning."""
+        return self._outputs.request("post", "activate", worker=True)
 
     def close(self):
-        """Release active planning/features resources; preserve saved project files."""
-        return self._client._worker_request(
-            "post", f"/projects/{self.project_id}/close",
-            headers={"X-Project-Token": self._recovery_token},
-        )["data"]
+        """Verify saved local files, release resources and delete server storage."""
+        from .project_lifecycle import close_project
+        return close_project(self)
 
     @cached_property
     def graph(self):
@@ -98,19 +111,21 @@ class Project:
         return GraphPlanning(self)
 
     def export_placements(self):
-        """Save/export effective placements on the server, separate from input files."""
-        return self._client._worker_request(
-            "post", f"/projects/{self.project_id}/antenna_placements/export",
-            headers={"X-Project-Token": self._recovery_token},
-        )["data"]
+        """Export and automatically save placements; expose local text for callers."""
+        report = self._outputs.request("post", "antenna_placements/export", worker=True,
+                                       artifact_operation=True)
+        if report["valid"]:
+            from .output_delivery import _destination
+            report = {**report, "content": _destination(self.path, report["file"]).read_text(encoding="utf-8")}
+        return report
 
     def save_placements(self, path=None):
         """Save the server-produced placement TOML locally; never rewrite inputs implicitly."""
-        from .artifacts import write_text_artifact
+        from .artifacts import copy_artifact
         report = self.export_placements()
         if report["valid"]:
-            destination = self.path / report["file"] if path is None else path
-            saved = write_text_artifact(destination, report["content"])
+            source = self.path / report["file"]
+            saved = source if path is None else copy_artifact(source, path)
             report = {**report, "local_path": str(saved)}
         return report
 
@@ -121,7 +136,7 @@ class Project:
 
     @cached_property
     def mesh(self):
-        """Mesh planning interface; owns repeater and future link operations."""
+        """Mesh planning interface; owns expansion, execution and link proposals."""
         return MeshPlanning(self)
 
 
@@ -152,10 +167,12 @@ def open_project(client, folder, *, mode=None):
                 or not isinstance(existing.get("previous_projects", []), list)):
             raise ValueError("Invalid .session.json recovery metadata")
     if existing is not None and mode is None:
-        raise ProjectChoiceRequired(existing["project_id"], existing["server_url"])
+        raise ProjectChoiceRequired(existing["project_id"], existing["server_url"], closed=existing.get("state") == "closed")
     if mode == "resume":
         if existing is None:
             raise FileNotFoundError("No .session.json to resume; choose mode='new' to create a project")
+        if existing.get("state") == "closed":
+            raise FileNotFoundError("Project was explicitly closed. Choose mode='new', sync inputs and restore saved artifacts.")
         if existing["server_url"].rstrip("/") != client.base_url:
             raise ValueError("Saved project belongs to another server; its recovery credential was not sent")
         try:

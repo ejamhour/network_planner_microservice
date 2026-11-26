@@ -18,7 +18,7 @@ from app.routes_sdk import router as sdk_router
 from app.routes_examples import router as examples_router
 from app.routes_projects import router as projects_router
 from app.routes_project_results import router as project_results_router
-from app.routes_project_schemas import discovery_router
+from app.legacy.routes_project_schemas import discovery_router
 
 # Configuration
 MAX_IDLE_SECONDS = int(os.getenv("PLANNING_MAX_IDLE_SECONDS", "3600"))

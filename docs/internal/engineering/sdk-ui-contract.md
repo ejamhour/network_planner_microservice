@@ -1,0 +1,139 @@
+# SDK UI contract
+
+Agreed 2026-11-24. This document records the responsibility boundaries for SDK v2
+UI migration. It is an architectural agreement, not a claim that the viewers or
+notebook tools have already been migrated.
+
+## Server and client responsibilities
+
+The server is independent of the UI. It owns project interpretation, validation,
+compilation, planning and domain processing. Its public API and documented files
+must support Python scripts, notebooks, custom applications and AI agents.
+
+The core Python SDK encapsulates API access and local file IO: project lifecycle,
+input synchronization, operation polling, artifact delivery and local persistence.
+It must not require UI code to perform these operations.
+
+## Explicit imports and dependencies
+
+UI code belongs in separate modules from the core client. Jupyter tools require
+a separate, explicit import. Importing the core SDK must neither load notebook
+modules nor require Jupyter dependencies. Notebook dependencies must be optional
+installation dependencies.
+
+HTML/JavaScript viewers must remain usable outside Jupyter. Notebook display
+adapters and interactive notebook controls are separate from HTML generation.
+Exact module names and exported classes will be settled during migration; this
+contract does not introduce new SDK entry points.
+
+The [advanced Mesh operations contract](../../../project-contracts/mesh-operations.md)
+defines the public calls/artifacts implemented in steps 5.2–5.3. Its three tools are a
+latest-network viewer, expansion/retry controls and a link-redesign panel.
+Proposal inspection reuses viewer functionality; no historical-round browser
+is required. Debugging uses a batch of one round.
+
+## Three UI roles
+
+| Role | Inputs | Behavior and outputs |
+| --- | --- | --- |
+| A — Visualization | Locally saved artifacts | Display existing data or export HTML without requiring a server connection. |
+| B — API controls | User choices and, where useful, local artifacts | Invoke public SDK/API operations, including existing conveniences such as retrieving feature profiles while browsing links. |
+| C — Input authoring | Local artifacts and user edits or selections | Save documented local input artifacts for synchronization and subsequent API calls. |
+
+B is an optional convenience rather than a prerequisite for the architecture.
+Retain useful existing live retrieval behavior deliberately. Browsing or scrolling
+must not implicitly launch planning or modify the project.
+
+These roles describe behavior, not presentation technology. A tool can combine
+roles, and Jupyter integration does not determine its role. Any server-dependent
+action must be explicit; a visualization of saved data must remain distinguishable
+from a live retrieval or planning action.
+
+## Artifact ownership and transfer
+
+The UI consumes locally saved server artifacts. Server-generated results,
+features and checkpoints arrive through the SDK's automatic operation output
+delivery; the UI must not create a parallel output synchronization mechanism.
+
+UI-authored configurations, selections and other inputs are saved locally in
+documented formats, then explicitly synchronized as inputs before the operations
+that consume them. The server validates their meaning and applies them. Local
+formatting or interaction checks do not replace authoritative server validation.
+Do not silently overwrite source inputs with server output or viewer exports.
+
+Exported HTML is normally a local presentation artifact, not a project input to
+upload. A new artifact intended for a later API call must have a public file
+contract and a defined place in the input transfer workflow.
+
+## Every workflow is available without the UI
+
+Users and agents must be able to reproduce every workflow by calling the public
+API and creating or editing documented files directly:
+
+- A viewers consume artifacts that other tools can also read.
+- B controls use public operations available independently of the control.
+- C tools produce files that users can prepare without the tool.
+
+No hidden domain processing, private UI-only endpoint or UI-only state may be
+required to continue a project. Temporary display state can stay in the UI, but
+any decision needed by a subsequent operation must be expressed in its public
+request or a documented input artifact. Notebook controls call the same public
+SDK methods available to ordinary Python clients.
+
+## User-facing notebook requirements
+
+Keep visible Python to the minimum needed for the task. Use Markdown for
+instructions, expected results, and decisions. Code cells should contain only
+essential imports, user settings, and SDK, viewer, or control calls. Keep
+setup plumbing, widget callbacks, and error handling in the SDK's Jupyter
+integration. The terminal workspace script handles installation. A notebook
+can show the installed SDK version.
+
+SDK failures in notebook cells and controls must show a short, plain-language
+message by default. Explain what failed and how to proceed when a recovery
+action is known. Keep raw Python exceptions and tracebacks out of normal
+output. Show diagnostic details only in explicit debug mode. Python callers
+can still handle SDK exceptions and structured operation reports directly.
+
+Before publishing a user example, review its visible code and verify that an
+SDK failure produces a readable message in the intended notebook kernel.
+
+## Migration review criteria
+
+Mesh controls retain local settings and expose `change_config(**values)` for
+notebook/script updates without rebuilding controls. Changes affect the next
+request; they do not start planning or change a running request/pending proposal.
+The server owns accepted state and the pending-decision barrier. An applied
+redesign is delivered as the new current network before the controls refresh.
+
+Before migrating each existing viewer or panel:
+
+1. Identify its A/B/C behavior, including live retrieval and Python callbacks.
+2. Identify the local input/output artifacts and the public operations it uses.
+3. Ensure the workflow can be performed without the viewer or notebook kernel.
+4. Keep rendering and file authoring on the client; retain domain decisions and
+   authoritative validation on the server.
+5. Verify that core imports do not pull in Jupyter, saved HTML works outside a
+   notebook, and UI-produced inputs can also be prepared manually.
+
+The [SDK migration plan](sdk-refactoring-plan.md) tracks implementation scope.
+The [module inventory and TODO list](network-service-module-inventory.md) tracks
+remaining work. Public file/API specifications belong in
+[project contracts](../../../project-contracts/README.md); this document defines
+internal ownership and migration rules.
+
+## Implemented presentation import (step 5.4)
+
+`from cisei_planning_sdk_v2.ui import NetworkView, ProposalView` is the explicit
+read-only HTML layer. Core imports do not load it. The implementation supplies
+portable HTML generation, project artifact loaders and an HTML representation
+protocol without importing notebook packages. Optional Jupyter controls remain
+step 5.5; no notebook module is provided by this increment. Public usage and
+layout boundaries are in [local viewers](../../../project-contracts/local-viewers.md).
+Browser/notebook visual acceptance remains pending.
+
+User reaffirmed after the toolbar prototype: exported HTML remains strictly a
+viewer. Remove the replanning container and keep only display/navigation tools.
+The records table is hideable and initially hidden, with freed height assigned
+to the canvas. Link-replanning controls may belong to the separately imported
+Jupyter layer; their design remains deferred for later discussion.

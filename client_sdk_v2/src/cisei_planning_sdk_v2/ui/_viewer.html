@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Saved planning viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#20364a;font:14px/1.5 system-ui,sans-serif}
+header,nav,footer{padding:12px 18px;background:white;border-bottom:1px solid #d8e2ec}h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+.muted{color:#576a7a}.tools,.legend,.cards{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.cards{margin-top:9px}.card{padding:4px 9px;background:#eef3f8;border-radius:5px}
+button,input,select{font:inherit;padding:5px 9px;border:1px solid #b7c5d2;border-radius:4px;background:white;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}input[type=search]{min-width:220px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px}#canvas{width:100%;height:510px;touch-action:none;background:#f8fafc}aside{padding:15px;background:white;border-left:1px solid #d8e2ec;height:510px;overflow:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}details{margin:9px 0}.notice{border-left:4px solid #b9780c;padding:8px 12px;background:#fff6df;margin-top:9px}
+.legend{font-size:12px;padding:8px 18px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.line{display:inline-block;width:20px;border-top:3px solid;margin-right:4px}
+.records{padding:12px 18px;background:white;border-top:1px solid #d8e2ec}.table-scroll{max-height:290px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e2e8ef}thead{position:sticky;top:0;background:#edf2f7}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#e9f2fc}
+.node,.edge{cursor:pointer}.node:focus{outline:3px solid #172b4d}.label{font-size:12px;paint-order:stroke;stroke:white;stroke-width:3px;pointer-events:none}footer{font-size:12px}.spacer{flex:1}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{height:240px;border-left:0;border-top:1px solid #d8e2ec}#canvas{height:400px}.tools{gap:8px}input[type=search]{min-width:140px}}
+</style></head><body>
+<header><h1 id="title"></h1><div class="muted">Read-only local snapshot · no server connection</div><div id="summary" class="cards"></div>
+<div id="proposal-summary" hidden></div><div id="notice" class="notice" hidden></div></header>
+<nav class="tools" aria-label="Display controls">
+<input id="search" type="search" placeholder="Search site, device or interface" aria-label="Search records">
+<label>Status <select id="filter"><option value="all">All interfaces</option><option value="connected">Connected</option><option value="unconnected">Unconnected</option><option value="repeater">Repeaters</option></select></label>
+<label><input id="labels" type="checkbox"> Labels</label><label><input id="candidates" type="checkbox"> Candidate links</label>
+<label id="mode-control" hidden>Display <select id="mode"><option value="overlay">Comparison overlay</option><option value="current">Current network</option><option value="proposed">Proposed network</option></select></label>
+<button id="clear" type="button">Clear selection</button><button id="fit" type="button">Fit network</button></nav>
+<div class="legend" id="legend"><span><i class="dot" style="background:#2457a7"></i>Backbone</span><span><i class="dot" style="background:#087f74"></i>Connected</span><span><i class="dot" style="background:#c13d45"></i>Unconnected</span><span><i class="dot" style="background:#965c12"></i>Planner-added repeater</span><span><i class="dot" style="border:2px solid #7c3aed"></i>Attached equipment</span></div>
+<main><svg id="canvas" viewBox="0 0 1000 580" aria-label="Saved network diagram" role="img"><g id="scene"></g></svg>
+<aside aria-live="polite"><h2 id="detail-title">Selection details</h2><div id="details">Select an interface or link. A node selection highlights its saved parent path. Co-located interfaces remain individually selectable in the table.</div></aside></main>
+<section class="records"><div class="tools"><h2>Saved records</h2><label>Table <select id="table-mode"><option value="nodes">Interfaces</option><option value="links">Links</option></select></label><span class="spacer"></span><span id="page-label"></span><button id="previous">Previous</button><button id="next">Next</button></div>
+<div class="table-scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div></section>
+<footer>Projected-coordinate diagram; north is up. No basemap or predicted coverage. Colors describe saved connectivity/comparison, not RF quality. Wheel to zoom; drag to pan. Missing metrics remain unavailable. Rebuild this viewer explicitly after newer artifacts are saved locally.</footer>
+<script id="viewer-data" type="application/json">__VIEWER_PAYLOAD__</script>
+<script>
+'use strict';
+__EQUIPMENT_SCRIPT__
+__REPORT_FIELDS__
+const data=JSON.parse(document.getElementById('viewer-data').textContent),$=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+const base=data.network,proposal=data.proposal,proposed=proposal&&proposal.network;
+const equipmentByDevice=indexAttachedEquipment(base.attached_equipment);
+let selected=null,page=0,view=[0,0,1000,580],drag=null,renderedLinks=[],shownNodes=[];
+const connected=(n,planned)=>!!n.connected||planned.has(String(n.node_id));
+const key=e=>JSON.stringify([e.src,e.dst].sort()),id=n=>String(n.node_id),site=n=>String(n.site_id||n.node_id);
+const finite=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)),fmt=v=>v==null?'Unavailable':String(v);
+const make=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e};
+function svg(tag,attrs,parent=$('scene')){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e}
+function byId(rows){return new Map(rows.map(n=>[id(n),n]))}
+function card(text){make('span',text,$('summary')).className='card'}
+$('title').textContent=data.title;document.title=data.title;
+card('Stage: '+base.phase);card('Interfaces: '+base.nodes.length);card('Accepted links: '+base.edges.length);if(base.crs)card('CRS: '+base.crs);if(base.batch_status)card('Batch: '+base.batch_status);
+if(proposal){
+ $('proposal-summary').hidden=false;
+ make('p',proposal.source+' → '+proposal.parent+' · '+proposal.state,$('proposal-summary'));
+ make('p','Saved path cost: '+fmt(proposal.study.path_cost)+' · segment threshold: '+fmt(proposal.study.segment_threshold)+' · total rank: '+fmt(proposal.total_rank),$('proposal-summary'));
+ const info=make('details',undefined,$('proposal-summary'));make('summary','Saved search parameters and evidence',info);info.append(reportValue({options:proposal.options,study:proposal.study,accepted:proposal.accepted,total_rank:proposal.total_rank}));
+ $('mode-control').hidden=!proposed;
+ for(const [name,color]of [['Unchanged','#7c8da0'],['Current only','#b34753'],['Proposed only','#13876d']]){const span=make('span',undefined,$('legend')),line=make('i',undefined,span);line.className='line';line.style.color=color;span.append(document.createTextNode(name))}
+ if(!proposed){$('notice').hidden=false;$('notice').textContent='No applicable link was produced. The accepted network is unchanged; saved search evidence is available above.'}
+ else if(proposal.state==='applied'||proposal.state==='discarded'){
+  $('notice').hidden=false;$('notice').textContent='Decision: '+proposal.state+'. This compares the saved proposal with the current local network; it is not a historical before/after view.';
+ }
+}
+function network(){return proposed&&$('mode').value==='proposed'?proposed:base}
+function nodes(){const rows=new Map(base.nodes.map(n=>[id(n),n]));if(proposed&&$('mode').value!=='current')for(const n of proposed.nodes)rows.set(id(n),n);return rows}
+function matches(n,withSearch=true){const net=network(),planned=byId(net.planned),repeaters=new Set(net.repeaters),filter=$('filter').value,q=$('search').value.toLowerCase();return (filter==='all'||filter==='connected'&&connected(n,planned)||filter==='unconnected'&&!connected(n,planned)||filter==='repeater'&&repeaters.has(site(n)))&&(!withSearch||[n.node_id,n.site_id,n.device_id,n.interface_id].some(v=>String(v||'').toLowerCase().includes(q)))}
+function links(){
+ const mode=$('mode').value,original=new Map(base.edges.map(e=>[key(e),e])),next=new Map((proposed?proposed.edges:[]).map(e=>[key(e),e]));let rows;
+ if(!proposed||mode==='current')rows=base.edges.map(e=>({...e,display:'accepted'}));
+ else if(mode==='proposed')rows=proposed.edges.map(e=>({...e,display:'proposed'}));
+ else rows=[...original.values()].map(e=>({...e,display:next.has(key(e))?'unchanged':'current only'})).concat([...next.values()].filter(e=>!original.has(key(e))).map(e=>({...e,display:'proposed only'})));
+ if($('candidates').checked)rows=rows.concat(network().candidates.map(e=>({...e,display:'candidate'})));
+ return rows;
+}
+function path(){const result=new Set(),planned=byId(network().planned);let current=selected&&selected.node;
+ const visited=new Set();while(current&&!visited.has(current)){visited.add(current);const record=planned.get(current);if(!record||!record.parent)break;result.add(key({src:current,dst:String(record.parent)}));current=String(record.parent)}return result}
+function details(title,value){$('detail-title').textContent=title;$('details').replaceChildren();
+ const n=value.interface,p=value.planned||{},fields=n?{'Interface':n.node_id,'Site':n.site_id,'Device':n.device_id,'Technology':n.tech,'Saved parent':p.parent,'Parent-link metric':p.parent==null?'No saved parent':value.parent_link?.metric,'Saved rank':p.rank,'Mount height (m)':n.mount_height_m,'Antenna':n.antenna_id,'X':n.x,'Y':n.y}:{'Source':value.src,'Destination':value.dst,'Display':value.display,'Metric':value.metric};
+ const table=make('table',undefined,$('details'));for(const [name,item]of Object.entries(fields)){const row=make('tr',undefined,table);make('th',name,row);make('td',fmt(item),row)}
+ const record=make('details',undefined,$('details'));make('summary','Complete saved record',record);record.append(reportValue(value));
+}
+function selectNode(node){selected={node:id(node)};render()}
+function selectLink(edge){selected={edge:key(edge)};details('Link '+edge.src+' → '+edge.dst,edge);render()}
+function render(){
+ const all=nodes(),visible=new Map([...all].filter(([,n])=>matches(n,false))),coords=[...all.values()].filter(n=>finite(n.x)&&finite(n.y));
+ $('scene').replaceChildren();shownNodes=[...visible.values()].filter(n=>matches(n));renderedLinks=links().filter(e=>visible.has(String(e.src))&&visible.has(String(e.dst)));
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const n of coords){minX=Math.min(minX,+n.x);maxX=Math.max(maxX,+n.x);minY=Math.min(minY,+n.y);maxY=Math.max(maxY,+n.y)}
+ const scale=coords.length?Math.min(900/(maxX-minX||1),480/(maxY-minY||1)):1;
+ const point=n=>[500+(+n.x-(minX+maxX)/2)*scale,290-(+n.y-(minY+maxY)/2)*scale],highlight=path();
+ const colors={'accepted':'#7c8da0','proposed':'#13876d','unchanged':'#7c8da0','current only':'#b34753','proposed only':'#13876d','candidate':'#acb9c7'};
+ for(const e of renderedLinks){const a=all.get(String(e.src)),b=all.get(String(e.dst));if(!a||!b||![a.x,a.y,b.x,b.y].every(finite))continue;const [x1,y1]=point(a),[x2,y2]=point(b),active=highlight.has(key(e))||selected&&selected.edge===key(e);
+  const line=svg('line',{x1,y1,x2,y2,stroke:active?'#d27a0e':colors[e.display],'stroke-width':active?4:e.display==='candidate'?1:2,'stroke-dasharray':e.display==='current only'?'7 4':e.display==='candidate'?'3 4':'none',class:'edge'});line.addEventListener('click',()=>selectLink(e));svg('title',{},line).textContent=e.src+' → '+e.dst+' · '+e.display+' · metric '+fmt(e.metric);
+ }
+ const groups=new Map();for(const n of visible.values()){if(!finite(n.x)||!finite(n.y))continue;const k=JSON.stringify([+n.x,+n.y]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}
+ const planned=byId(network().planned),repeaters=new Set(network().repeaters);
+ for(const group of groups.values()){const n=group[0],[cx,cy]=point(n),active=group.some(n=>selected&&selected.node===id(n));
+  const circle=svg('circle',{cx,cy,r:group.length>1?9:6,fill:n.connected?'#2457a7':planned.has(id(n))?'#087f74':'#c13d45',stroke:active?'#d27a0e':group.some(n=>equipmentByDevice.has(String(n.device_id)))?'#7c3aed':group.some(n=>repeaters.has(site(n)))?'#965c12':'white','stroke-width':active?4:2,class:'node',tabindex:0,'aria-label':group.map(id).join(', ')});
+  const choose=()=>{if(group.length===1)return selectNode(n);$('detail-title').textContent='Co-located interfaces';$('details').replaceChildren();for(const item of group){const button=make('button',id(item),$('details'));button.style.margin='4px';button.onclick=()=>selectNode(item)}};
+  circle.onclick=choose;circle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};svg('title',{},circle).textContent=group.map(id).join('\n');
+  if($('labels').checked||active||group.length>1){const label=svg('text',{x:cx+11,y:cy+4,class:'label'});label.textContent=group.length>1?group.length+' interfaces':site(n)}
+ }
+ if(!coords.length)svg('text',{x:30,y:45,fill:'#576a7a'}).textContent='No projected coordinates available. Inspect the saved records below.';
+ $('candidates').disabled=network().candidates.length===0;renderTable();
+ if(selected&&selected.node&&all.has(selected.node)){const node=all.get(selected.node);details('Interface '+id(node),{interface:node,planned:planned.get(id(node))||null,parent_link:network().edges.find(e=>key(e)===key({src:id(node),dst:planned.get(id(node))?.parent}))||null,placement:((network().placements||{}).placements||{})[id(node)]||null});showAttachedEquipment($('details'),equipmentByDevice.get(String(node.device_id)),base.attached_equipment!=null)}
+ else if(selected&&selected.edge){const edge=links().find(e=>key(e)===selected.edge);details(edge?'Link '+edge.src+' → '+edge.dst:'Link not in this display',edge||{message:'This link is absent from the selected network display.'})}
+
+}
+function renderTable(){
+ const mode=$('table-mode').value,q=$('search').value.toLowerCase(),rows=mode==='nodes'?shownNodes:renderedLinks.filter(e=>[e.src,e.dst].some(v=>String(v).toLowerCase().includes(q))),heads=mode==='nodes'?['Interface','Site','Device','Saved status','Coordinates']:['Source','Destination','Display','Metric'];
+ $('table-head').replaceChildren();const header=make('tr',undefined,$('table-head'));for(const h of heads)make('th',h,header);$('table-body').replaceChildren();
+ page=Math.min(page,Math.max(0,Math.ceil(rows.length/100)-1));const planned=byId(network().planned);
+ for(const row of rows.slice(page*100,(page+1)*100)){const tr=make('tr',undefined,$('table-body'));if(selected&&(mode==='nodes'?selected.node===id(row):selected.edge===key(row)))tr.className='selected';
+  const values=mode==='nodes'?[id(row),site(row),row.device_id,connected(row,planned)?'Connected':'Unconnected',finite(row.x)&&finite(row.y)?row.x+', '+row.y:'Unavailable']:[row.src,row.dst,row.display,row.metric];for(const value of values)make('td',fmt(value),tr);tr.onclick=()=>mode==='nodes'?selectNode(row):selectLink(row);
+ }
+ $('page-label').textContent=rows.length?`${page*100+1}–${Math.min((page+1)*100,rows.length)} of ${rows.length}`:'No matching records';$('previous').disabled=page===0;$('next').disabled=(page+1)*100>=rows.length;
+}
+function setView(){ $('canvas').setAttribute('viewBox',view.join(' ')) }
+for(const name of ['search','filter','labels','candidates','mode','table-mode'])$(name).addEventListener(name==='search'?'input':'change',()=>{page=0;render()});
+$('previous').onclick=()=>{page--;renderTable()};$('next').onclick=()=>{page++;renderTable()};
+$('clear').onclick=()=>{selected=null;page=0;$('search').value='';$('filter').value='all';$('detail-title').textContent='Selection details';$('details').textContent='Select an interface or link.';render()};
+$('fit').onclick=()=>{view=[0,0,1000,580];setView()};
+$('canvas').addEventListener('wheel',e=>{e.preventDefault();const factor=e.deltaY>0?1.15:1/1.15,w=Math.max(20,Math.min(20000,view[2]*factor)),h=w*.58;view=[view[0]+(view[2]-w)/2,view[1]+(view[3]-h)/2,w,h];setView()},{passive:false});
+$('canvas').onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,view:[...view]};$('canvas').setPointerCapture(e.pointerId)};
+$('canvas').onpointermove=e=>{if(!drag)return;const rect=$('canvas').getBoundingClientRect();view=[drag.view[0]-(e.clientX-drag.x)/rect.width*drag.view[2],drag.view[1]-(e.clientY-drag.y)/rect.height*drag.view[3],drag.view[2],drag.view[3]];setView()};
+$('canvas').onpointerup=$('canvas').onpointercancel=()=>{drag=null};render();
+</script></body></html>

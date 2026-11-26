@@ -1,17 +1,28 @@
 # SDK v2 artifact-delivery and reopening audit
 
+Current status (2026-11-23): all seven delivery steps are implemented for current
+SDK v2 planning boundaries. See [explicit close](../../../project-contracts/project-close.md).
+The findings below describe the pre-refactor baseline; completion notes follow.
+
 Date: 2026-11-19. Scope: implemented SDK v2 calls, their server adapters and
 reopening after loss/deletion of server storage. This is an audit, not a behavior
 change or a claim that the artifact lifecycle is implemented.
 
 ## Controlling decisions
 
-The latest user clarification supersedes the earlier close/retention discussion:
+The latest user decision supersedes the earlier transport and close discussions:
 
 - Local source inputs are authoritative. Input sync goes client to server.
-- No general server-to-client project sync is to be created.
-- Each operation must return its generated/updated artifacts, and the SDK must
-  save them before reporting that operation complete to its caller.
+- The server saves generated output files in its project folder. Each operation
+  returns an inventory of created/updated files, with versions/hashes and download
+  references; file bytes need not be embedded in the planning response.
+- SDK v2 automatically downloads only new/changed output files, verifies and saves
+  them before reporting the originating operation complete. This is automatic
+  output-file synchronization, now explicitly approved by the user. It is not
+  whole-folder or bidirectional source synchronization.
+- No separate user sync/save call is required. Failed artifact transfers can be
+  retried without rerunning the planning operation. Client source files are not
+  overwritten by output downloads.
 - Explicit close performs no artifact collection or downloads. Once the operation
   delivery guarantees exist, it releases resources and deletes server storage.
 - Session timeout/disconnection must not delete the project. Server copies must
@@ -41,13 +52,13 @@ mean separate bound interfaces and endpoints, not one calling the other's API.
 | open_project; POST /projects or /projects/{id}/resume | Creates/recovers disk identity and workspace | Project ID/path/time; credential only on creation | .session.json atomically | Recovery identity is saved; it is not a compiled/planning checkpoint. Session file records no artifact delivery receipts. |
 | sync; POST /projects/{id}/sync | Adds/updates uploaded inputs, private SQLite hash/revision registry | Input revision/hash and file actions | Inputs already local; sync_report only in memory | Input direction is correct. All selected bytes still upload, even if unchanged. Input manifest/identity are not saved as a durable checkpoint record. |
 | validate; POST /projects/{id}/validate | Reads uploaded syntax; constructs no scenario | Structured issues/success report | Nothing automatically | No new planning artifact is required just for syntax inspection. Saving diagnostics is optional, not the principal recovery gap. |
-| build; POST /projects/{id}/build | Atomically creates compiled_scenario.json, including build report | Report, relative compiled filename and input identity; not compiled content | Nothing | Blocking gap: local compiled artifact is never delivered/saved by build. |
+| build; POST /projects/{id}/build | Atomically creates compiled_scenario.json, including build report | Report, relative compiled filename and input identity; not compiled content | Nothing | Blocking gap: build announces no downloadable/versioned artifact set and the SDK does not download/save the compiled file. |
 | activate; POST /projects/{id}/activate | Loads current compiled artifact into worker | Stage report, identity, reused flag | Nothing | Loads compiled inputs only. Does not restore metric progress, current candidates, Cell edits, Mesh engine or features. |
 | graph/cell/mesh.build_candidate_edges; POST /projects/{id}/candidate_edges/build | Replaces worker candidate graph, stores selection/options, invalidates execution readiness | Candidate records, counts, diagnostics, identity; Cell sectors | Nothing | Data is returned but is not durable locally. No saved stage/parameter marker or supported candidate-checkpoint restore path. Cheap deterministic rebuilding could be a documented recovery policy, but it is not checkpoint restoration today. |
-| cell.tune_sectors; POST /projects/{id}/cell/sectors/tune | Applies permitted per-interface orientation changes and/or removes empty interfaces; rebuilds candidates when applied | Rotation/prune/sector reports and candidate count | Nothing | Blocking ongoing-state gap: no complete effective placement artifact or modified scenario checkpoint in this response. Later explicit export is not an automatic guarantee. |
+| cell.tune_sectors; POST /projects/{id}/cell/sectors/tune | Applies permitted per-interface orientation changes and/or removes empty interfaces; rebuilds candidates when applied | Rotation/prune/sector reports and candidate count | Nothing | Blocking ongoing-state gap: no generated placement/checkpoint files are announced for automatic downloading. Later explicit export is not an automatic guarantee. |
 | graph/cell.compute_metrics; POST /projects/{id}/{planner}/metrics/compute | Updates metric/feature maps, raw feature cache and ExecutionState; can finish one bounded batch | Metric tables, completion/batch fields, identity | Nothing | Blocking gap: raw cache updates/cursor are not returned; completed/partial metric state and progress are not saved locally. Explicitly supplied costs also need durable recovery. |
 | mesh.add_repeaters; POST /projects/{id}/mesh/add_repeaters | Creates Mesh engine, selected infrastructure, expanded state, iterations and features in worker memory | Existing Mesh preparation result wrapped in a report | Nothing | Result is returned but not saved by this method. Current basic project route does not persist a preparation checkpoint file on the server either. Feature cache is omitted. |
-| graph/cell.solve; POST /projects/{id}/{planner}/solution/solve | Atomically writes server result.json; keeps current execution metadata | Solution subset, effective placement snapshot, identity, parameter hash, filename/reused flag; Cell reports | Nothing | Blocking gap: normal solve neither returns the full saved result artifact nor saves a local result. Full provenance/inventory/metric output stays behind a later retrieval call. |
+| graph/cell.solve; POST /projects/{id}/{planner}/solution/solve | Atomically writes server result.json; keeps current execution metadata | Solution subset, effective placement snapshot, identity, parameter hash, filename/reused flag; Cell reports | Nothing | Blocking gap: solve announces no downloadable full-result artifact and performs no automatic local save. Users must currently make a later retrieval/save call. |
 | graph/cell.get_result; GET /projects/{id}/{planner}/result | Reads latest saved result, checks identity/planner/optional hash | Complete result document and retrieval report | Nothing | Useful recovery inspection, but merely receiving a Python dictionary is not a local save. |
 | graph/cell.save_result | Same retrieval as get_result | Full document | result.json, or requested path, atomically | Positive building block, but manual second-call saving is not the agreed normal operation lifecycle. Local failure propagates and leaves server output intact. |
 | export_placements; POST /projects/{id}/antenna_placements/export | Atomically writes outputs/antenna_placements.toml; protects synchronized input path | Actual TOML content plus path/identity/report | Nothing | Correct content is delivered by this export call, but export_placements itself does not save locally. It is not automatically invoked when tuning changes state. |
@@ -72,17 +83,20 @@ The destination must be the project handle that issued the call, not whichever
 handle happens to be in PlanningClient.project. SDK file IO must not interpret
 planner configuration or reconstruct missing artifacts.
 
-Large compiled/cache artifacts need a bounded-memory response/stream protocol.
-This audit does not choose an encoding or require giant inline JSON strings.
-The protocol must return artifacts belonging to the operation; it must not become
-a general reverse sync or a close-time sweep of the server directory.
+Use an operation response inventory and automatic bounded-memory artifact downloads.
+Include paths, sizes, versions/hashes, download references and operation/input
+identity. SDK compares saved versions, transfers only new/changed outputs and
+commits the local checkpoint before returning. Do not embed large files in JSON
+or scan/reconcile the whole folder. Automatic output-file synchronization is now
+the selected approach, superseding the earlier single-response constraint. It must
+not become bidirectional input synchronization or a close-time directory sweep.
 
 ### A2. Compiled artifact never reaches the client
 
 build_scenario returns its report when called by the API. That report names the
-compiled file but does not contain its bytes. Project.build returns that report
-without saving anything. After server deletion the client cannot reuse the
-compiled state; rebuilding would require a fresh server compilation.
+compiled file but supplies no complete versioned-download inventory. Project.build
+returns the report without automatically downloading/saving the file. After server
+deletion the client cannot reuse that compiled artifact.
 
 Fix build's own response/save path, including build-report/input identity, before
 claiming local compiled-project recovery.
@@ -96,13 +110,12 @@ Closing clears the cache even though the project folder is retained. Timeout or
 worker loss likewise does not guarantee cache survival merely by preserving disk.
 
 The legacy server FeatureCache.export_since cursor/generation implementation and
-original SDK incremental cache tests are reusable evidence. Use the server-side
-export logic to attach incremental updates to feature-producing operation/batch
-responses, including defined failure checkpoints. Do not add a required second
-cache-export call after every operation or a close-time download. Keep cache
-validation/merging semantics server-owned; advance local delivery cursors only
-after successful local persistence. Restoration from the saved artifact needs
-an explicit supported path too.
+original SDK incremental cache tests are reusable evidence. Persist cache updates
+as operation/batch artifacts and announce them in the response inventory, including
+defined failure checkpoints. SDK automatically downloads deltas/versioned chunks;
+users make no second cache-export call and close performs no download. Keep cache
+validation/merging semantics server-owned and advance cursors only after local
+persistence. Restoration from saved artifacts needs a supported path too.
 
 ### A4. Ongoing state is not represented by a final result or placements alone
 
@@ -132,10 +145,11 @@ works and is atomic, but forgetting it loses the local final result. An interrup
 solve response can be retried/retrieved when server state survives; that is not an
 automatic local handoff.
 
-Return and save the full result through solve's own artifact path. Its effective
-placements, parameter provenance and Cell reports must stay attached. Explicit
-retrieval/save methods may remain useful for recovery or additional copies, but
-must not be prerequisites that users have to remember after every normal solve.
+Have solve announce the full saved result in its output-file inventory so the SDK
+downloads/saves it automatically. Effective placements, parameter provenance and
+Cell reports must stay attached. Explicit retrieval/save methods may remain useful
+for recovery or additional copies, but users must not have to remember them after
+every normal solve. The result bytes need not be inline in the solve response.
 
 ### A6. Saving files is not enough to reopen a deleted server project
 
@@ -195,21 +209,77 @@ save_result/save_placements:
 
 ## Recommended fix order and acceptance gates
 
-1. Define one operation-artifact delivery contract and project-bound SDK receiver.
+Step 1 contract defined on 2026-11-23 in
+[operation output files v1](../../../project-contracts/operation-outputs.md).
+Step 2 common transport implemented on 2026-11-23: server immutable snapshots,
+publication journal, authenticated streaming downloads and finished-publication
+recovery; one SDK receiver verifies/saves outputs before unwrapping reports.
+Local receipts commit last and source inputs are protected. Tests exercise lost
+responses, partial saves, corrupted/truncated output, disk failures, prior
+dependencies, unsafe paths and operation/project isolation.
+
+Step 3 compilation delivery implemented on 2026-11-23: build reserves its operation
+identity, compiles/publishes under the input lock, and SDK build downloads/verifies/
+saves compiled_scenario.json before returning success. Repeated IDs replay saved
+outputs; running/conflicting/failed reservations are explicit. Lost-response and
+disk-save recovery does not compile again. Expected input failures preserve the
+previous artifact and return an empty inventory; technical failure before
+publication reports failure without claiming a delivered checkpoint.
+
+Step 4 implemented: Graph/Cell metric calls and Mesh repeater calls persist
+incremental raw-cache chunks and an index, with automatic SDK delivery. No-change
+calls require prior versions without retransferring matching local files. Valid
+partial records survive an invalid operation report; failed publication preserves
+the previous committed checkpoint. Activation validates/restores published cache
+chunks after worker loss. The feature-cache cursor is in the delivered index;
+local completion still commits last. Full cache copies/merging are not SDK work.
+See [feature checkpoints](../../../project-contracts/feature-checkpoint.md).
+
+Step 5 implemented: current SDK v2 planning mutations share operation delivery;
+their complete current state is a published JSON checkpoint. Activation restores
+Graph costs/batch readiness, Cell rotations/pruning and completed Mesh preparation
+without rerunning the planning algorithms. Solve delivers the complete result,
+and placements/expanded Mesh output are saved automatically. Checkpoint pointers
+and all artifact descriptors commit together. Immutable saved results can repair
+mutable files left by unpublished attempts. Compiled hash changes prevent reuse
+of old active state even if synchronized input identity is unchanged.
+
+Step 6 implemented: explicit input sync plus generated-artifact restoration into
+new storage preserves accepted work, including new identity/hash rebinding.
+Server-side validation uses existing compiled/cache/checkpoint/result loaders;
+status shares real guard rules and separates saved from active readiness.
+Required damaged members block atomic installation; changed inputs skip stale
+state with warnings. Install rollback/marker reconciliation and normal output
+delivery handle interrupted work. Exact-byte manual saves keep receipt hashes
+valid across platform differences and repeated restorations.
+
+Step 7 implemented: close verifies current saved local input/output bytes and
+completed delivery receipts, then acknowledges an inventory hash. Server
+transactions reject unfinished work or changed inventories; authenticated
+deletion intent fences uploads/build/publication before recursive cleanup.
+A private minimal deletion receipt makes interrupted removal and lost replies
+retryable. Local session metadata is marked closed; timeout/reset keeps storage.
+No close-time downloads or folder synchronization were added. Legacy finite-round/
+background Mesh API migration is separate from current v2 completed-call boundaries.
+The original per-call findings above describe the audited baseline.
+
+1. Define an operation output-file inventory and project-bound SDK automatic
+   output synchronizer: download only new/changed generated files, not inputs.
    Test local disk failure, truncation/hash mismatch, missing artifact members,
    multi-file partial save and response loss. SDK success requires durable local
    completion; the server copy remains recoverable on any failed handoff.
-2. Fix build delivery and compiled-artifact restoration first. Test recreating a
+2. Announce/download build artifacts automatically and support compiled-artifact restoration. Test recreating a
    fresh server project from local inputs/artifact without client-side compilation.
    Validate changed inputs and old/new server identities explicitly.
-3. Add incremental feature artifacts to metric batches and Mesh feature-producing
-   calls, with atomic local persistence and supported server import. Test no-change,
+3. Persist and announce incremental feature files in metric batches and Mesh
+   feature-producing calls, with automatic download, atomic local saving and
+   supported server import. Test no-change,
    delta, generation reset, failed call/save and recovery after worker/storage loss.
 4. Add ongoing stage checkpoints: candidates/replay parameters, partial metrics,
    effective Cell edits/pruning and Mesh preparation/finite-round state. Test actual
    continuation at each supported boundary, not just source-file reopening.
-5. Fix solve and state-changing tuning/Mesh responses to return their complete
-   generated artifacts for immediate SDK saving. Reuse existing per-file atomic IO.
+5. Have solve and state-changing tuning/Mesh calls announce their complete generated
+   artifact sets for automatic SDK downloading/saving. Reuse per-file atomic IO.
 6. Only then change explicit close to deletion, with no download/sync step. Test
    fresh-server reconstruction after close, while timeout/disconnection preserves
    the original server project. No deletion is implemented by this audit.

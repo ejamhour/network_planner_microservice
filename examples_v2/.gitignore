@@ -1,0 +1,5 @@
+# Prepared checkpoint for the published example.
+!projects/v2_e06_mesh_replanning/migration.zip
+
+# Local project retained at its existing path for session recovery.
+/projects/v2_e06_agu_redesign_migrated/

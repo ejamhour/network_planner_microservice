@@ -1,9 +1,14 @@
 # Raw and enriched feature caches
 
 `features.json` is a reusable cache generated during feature extraction.
-The SDK imports it when opening a project and can save updated entries after
+The original SDK imports it when opening a project and can save updated entries after
 metric computation. A cache hit reuses the raw feature response. Edge metrics
 and the topology are computed separately.
+
+SDK v2 uses [incremental feature checkpoints](feature-checkpoint.md): a generated
+index and chunk files delivered automatically by feature-producing operations.
+It does not rewrite a full features.json after every batch or parse/merge records
+locally. Both storage forms use the raw record identity below.
 
 The document has `format = "cisei-feature-cache"`, `version = 1`, and an
 `entries` array. Each entry contains:

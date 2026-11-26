@@ -47,6 +47,16 @@ def test_live_http_sync_streams_binary_inputs_and_recovers_identity(tmp_path):
         repeated = resumed.sync()
         assert not repeated["inputs_changed"]
         assert repeated["input_revision"] == first["input_revision"]
+        from test_project_runtime import graph_project
+        from test_project_restore import remove_server_copy
+        compiled = graph_project(client, "restorable")
+        remove_server_copy(store, compiled)
+        fresh = client.open_project(compiled.path, mode="new")
+        fresh.sync()
+        report = fresh.restore()
+        assert report["valid"] and report["restored"]["compiled"]
+        assert fresh.status()["operations"]["activate"]["ready"]
+        assert client.user_id is None  # Input/restore/status created no worker.
         client.session.close()
         resumed_client.session.close()
     finally:
@@ -78,6 +88,8 @@ def test_live_hub_worker_activation_close_and_recovery(tmp_path, monkeypatch):
         (workspace / "projects").mkdir(parents=True)
         sdk = PlanningClient(f"http://127.0.0.1:{port}", workspace=workspace, timeout=30)
         project = graph_project(sdk, "graph")
+        compiled = tmp_path / "server-temp" / project.project_id / "workspace" / project.project_path / "compiled_scenario.json"
+        assert (project.path / "compiled_scenario.json").read_bytes() == compiled.read_bytes()
         assert project.activate()["valid"]
         result = project.graph.build_candidate_edges()
         assert result["valid"] and result["candidate_edges"]
@@ -102,7 +114,8 @@ def test_live_hub_worker_activation_close_and_recovery(tmp_path, monkeypatch):
         assert project.graph.solve()["reused"]
         assert artifact.read_bytes() == saved
         assert project.close()["closed"]
-        assert artifact.read_bytes() == saved
+        assert not artifact.exists()
+        assert (project.path / "compiled_scenario.json").read_bytes() == saved
         # Reuse the same user worker for a complete Cell project after explicit close.
         from test_placement_output import make_project
         cell_project, _ = make_project(sdk)
@@ -117,8 +130,15 @@ def test_live_hub_worker_activation_close_and_recovery(tmp_path, monkeypatch):
         assert cell_project.save_placements()["valid"]
         assert cell_project.cell.get_solution()["antenna_placements"] == cell_solution["antenna_placements"]
         cell_project.close()
-        assert cell_project.cell.get_result()["valid"]
-        assert project.graph.get_result()["valid"]  # Other saved projects remain intact.
+        # A closed project reopens under a new identity from its local artifacts.
+        restored = sdk.open_project(project.path, mode="new")
+        restored.sync()
+        restored_report = restored.restore()
+        assert restored_report["valid"], restored_report
+        assert restored_report["restored"]["result"]
+        assert restored.activate()["checkpoint_restored"]
+        assert restored.graph.get_solution()["planned_nodes"] == solved["planned_nodes"]
+        restored.close()
     finally:
         if sdk is not None:
             sdk.session.close()

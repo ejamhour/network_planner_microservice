@@ -2,43 +2,178 @@
 
 Scope is the current working tree. Usage is based on source, route, deployment, test, and notebook references. It does not establish whether another repository imports this library. Proposed paths describe ownership and can be refined before files move.
 
-## Current priority: operation artifact delivery and reopening (2026-11-19)
+## SDK migration TODO (2026-11-23)
 
-See the [artifact-delivery audit](sdk-v2-artifact-delivery-audit.md). This gate
-supersedes earlier suggestions of permanent server retention or a reverse sync.
-Each operation must return its artifacts and SDK v2 must save them before reporting
-completion. Explicit close does no downloads and should ultimately delete server
-storage; timeout/disconnection must preserve it. Current implementation is not
-ready for that deletion policy.
+UI responsibilities were agreed on 2026-11-24 in the
+[SDK UI contract](sdk-ui-contract.md). Apply it before migrating any viewer or
+notebook panel.
 
-- [ ] A1: Define operation-scoped artifact delivery metadata and one project-bound
-  SDK IO receiver, durable local completion and failed/lost-response recovery.
-  Preserve atomic local file writing; do not duplicate artifact logic per planner.
-- [ ] A2: Make build return/save the actual compiled artifact and its report/identity.
-- [ ] A3: Attach incremental raw feature artifacts to feature-producing operation/
-  batch responses, persist locally before cursor advancement, and support server
-  restoration. Include defined partial-failure checkpoints; no close-time fetch.
-- [ ] A4: Define durable ongoing stage checkpoints or explicit replay boundaries
-  for candidate parameters, partial metrics, effective Cell edits/pruned interfaces
-  and Mesh preparation/round state. Final result/placements alone are insufficient.
-- [ ] A5: Return/save the full solved result through solve itself. Current explicit
-  save_result/save_placements helpers are useful but do not make preceding calls
-  automatically durable.
-- [ ] A6: Implement validated server restoration of locally saved generated
-  artifacts/checkpoints, including old/new project identity handling. Input sync
-  deliberately rejects compiled/result uploads and is not the restoration path.
-- [ ] A7: Only after delivery/reopening gates pass, implement explicit close deletion
-  and local recovery-metadata transition. Do not delete on timeout/disconnection.
-- [ ] Revise the project lifecycle contract's obsolete close-retention wording as
-  these changes land; current code still retains files and discards volatile cache.
+Current source and the [migration plan](sdk-refactoring-plan.md) establish the
+status below. The seven artifact-delivery steps are complete for the operations
+already exposed by SDK v2. They do not mean the overall SDK migration is complete.
+Older dated implementation notes later in this file are historical evidence;
+this checklist and the migration plan define current migration status.
 
-Audit evidence: source/call-path review and a disposable Python-container API/SDK
-probe with deterministic features. Build/tune/metrics/solve left only source files
-and .session.json locally. Server cache had one raw feature record before close
-and none afterward; compiled/result files remained server-only. Attempting to
-restore a locally copied compiled artifact through fresh-project input sync was
-rejected (422). No API/SDK implementation, notebook or deployment was changed by
-the audit; the previous full regression suite was not rerun for documentation.
+### Completed foundation and core planners
+
+- [x] Record the SDK UI contract: separate Jupyter imports, A/B/C UI roles,
+  explicit artifact ownership and workflows reproducible without our UI.
+- [x] D1: Define operation-scoped output inventories with relative paths,
+  versions/hashes, dependencies, authenticated downloads and recovery.
+- [x] D2: Implement immutable server publication and generic SDK streaming,
+  verification, atomic saves and durable pending/completion receipts.
+- [x] D3: Integrate compilation with execution reservations, input locking,
+  automatic compiled-file delivery and recovery without recompilation.
+- [x] D4: Persist/deliver incremental raw-feature chunks and index at current
+  producer/batch boundaries; restore the saved cache after worker loss.
+- [x] D5: Persist/restore ongoing candidates, partial/complete metrics, effective
+  Cell tuning/pruning, completed Mesh preparation and Graph/Cell/Mesh solved/pruned solutions.
+  This does not cover arbitrary in-flight work or unexposed Mesh rounds.
+- [x] D6: Restore saved generated artifacts into a new server identity after
+  explicit input sync; validate/rebind on the server and publish atomically.
+  Expose storage/worker status using actual prerequisite guards. Changed inputs
+  warn/skip stale state; damaged required current artifacts block restoration.
+- [x] D7: Verify local input/output bytes and completed receipts before explicit
+  close, acknowledge the current inventory, release resources and delete server
+  storage. Retry interrupted cleanup/lost replies; mark local session closed.
+  Timeout/reset/disconnection never invokes project deletion.
+- [x] Implement public project lifecycle and one active project per user worker.
+  Another active project requires explicit close; opening does not run planning.
+- [x] Keep Graph, Cell and Mesh as sibling SDK planner interfaces. Graph is static
+  planning, not a shared preparatory planner. Repeater operations belong to Mesh.
+- [x] Give Graph, Cell and Mesh the same direct `PlanningOperations` base. Merge
+  `_base.py` and `_execution.py` into `planners/common.py`; bind shared Graph/Cell
+  execution functions explicitly instead of keeping a `NetworkExecution` tier.
+  Mesh now binds those methods after its execution migration. Verified with 166
+  lifecycle/planner/checkpoint/real-HTTP regressions and a direct hierarchy check.
+- [x] Implement core Graph candidates, metrics/batches, solve and result access.
+- [x] Implement core Cell candidates, profile-controlled sector tuning,
+  metrics/batches, solve, results and effective placement output.
+- [x] Implement Mesh repeater addition and candidate generation/inspection, plus
+  metrics/solve/final pruning with automatic delivery and complete checkpoints.
+- [x] Rehydrate the saved Graph/Cell solution graph for exact cached solves after
+  unchanged metrics are rebuilt; cover cold restoration without running a solver.
+- [x] Consolidate SDK sync, restore and close in `project_lifecycle.py`; retain the
+  public interface and session metadata in `project.py`. Remove the three helper
+  files instead of leaving forwarding copies. Keep the original SDK preserved.
+
+### Remaining workflow migration
+
+- [x] M1 — Complete core Mesh network execution (steps 1–3/6): metrics/batches,
+  solve, result retrieval/copy and final unused-repeater pruning under
+  `project.mesh`. Reuse domain operations/common delivery; persist complete
+  solved/pruned results, placements and checkpoints. Server owns Mesh direction/
+  threshold defaults. Cover failures, cached retries and cold reopening. Full
+  example/notebook acceptance remains M5, not implied by this completion.
+- [x] M2 — Step 4 concluded by design: use the ordinary Mesh workflow for one
+  fixed and one floating endpoint. Do not add a separate SDK link-project API.
+  The internal link-search implementation continues to support Mesh.
+- [ ] M3 — Migrate remaining Graph/Cell evaluation, path/network analysis and
+  parent-optimization calls, plus compatible viewers. Rendering stays in SDK;
+  domain calculations and semantic checks stay on the server.
+- [ ] M4 — Migrate specialized workflows: extension, installed topology/diagnosis,
+  reconfiguration, link replanning and baseline. Review ownership before adding
+  APIs/classes; the original SDK inventory is a compatibility review aid.
+- [ ] M5 — Complete SDK v2 notebook acceptance as workflows become ready. Include
+  e06 from source through complete Mesh network planning; existing results are
+  not proof of supported stage skipping. Validate the two-point Mesh link case.
+- [ ] M6 — Complete SDK v2 packaging/workspace distribution and isolated install
+  checks before switching default imports or retiring original SDK processing.
+- [ ] M7 — Complete optional Mesh viewers/Jupyter tools and full acceptance.
+  Modern background batches/retries, progress/recovery and proposal decisions
+  are implemented in server 5.2 and headless SDK 5.3 below.
+
+M5 acceptance accompanies M1–M4 rather than waiting until all implementation is
+finished. M7 is a separate advanced Mesh increment; it is not a prerequisite for
+calling the already implemented completed-operation Mesh methods.
+For the agreed Mesh-specific six steps, 1–3 are implemented, 4/M2 is concluded
+without another API, 5/M7 is decomposed below, and full acceptance remains 6/M5.
+
+### Step 5 implementation checklist (2026-11-24)
+
+- [x] 5.1: Define [advanced Mesh operations](../../../project-contracts/mesh-operations.md)
+  and link the [UI contract](sdk-ui-contract.md). Specify public calls/routes,
+  latest-state batches, automatic retry profiles, artifact paths and separate
+  proposals. Block changes until apply/discard; no round selection or UI-owned
+  baseline. This completes documentation only, not the planned runtime interfaces.
+- [x] 5.2: Integrate server jobs/progress and bounded/unlimited continuation from
+  the latest accepted state. Save retry plan/cursor and failed-node outcomes;
+  reconcile interrupted jobs without silently rerunning search.
+- [x] 5.2: Save proposal artifacts and durable decision state; block planning,
+  input sync and build while awaiting a decision. Apply the already computed
+  link atomically or discard it without network changes. Allow read-only use.
+- [x] 5.2: Extend publication, restoration and close completeness checks to paused
+  batches and pending proposals. Preserve server/client state after interruptions.
+  Move legacy UI path_baseline construction into the server's latest-state logic.
+- [x] 5.2: Remove the obsolete unsupported-status entry describing a dedicated
+  link-project API; that API was declined, not deferred.
+Step 5.2 verification: 216 server regression tests passed in the Python 3.12
+development container (seven existing Starlette deprecation warnings). Decision
+publication failures preserve the pending barrier and accepted graph; interrupted
+jobs require explicit continuation. Redesign also preserves the latest solved
+topology after metric recalculation. Abrupt termination can lose unpublished
+features/unfinished rounds; continuation uses the last committed checkpoint.
+
+- [x] 5.3: Add the documented headless SDK methods, progress callbacks/polling and
+  automatic output delivery. Final success requires local saving; asynchronous
+  scheduling is explicitly not completion. Keep core imports free of Jupyter.
+- [x] 5.4: Implement explicitly imported local NetworkView/ProposalView, shared
+  standalone renderer, latest-state artifact readers and read-only comparison.
+  No historical-round browser, planning API calls or Jupyter dependencies.
+- [ ] 5.4 acceptance: Review browser layouts/interactions and notebook display
+  using representative projects. Local browser preview was blocked by policy;
+  code/artifact/import checks do not replace visual acceptance.
+- [ ] 5.5: Add explicit Jupyter imports and the three agreed UI tools. Expansion
+  controls include automatic retries; panels support change_config() for future
+  requests without rebuilding UI or mutating an existing proposal.
+- [ ] 5.6: Verify direct API/SDK parity, decision blocking, latest-state display,
+  automatic retry budgets, batch completion boundaries, failures/save recovery,
+  apply/discard idempotency and reopening with a pending proposal. Run broader
+  source examples/notebooks under step 6/6.
+
+### Lifecycle hardening and separate follow-up
+
+- [ ] Reconcile running reservations left by process death before permitting
+  deletion. Do not infer failure from timeout or automatically rerun work.
+- [ ] Add generic single-file recovery for a still-current historical output
+  without rolling back newer checkpoints. Current full-operation recovery
+  rejects older sequences; explicit saved-result retrieval already exists.
+- [ ] Audit rollback of new client source-ownership claims after a definitively
+  rejected sync, including concurrent attempts and lost responses.
+- [ ] Add idempotent initial creation/retry for a response lost before the SDK
+  receives the project ID/credential. Metadata-save failure recovery exists.
+- [ ] Recover an upload killed during multi-file commit. Detected exceptions
+  roll back files/SQLite metadata; cross-file crash atomicity is not established.
+- [ ] Review optional hash preflight/delta input transfer if profiling warrants
+  it. Input sync skips identical server writes but still uploads selected bytes.
+- [ ] Define garbage collection for orphaned temporary projects and minimal
+  private `.closed` deletion receipts. Explicit close deletes project data;
+  inactivity alone must not delete an interrupted project.
+- [ ] Review result-history requirements beyond immutable operation artifacts
+  and the current latest `result.json`; do not claim a public history workflow.
+- [ ] Replace repeated `list.count` duplicate checks in `GeoRPL.set_nodes` with a
+  linear check; this existing performance issue also affects checkpoint loading.
+
+Detailed unfinished antenna-placement/omni/directional tuning and domain
+validation work remains under [Regression gates](#regression-gates). Those items
+are not completed by migrating Cell sector azimuth tuning or the file lifecycle.
+
+### Recorded verification
+
+Mesh execution/pruning integration: 192 tests passed in the Python 3.12
+development container, including the existing Mesh domain suite and all current
+project lifecycle regressions. Coverage includes two-direction/default-threshold
+behavior, explicit overrides, raw-feature batches, supplied costs, used/unused
+repeaters, source preservation, cached retry, partial metrics on a pruned graph,
+publication/local-delivery failures and new-identity solved/pruned restoration
+without repeating algorithms. Seven existing TestClient warnings remain.
+
+The Python 3.12 development container runs recorded for completed work include
+165 tests in the full delivery/lifecycle regression run, 80 focused tests after
+final close/status/receipt changes, and 82 storage/restoration/close/real-HTTP
+tests after SDK lifecycle consolidation. These overlapping runs are not an
+additive count or proof that pending workflows work. The existing TestClient
+deprecation warning remains. This documentation update ran no new runtime tests.
 
 ## Runtime dependency map
 
@@ -240,8 +375,9 @@ Placement processing is supported by the staged scenario builder, while SDK open
 
 ### Validator and SDK migration follow-up
 
-Current status as of 2026-11-17. This is the consolidated checklist; implementation
-notes below provide context rather than additional copies of these tasks.
+Validation status reviewed on 2026-11-23. This section tracks detailed domain
+validation decisions. The current SDK migration checklist is at the top of this
+file; dated implementation notes below supply historical evidence.
 
 Completed for the staged server-folder path:
 
@@ -274,23 +410,13 @@ Remaining validation and compatibility decisions:
 - [ ] Review remaining scalar/defensive checks as contracts settle, preserving one policy implementation where possible. Shared capacity/blank/boolean/connectivity rules are done; this is an audit of the remaining rules.
 - [ ] Retire the legacy parsed Mesh Link validator after its consumers migrate. Its published compatibility contract still rejects placement references; do not expand the superseded prototype as the new project's validator.
 
-Server lifecycle and SDK implementation:
-
-- [x] Consolidate lifecycle decisions in [the SDK plan](sdk-refactoring-plan.md): workspace-relative structure, [files], explicit update-only sync, separate validation/build/planning, result retrieval/reuse, persistent temporary project identity, explicit close and deferred GC. Folder-local .session.json associates the project; no separate account binding is needed.
-- [x] Implement hub-level POST /projects and POST /projects/{project_id}/resume with a disk-backed ProjectStore, independent of worker/session state. Configurable PLANNING_PROJECT_ROOT defaults to temp/. Private credential hashes remain outside the workspace subtree; generated project IDs and relative folder structure are preserved.
-- [x] Provide creation/recovery and explicit resume/new choice in the separate SDK v2 using standard PlanningClient.open_project() and Project. Save .session.json atomically and retain previous recovery records. Newly added client code was moved out of the legacy package; its client/exports remain preserved.
-- [ ] Add idempotent initial creation/retry for a response lost before the SDK receives its project ID/credential. Local metadata-save failures already expose recovery metadata explicitly without printing credentials.
-- [ ] Connect recovered storage to compiled-scenario/planner restoration after sync/build APIs exist. Current recovery restores identity/storage access only.
-- [ ] Implement explicit project close and deletion. No timeout cleanup or garbage collector was added.
-- [x] Add authenticated raw-file sync: POST /projects/{project_id}/sync accepts a streamed ZIP_STORED archive with exact path/size/SHA-256 manifest. SDK v2 Project.sync selects scenario.toml and [files] references, preserving workspace-relative paths, without deletions or automatic validation/build/planning. Session credentials and active generated artifacts are excluded/protected.
-- [x] Persist input hashes/revisions independently of worker sessions. Identical bytes are not rewritten; identical retries and sync after recovery preserve the input identity. Receipts report added/updated/unchanged files. Omitted inputs remain registered and stored.
-- [ ] Connect input revisions/hashes to planning-result invalidation/reuse once remote compilation/planner operations exist. Sync currently leaves saved outputs/compiled artifacts on disk and reports changed identity; existing planning APIs are not yet attached to remote project storage.
-- [ ] Add explicit HTTP input-validation and scenario-build operations for synchronized workspace projects. Honor workspace-bound paths and complete antenna/metric library file-role integration; preserve the last valid compiled version on failure.
-- [ ] Add interrupted-process recovery for an upload killed during multi-file commit. Detected exceptions already restore replaced files and roll back SQLite metadata; do not claim cross-file crash atomicity.
-- [ ] Consider hash preflight/delta transfer if profiling warrants it. Current sync transfers selected bytes once per call and skips identical server writes; it does not yet avoid network transfer of unchanged content.
-- [ ] Expose/retain preparation reports through HTTP. Keep unexpected server failures separate from input issues; structured Python exceptions are implemented, HTTP delivery is not.
-- [x] Separate SDK generations: client_sdk_v2/ (cisei_planning_sdk_v2) contains only the new client workflow, with no legacy/backend imports. The original client_sdk/ source remains for notebooks; no local compiler is copied into v2.
-- [ ] Add remaining service-operation wrappers and readable diagnostics to SDK v2. Reuse viewer presentation deliberately without copying planner logic; preserve old SDK workflows separately.
+Server lifecycle and SDK implementation are tracked once in the
+[current migration TODO](#sdk-migration-todo-2026-11-23). Creation/recovery,
+raw-file sync, HTTP validation/build reports, input/result identities,
+activation/restoration, automatic output delivery and verified close/deletion
+are implemented. The same checklist retains initial-create retry, crash-safe
+multi-file sync, optional input delta transfer, unfinished-operation recovery,
+garbage collection and remaining workflow migration as open work.
 
 Keep existing expanded JSON scenario routes for SDK/programmatic compatibility
 while migration is reviewed. `PlanningScenario.from_config_dict()` remains the
@@ -343,6 +469,12 @@ The dev-container baseline completed with 306 passed, 2 failed, and 5 skipped in
 The first reorganization moved 50 tracked files into cisei_lib/legacy. The sibling link-features checkout uses its own RF engine in app/session.py and its own terrain and profile modules in app/routes_auto.py and app/routes_geo_info.py. The network service keeps the async feature pool and HTTP client, along with the mesh link engine and its optional persistence chain. No active network-service imports reference the archive.
 
 After the move, 99 targeted tests passed in the Linux dev container, including mesh link and network planning, feature transport, installed topology, and SDK reconfiguration. A standalone wheel check did not complete. The dev container lacks the local setuptools build backend, and the Windows attempt failed with WinError 3.
+
+## Historical implementation notes
+
+The following dated sections record behavior and test evidence at each stage.
+Retention/pending statements describe their dates, not current behavior.
+Current decisions and remaining work are listed at the top of this document.
 
 ## Project preparation and SDK review status (2026-11-17)
 
@@ -515,7 +647,7 @@ imports blocked. Source tests cover both opening behaviors in the same environme
   OSError.strerror; retain project-relative file/location fields.
 - [x] Connect remote compilation and its build report to SDK v2.
 - [x] Connect saved scenario restoration and one-active-project worker lifecycle.
-- [ ] Connect result retrieval keyed to input identity and operation parameters.
+- [x] Connect Graph/Cell result retrieval keyed to input identity, compiled identity, planner and effective operation parameters.
 
 Verification: 171 focused tests passed in the Python 3.12 development container,
 including missing source before sync, invalid TOML feedback, correction/retry,
@@ -581,8 +713,8 @@ stale state. Subsequent cleanup-pending guards were checked in lifecycle tests.
 - [x] Add SDK v2 basic mesh repeater wrapper backed by server project files.
   Mesh candidate generation already reuses a prepared mesh engine, but reports
   mesh_repeaters_required if expansion has not been run; no Graph fallback.
-- [ ] Migrate advanced Mesh finite-round/checkpoint/progress operations and
-  compatible result/artifact saving after the shared execution stages.
+Advanced Mesh round/progress migration remains open as M7 in the current TODO;
+its result delivery must use the completed common artifact layer.
 - [x] Connect core Graph metrics, solver and output persistence/retrieval. Cell/Mesh
   remaining stages stay pending. Planner
   selection remains an explicit candidate operation parameter, not client-side
@@ -665,8 +797,9 @@ and module resolution were checked; the editor diagnostic itself was not observe
   retrieval by changed input identity or requested parameter hash. Close/reset
   preserves output. Failed publication preserves the previous successful file.
 - [x] Return saved output and atomically save it locally without worker registration.
-- [ ] Complete Cell stages next. Graph evaluation/viewers, durable feature-cache
-  storage, multiple-result history and Mesh advanced stages remain follow-up work.
+- [x] Complete core Cell execution and durable feature-cache/checkpoint storage.
+  Remaining Graph/Cell evaluation/viewers, public result history and advanced
+  Mesh operations are tracked in the current checklist above.
 
 Focused tests cover supplied costs, feature-backed batching with deterministic
 features, actual Graph solving, changed solver parameters, exact retry reuse,
@@ -729,9 +862,10 @@ No notebook or deployment change was made.
 - [x] Pure tuning previews preserve metrics/solution readiness. Applied tuning and
   candidate regeneration invalidate readiness. Cell candidate rebuilding retains
   effective applied placement values; source files remain unchanged.
-- [ ] Remaining Mesh network execution/pruning and dedicated Mesh link workflow.
-  Cell/Graph evaluation and viewers, feature-cache restoration and result history
-  remain separate. Directional/omni auto-tuning are still unfinished as tracked above.
+Remaining workflow migration is tracked once as M1–M7 above: Mesh network
+execution/pruning, dedicated Mesh link, evaluation/viewers and specialized flows.
+Feature-cache restoration is implemented; public result history and unfinished
+directional/omni tuning remain separate follow-up items.
 
 Verification: 240 focused tests passed in the Python 3.12 development container
 with eight existing deprecation warnings. Includes tuned Cell RF metrics, explicit
@@ -741,3 +875,511 @@ protection, preview preservation, input invalidation and retrieval without worke
 registration. A real hub/spawned-worker test completes Graph, explicitly closes,
 then completes a tuned Cell project, solves/saves results and placements, and
 retrieves saved output after close. No notebook or deployment changes were made.
+
+### Legacy HTTP route isolation (2026-11-24)
+
+The previous 34 `/planning` operations live in `app/legacy/routes_planning.py`.
+The three prototype project-schema operations live in
+`app/legacy/routes_project_schemas.py`. These remain registered by the worker
+and, for schema discovery, the hub. Paths and request/response models are
+unchanged; moving a route does not assert that its capability is obsolete.
+Original SDK consumers continue to use the same HTTP surface.
+
+Existing request models and execution helpers shared with the project API live
+once in `app/planning_support.py`, without route registration. Project runtime
+adapters import this shared implementation, not legacy route modules. There
+are no forwarding modules at the old Python import locations; repository tests
+now import the explicit legacy router or shared support as appropriate.
+SDK v2 does not gain obsolete calls. Retirement of individual endpoints remains
+a separate consumer/migration review.
+
+Verification for route isolation: worker OpenAPI is exactly unchanged. Hub
+OpenAPI also agrees after normalizing only the pre-existing nondeterministic
+operation IDs of its multi-method proxy. The selected regression run finished
+with 184 passed and five distributed-notebook failures: one missing
+`e06_agu_redesign/result.json` prerequisite and four memory-allocation failures
+while copying example datasets. No route/runtime regression failed. Example
+fixtures and notebook copying/resource behavior require separate review; they
+were not changed by this route move.
+
+### Step 5.3 headless Mesh SDK
+
+Modern project methods are implemented in the existing SDK Mesh module.
+Background acknowledgements leave delivery receipts pending; completed jobs use
+the existing recovery/download mechanism. Retry plans and proposal intelligence
+stay server-side. No obsolete scenario calls or notebook imports were added.
+Local viewers (5.4), optional Jupyter controls (5.5) and full acceptance (5.6/6)
+remain separate work.
+
+Packaging observation during 5.3: an incremental build directory retained deleted
+`project_sync.py`, `_base.py` and `_execution.py` files, which setuptools included
+in an incremental wheel. A fresh source-only staging build excluded them and
+verified modern SDK imports with backend, original SDK and notebook packages
+blocked. Under M6, release builds must use a clean source tree/build directory;
+do not ship stale files from a prior local build. The container currently lacks
+setuptools; the clean wheel verification used the Windows Python build backend.
+
+Step 5.3 verification: 228 selected regression tests passed in the Python 3.12
+development container, with seven existing Starlette deprecation warnings.
+Includes 11 new headless SDK cases covering modern-only dispatch, retry budgets,
+proposal apply/discard, timeout/progress, scheduling-response loss, local save
+failure recovery, storage-only inspection and restoration under a new identity.
+Definite scheduling prerequisite rejections surface as HTTP 409 rather than
+ambiguous delivery errors. Syntax/documentation link checks also passed.
+
+Step 5.4 implementation verification: 55 focused tests passed in the Python 3.12
+development container, with one existing Starlette deprecation warning. Seven
+new viewer tests cover actual paused Mesh/proposal artifacts, offline generation,
+co-located record retention, safe text embedding, path containment and explicit
+core/UI/notebook import boundaries. JavaScript syntax and documentation links
+were checked. A fresh source-only wheel includes the HTML resource and renders
+from that packaged resource with backend/original SDK/notebook imports blocked.
+These checks do not establish browser interaction/layout or notebook acceptance;
+those remain explicitly pending.
+
+### SDK v2 example workspace: first e06 copy
+
+Created `examples_v2/` with unchanged workspace subfolder names and prefixed
+`notebooks/v2_e06_01_agu_projeto_completo.ipynb` plus
+`projects/v2_e06_agu_redesign/`. Other examples are not bulk-copied or renamed.
+The source is the user-supplied completed project under
+`tests/jupyter/cisei_workspace/projects/e06_agu_redesign`, not the inputs-only
+checked-in original. Existing study subfolders remain unchanged; session and
+notebook checkpoint metadata are excluded. The original trees are unchanged.
+
+The copy retains 8,426 raw cache records and the saved pruned 58-interface/57-link
+result. The notebook uses separate core/UI imports, starts with offline viewing
+of that saved final report and has no legacy API calls. Server execution and
+planning are disabled initially. Only the new root scenario is modernized:
+companion paths are consolidated in `[files]`, duplicate scattered references
+removed and obsolete antenna height defaults removed while retaining existing
+CSV/device installation heights and all radio/metric/search values.
+
+Verification: copied input/cache/result hashes match the supplied source.
+New scenario syntax validation and compilation passed in an isolated temporary
+server folder with no issues. Notebook code cells parse and have no execution
+outputs. The new offline network HTML was generated directly from copied
+`result.json`; no notebook, feature extraction or planning was run.
+
+- [ ] Before cache-reusing modern execution of v2_e06, define the server-side
+  adoption of the supplied standalone legacy `features.json`. SDK v2 currently
+  restores modern delivered indexes/chunks and receipts; copying an older raw
+  cache does not register it. Do not parse/convert it in the SDK or fall back to
+  the old scenario cache API. Source URL must retain matching semantics.
+- [ ] Review reproduction settings: supplied scenario segment_threshold=3.25,
+  saved result segment_threshold=5.5, original notebook final solve limit=10.
+  Preserve these facts until explicitly reviewed rather than silently aligning
+  parameters or presenting the saved output as a reproduction of current inputs.
+- [ ] Continue v2 example migration/distribution separately. Existing service
+  example distribution remains pointed at original examples for compatibility.
+  Legacy evaluation wrappers remain omitted from the new notebook.
+
+### Alternative CDN renderer for viewer review
+
+Added explicitly imported `ui.VisNetworkView`, using vis-network directly (the
+same browser engine as PyVis). User chose direct JavaScript because PyVis 0.3.2
+unconditionally imports IPython. No new Python or bundled JavaScript dependency
+was added. Shared artifact selection, safe JSON embedding, file saving and HTML
+representation remain in the existing base viewer. The original SVG template is
+unchanged. CDN version 9.1.2 is pinned and SHA-512-verified against the live file.
+
+Topology mode uses overlap avoidance and supports dragging; geographic mode
+preserves positions with dragging disabled. Selection, saved parent paths,
+searchable records and explicit CDN failure feedback are included. Generated
+`examples_v2/projects/v2_e06_agu_redesign/views/network_vis.html` from saved e06
+results, retaining `views/network.html` as the separate SVG fallback. Notebook
+adds only the alternative viewer cell; no planning was run.
+
+- [ ] Review the new CDN viewer in the user's Chrome/notebook: spacing, actual
+  pointer selection, CDN policy/access and layout readability.
+- [ ] Existing SVG fallback: investigate its unconditional pointer capture on
+  canvas press, which may retarget node/link clicks. Table selection remains
+  separate. This change does not silently replace or modify the SVG renderer.
+- [ ] Consider a vis-network proposal comparison renderer only after reviewing
+  this alternative network view; existing ProposalView remains the SVG variant.
+
+Alternative renderer verification: 11 focused viewer tests passed in the Python
+3.12 development container (one existing Starlette warning). The CDN asset was
+read independently and its SHA-512 matched the pinned script integrity value.
+JavaScript syntax, notebook syntax, documentation links and a fresh source-only
+wheel were checked. The wheel renders both templates with PyVis, NetworkX,
+IPython, original SDK and backend imports blocked; core imports do not load UI.
+A stubbed vis-network/DOM adapter smoke exercised selection, saved parent-path
+highlighting, layout switching, labels/search and CDN-unavailable feedback.
+It is a code-level check, not a real browser/physics/layout acceptance claim.
+No notebook or real project planning was executed.
+
+### Attached-equipment presentation and portable result metadata
+
+Added purple equipment outlines and an attached-equipment section to node
+inspection, joined by supplied device_id across interfaces. Brown still means
+planner-added repeaters. GE-041 was an initial relay, not an inserted repeater;
+its AMI equipment is now visible. Label scaling and layout behavior are unchanged.
+A shared inlined UI component formats equipment tables for both renderers.
+
+Modern result.json, Mesh stage reports and planning checkpoints include the
+server-validated equipment inventory. Existing equipment IO/validation is reused;
+no RF nodes, route costs or traffic calculations are added. Older reusable
+results can gain missing metadata without another solve. The optional CSV/list
+argument is presentation-only for old reports; modern viewers use output JSON.
+Both e06 HTML exports and notebook constructors now explicitly supply the
+existing CSV while leaving the copied historical result/cache/inputs intact.
+
+Equipment verification: 73 focused tests passed in the Python 3.12 development
+container, with one existing Starlette warning. Includes Graph/Cell/Mesh results,
+paused stage artifacts, cached-result metadata backfill without solving, worker
+reactivation, close/restore and UI input/import checks. Equipment is cached once
+per active compilation and reset on activation/close; repeated output boundaries
+do not reread the full compiled scenario or CSV. A fresh wheel includes the
+shared inlined equipment component. A stubbed renderer check confirms 32 purple
+radios, all 39 e06 equipment records, GE-041's AMI details and unchanged brown
+inserted-repeater outlines. This is not a new real-browser acceptance claim.
+The copied e06 result/cache/CSV hashes remain unchanged; no e06 replanning ran.
+
+### Parent-link metric in node inspection
+
+Both network viewers now show the selected node's saved parent-link metric
+separately from its accumulated rank. Endpoint order is handled without
+recalculating costs; missing values remain unavailable and zero is preserved.
+The matched edge is also included in complete selection details. Regenerated
+both e06 HTML exports without changing label/layout behavior or saved results.
+Verification: 11 focused viewer tests passed (one existing Starlette warning);
+JavaScript adapter checks covered actual GE-041 metric=1, reversed endpoints,
+zero, missing metric/edge and root-without-parent cases. Equipment highlighting
+and details checks still pass. No e06 replanning was performed.
+
+### JavaScript hideable replanning toolbar
+
+User clarified that optional replanning tools need a hideable JavaScript toolbar
+inside the current view, independently of deciding live notebook bindings. Added
+a single toggle and an initially hidden overlay container to VisNetworkView.
+Selected-interface/current-parent context follows selection. Close/Escape hide
+it without resetting viewport or selection. Exported HTML explicitly remains
+read-only; live planning tools and proposal controls are not implemented by
+this container change. The SVG fallback and table/layout/label behavior are
+unchanged. Regenerated e06 network_vis.html without planning.
+
+Verification: 11 focused viewer tests passed (one existing Starlette warning);
+JavaScript syntax and a stubbed adapter check cover hidden/open/close/Escape,
+context updates and preservation of selection/viewport. Existing equipment
+outline/details checks remain passing. Browser layout review is still pending.
+
+### Read-only HTML confirmed; replanning toolbar removed
+
+This supersedes the hideable replanning-container experiment above. User chose
+HTML as a pure viewer and deferred discussion of Jupyter link-replanning controls.
+Removed the toolbar markup, styling, selection context and event bindings.
+The records table is now initially hidden, with a Browse/Hide toggle; a responsive
+canvas/info-panel height reclaims its space. Resize explicitly preserves camera
+centre/scale and does not reset selection, fit or rerun layout. Search reveals
+its records. Regenerated only the e06 vis-network HTML; no planning was run.
+
+Verification: 11 focused viewer tests passed with one existing Starlette warning.
+JavaScript syntax and a stubbed adapter check cover default hidden state, open/
+close, canvas layout class, preserved camera/selection and search results.
+Equipment outlining/details checks remain passing. Actual browser layout review
+remains a user acceptance step. No Jupyter control was implemented.
+
+### Required mesh quality target and fallback preservation
+
+- [x] Separate the quality target that drives improvement from the hard
+  acceptance limit. A finite usable best path must not be discarded solely
+  because it misses the quality target after the configured search budget.
+- [x] Prefer paths meeting the target; otherwise preserve the best usable
+  fallback within the acceptance limit and report connected-needs-improvement,
+  including the offending segments and their metrics. Never admit missing or
+  nonfinite metrics as fallbacks.
+- [x] Preserve this distinction through construction, retries, proposals,
+  final solve/prune, persisted checkpoints, reopening and delivered results.
+  A target-only final filter must not silently disconnect accepted fallbacks.
+- [x] Add regression coverage for compliant paths, fallback paths, hard-limit
+  rejection, exhausted search budgets and checkpoint restoration.
+- [x] Acceptance policy confirmed: accepting a fallback requires an explicit
+  finite hard limit, at least as permissive as the quality target. Without
+  that limit, the target remains the acceptance boundary. Never infer a limit
+  from the best path found or silently widen it during retries.
+
+The e06 relaxed threshold was intentional to preserve connectivity pending
+directional antenna improvement; its different saved threshold alone is not
+evidence of a malformed solution. Implemented server-side with explicit
+hard_limit, deferred saved fallback acceptance
+after retry profiles, quality reporting and checkpoint persistence. The e06
+migration and Jupyter control remain pending.
+
+### Accepted manual replanning control — implementation backlog
+
+- [x] Expose the missing pole-search settings through the modern server option
+  model, request validation and search-options metadata. Preserve defaults and
+  ensure proposal configuration reaches the engine and is saved accurately.
+- [x] Order eligible parents by increasing rank, with deterministic ID tie-break.
+  Display ranking as guidance; user selection remains manual.
+- [x] Implement separate Jupyter controls with searchable source/parent combos;
+  visible repeater limit, segment threshold, corridor, sector count and poles
+  per sector. Show active sectors × poles per sector as an upper budget per
+  expansion. Bands do not multiply this budget.
+- [x] Keep other controls in change_config() and a collapsed effective-settings
+  summary. Capture configuration per proposal; changes do not start planning.
+- [x] Provide a focused read-only proposed-link viewer and Jupyter Apply/Discard;
+  whole-network viewing remains separate. Do not reintroduce browser planning.
+- [ ] Diagnose the suspected unused dual_cone fault separately before proposing
+  any algorithm change; the accepted design does not confirm or fix that bug.
+
+See the agreed design in project-contracts/mesh-operations.md. This entry records
+the decision only; it does not mark these APIs or controls implemented.
+
+Verification for the quality-policy increment: 9 focused policy tests passed;
+50 selected project/SDK/advanced-Mesh regression tests passed; 43 core/advanced
+Mesh tests passed; 23 link-search/progress tests passed in container Python 3.12.
+These suites overlap. Existing Starlette deprecation warnings remain. Tests
+cover explicit-limit rejection, deferred acceptance after cold retry recovery,
+weak-node replanning, saved earlier fallback preservation, manual proposals and
+final solve/prune/reopening. No notebook execution is claimed for this increment.
+
+
+### Completed e06 legacy-data conversion
+
+- [x] Added explicit server-side offline conversion in
+  app/project_runtime/legacy_mesh_migration.py, producing an ordinary restore
+  archive in a new destination. Source result/cache bytes remain unchanged.
+- [x] Validate required radio identity/configuration, effective placements,
+  positions, parent graph, metric inventory and explicit selected-link limit.
+  Preserve exact saved parents, ranks, topology and costs; never search/solve.
+- [x] Added opaque SDK restore(archive=...) IO using the existing restore API;
+  existing receipt-based restoration remains supported. No legacy planning
+  endpoint or planner dependency was added to SDK v2.
+- [x] Created examples_v2/projects/v2_e06_agu_redesign_migrated with copied inputs,
+  migration.zip, audit and README. Approved target=3.25, hard_limit=6.54.
+  The original saved limit 5.5 did not cover one final edge (6.530929590316129).
+  Preserve all 58 interfaces, 57 links, 8,426 feature records and 39 attachments.
+  Five weak links affect 16 required interfaces; all remain connected.
+- [x] Updated the e06 notebook to restore/activate instead of rebuild/replan;
+  planning remains opt-in. Executed all 25 cells in the container kernel with
+  server operations disabled, saving the executed smoke copy under /tmp.
+  Separate integration tests exercise actual restore API, activation and cold
+  reopening of e06 while search, RF calculation and solve are prohibited.
+- [x] Implement the focused Jupyter replanning control and execute its active
+  workflow in the notebook. This conversion does not claim that UI is finished.
+
+The initial archive is tied to its declared workspace-relative input path.
+Feature-source URLs are preserved; changing the URL can cause cache misses.
+
+Verification: migration/restore suite 11 passed; final migration-specific run
+3 passed after additional placement/metric checks. The e06 cache records were
+compared in full, not only counted. Notebook smoke run executed all 25 cells
+in Python 3.12 with server workflow disabled. Existing Starlette warning remains.
+
+Notebook default corrected for user testing: server restore/activation enabled,
+known network-service:8080 and features:8080 defaults retained, planning disabled.
+Earlier offline smoke execution predates this default change; live execution
+was not repeated for this notebook-default edit.
+
+Viewer decision: e06 notebook now uses VisNetworkView exclusively for saved
+and restored/current networks. Removed the duplicate SVG and legacy proposal
+viewer cells; existing SDK NetworkView/ProposalView remain for possible future
+use. Active proposal UI remains a separate Jupyter implementation task.
+
+
+### Focused Jupyter replanning example implemented
+
+The e06 notebook now demonstrates normal saved-project opening, a vis-network
+snapshot, one Jupyter LinkReplanningControl, optional change_config and explicit
+Close. Migration internals, batch stages and SVG/proposal fallback viewers were
+removed from the user notebook. Its purpose is manual fine tuning, not migration
+verification or complete network recomputation.
+
+The optional cisei_planning_sdk_v2.jupyter import owns ipywidgets/IPython. Core
+and read-only HTML imports remain separate. The control uses public SDK calls
+for source/parent eligibility, proposals and decisions, and renders delivered
+link-study artifacts using vis-network. Pending decisions lock new proposals;
+refresh recovers files without rerunning search. Existing pending proposals are
+recovered before input sync on reopening. Apply shows the latest accepted network;
+Discard preserves it. Ordinary API calls and file workflows remain available.
+
+The server now exposes/validates pole-search options, preserves Mesh's all-sector
+default, sorts parents by (rank, ID), and keeps older omitted-default checkpoint
+provenance compatible. Widgets show five common settings and a per-expansion
+active-sector pole budget; advanced settings stay in change_config and a
+collapsed summary. Target/fallback status is explicit when reviewing a proposal.
+
+Real-kernel acceptance test executes the delivered notebook against the ordinary
+hub/worker routes in isolated TestClient storage: restore e06, render widget/view,
+select the documented cached direct connection, Propose, Discard, Propose, Apply,
+show latest network and Close. External RF requests are forbidden for this test.
+Browser visual acceptance remains the user's review; kernel/widget execution is
+not a claim that browser rendering has been visually inspected.
+
+
+Verification for the focused Jupyter example: 72 selected regression tests passed
+in container Python 3.12. The final notebook/control acceptance run passed all
+7 tests, including execution of the actual notebook in a real Python kernel,
+file-delivery failure/recovery without a second search, no-applicable-proposal
+feedback and pending-proposal reopening. An additional focused test confirmed
+Apply can change the parent, not merely reapply an identical link. Suites overlap.
+The known Starlette deprecation warning remains. Read-only HTML browser layout
+still requires human visual acceptance; no browser visual review is claimed.
+
+Remaining recovery enhancement: automatic discovery/selection of an operation
+that is still running after a complete kernel restart. Same-control operation-ID
+recovery and reopening of completed pending decisions are implemented and tested.
+
+
+### Rejected-search inspection and visible acceptance limit
+
+Added an editable Hard limit beside Quality target in the Jupyter control.
+An unset hard limit displays the effective target boundary without silently
+creating fallback permission. The server remains authoritative for validation.
+Unacceptable searches now render the delivered best returned link study and its
+segment metrics as read-only evidence, with the worst segment, target and hard
+limit in the status. Apply remains disabled; search settings stay editable.
+Refreshing does not reset a still-eligible selected parent. Changing a limit
+requires a new explicit proposal search; an old rejected result is not applied.
+The user notebook now recommends a problematic radio (GE-035), not the cached
+perfect-link smoke test retained only in automated kernel testing.
+
+Verification: all 7 notebook/control tests passed, including real-kernel
+execution, rejected-path display, disabled Apply, editable hard limit, preserved
+parent selection and successful reproposal after increasing the limit. Existing
+Starlette deprecation warning remains.
+
+
+### Proposal introducing new repeaters: strict JSON failure fixed
+
+Reproduced the reported `Out of range float values ... inf` with a proposal
+that adds a previously unused pole. New trial.repeater_sites held internal
+unplanned/unlimited sentinels, whereas direct-link tests had an empty list.
+Canonicalize this configuration field using the existing scenario/result JSON
+representation before exposing it in the returned step. Actual RF metrics still
+must be finite and >= 1; the fix does not turn infinite link costs into valid ones.
+Regression checks a new-repeater proposal, strict JSON, cold reopening and Apply.
+
+The operation journal showed the user's attempts as completed server failures,
+not pending local delivery failures. The control now distinguishes structured
+server failure from delivery problems and does not recommend recovering a success
+that never happened. It clears an older link diagram while a new search runs and
+after a failed search, avoiding stale output under the current request controls.
+A new explicit proposal attempt is needed after the server fix; Refresh does not
+rerun a failed operation. Existing accepted topology remains unchanged on failure.
+
+Verification: reproduced the exact inf error before the fix. New-repeater
+proposal now passes strict JSON, cold reopen and Apply. Final targeted suite
+7 passed, and 25 advanced-Mesh regressions passed; the prior UI expectation
+for generic local-failure wording was updated to structured server failure.
+Existing Starlette warning remains. No live user proposal was retried/applied.
+
+
+### User-validated manual Mesh replanning - 2026-11-25
+
+- [x] User found and applied an improvement for AGU-S-GE-035 and explicitly
+  accepted the feature after inspecting the automatically updated network.
+- [x] Record the outcome correctly: the quality target was not reached; the
+  accepted connection remains a fallback needing improvement. No exact new
+  metric or updated count of weak links was supplied in the conversation.
+- [x] Reviewed remaining migration scope in sdk-refactoring-plan.md: evaluation/
+  analysis wrappers; broader Graph/Cell/Mesh acceptance examples; specialized
+  legacy workflows; recovery hardening and v2 distribution/package checks.
+- [ ] Human close/reopen comparison was not separately confirmed; automated
+  close/restoration coverage already exists. Do not conflate the two.
+- [ ] Directional and omni tuning remain unfinished server planner features on
+  a separate track; this manual-workflow acceptance does not complete them.
+
+This update records user acceptance and reviews scope only. It does not perform
+new planning, alter project inputs/results or select a next implementation task.
+
+
+### Teaching example and reusable notebook template - 2026-11-25
+
+Rewrote e06 as a user-facing lesson: purpose/prerequisites, open, inspect,
+propose/decide, finish/reopen. Each step explains expected output and practical
+interpretation. Added domain/parameter tables, source-versus-parent selection,
+upstream weak-link context, rejected-path interpretation and persistence checks.
+Visible code is limited to installation/imports and the required SDK/control
+calls; optional advanced configuration remains explicitly optional.
+
+Added jupyter.open_example() as a prepared-project IO convenience using the
+existing normal saved-project lifecycle. Workspace/address discovery moved out
+of the notebook. No planner logic, data conversion, input changes, new planning
+or changes to the user's applied result were performed. The existing project
+folder name/identity is deliberately retained to protect saved-state matching.
+
+Added examples_v2/notebooks/templates/example_template.ipynb and its authoring
+README. The template is clearly marked as an authoring skeleton, not a runnable
+example. It defines a teaching structure, expected outputs, essential calls,
+optional advanced controls and close/reopen instructions. Planner-specific source
+workflows must retain their own required public calls, rather than silently
+using a prepared-project helper or one generic planning sequence.
+
+A notebook inventory to discover missing SDK v2 workflows remains the next review;
+no other notebooks were migrated by this change.
+
+Verification: revised e06 passed the actual-notebook kernel acceptance test
+(open/view/propose/discard/propose/apply/close via isolated server routes),
+1 passed in 70.82 seconds. Both e06 and the authoring skeleton pass nbformat
+validation. The skeleton is intentionally not a runnable project example.
+
+
+### Notebook setup boundary corrected - 2026-11-25
+
+SDK installation/updates and workspace/example preparation belong to the Python
+bootstrap script run in the terminal. Removed the editable source-checkout pip
+installation cell from e06. Its initial cell now only imports and displays the
+installed cisei_planning_sdk_v2.__version__ in the selected kernel. The teaching
+template and authoring instructions now enforce the same boundary: no notebook
+package installation or hard-coded container checkout install path.
+
+Reviewed examples/prepare_workspace.py and tests/jupyter/prepare_workspace.py;
+they own the existing terminal setup workflow. No bootstrap scripts, package
+publication or example-distribution endpoints were modified here. SDK v2
+bootstrap/distribution integration remains a separate recorded migration item;
+do not claim that the existing legacy bootstrap already distributes v2.
+Notebook execution tests no longer substitute/skip an installation cell.
+This change does not modify user inputs, saved solutions or planner behavior.
+
+Verification: the full e06 notebook executed successfully in a real kernel
+through the existing acceptance harness with the version-check cell intact and
+no package-install substitution. Both notebook files pass nbformat validation.
+
+### E06 example naming and authoring guidance
+
+The user-facing notebook and prepared project now share the name
+`v2_e06_mesh_replanning`. The prepared checkpoint is bound to the new project
+path and uses the original example baseline. The existing local project stays
+at its prior path for session recovery and is excluded from the example set.
+The notebook skeleton was removed. E06 serves as a teaching reference, and
+each example follows the workflow of its own task.
+
+
+### Example 1 LTE planning
+
+The v2 example starts from declared inputs and uses the Cell API for candidates,
+metrics, solving, and evaluation. The network is delivered as `result.json`.
+The notebook saves the threshold review separately as `evaluation.json`.
+The link panel asks the active Cell planner for endpoint coordinates, effective
+mount heights, and frequency. The Features notebook client owns the live
+profile and map session. Setup, presentation, and error messages live in the
+Jupyter integration. The original example remains available for SDK v1.
+
+Kernel acceptance uses controlled Features responses. Live Features and browser
+visual checks remain separate from this test.
+
+
+### Cell sector orientation reset
+
+The Cell API and SDK expose `project.cell.reset_sector_orientations()`.
+The reset undoes applied sector rotations, rebuilds candidates with the current
+settings, and delivers the updated placement TOML and planning checkpoint.
+It leaves source inputs, the compiled scenario, and the raw Features cache in
+place. Reset with no recorded rotations preserves the current solution.
+The integration test covers reset after worker loss and recalculation from
+cached features after reopening.
+
+
+### Applied Cell placements go through compilation
+
+The user selected compilation as the standard path for applying and removing
+generated antenna orientations. Modern Cell Apply publishes the generated
+`outputs/applied_antenna_placements.toml` and recompiles with it. Remove
+deletes that file and recompiles with the original inputs. The complete
+`outputs/antenna_placements.toml` remains the effective placement export.
+Source declarations and supplied placements are preserved. The compiler records
+the generated file hash, and operation delivery and restoration carry the file
+with its associated compilation. The raw Features cache is retained.

@@ -2,6 +2,13 @@
 import requests
 
 
+class OperationWaitTimeout(TimeoutError):
+    """The client stopped waiting; server execution is not cancelled."""
+    def __init__(self, operation_id):
+        self.operation_id = operation_id
+        super().__init__(f"Stopped waiting for operation {operation_id}; resume polling by this ID")
+
+
 class ActiveProjectExists(requests.HTTPError):
     """Close the named active project explicitly before opening another."""
     def __init__(self, detail, *, response=None):

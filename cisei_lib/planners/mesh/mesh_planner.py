@@ -43,6 +43,9 @@ class MeshPlanner:
         self.threshold = float(link_options.get('segment_threshold', 2.0))
         if not isfinite(self.threshold) or self.threshold < 1:
             raise ValueError('segment_threshold must be finite and >= 1')
+        self.hard_limit = link_options.get('hard_limit')
+        if self.hard_limit is not None and (not isfinite(self.hard_limit) or self.hard_limit < self.threshold):
+            raise ValueError('hard_limit must be finite and >= segment_threshold')
         # Canonical copies isolate both coordinate resolution and connectivity.
         self.config = scenario.to_config_dict(include_sites=True)
         self.config.pop('instances', None)
@@ -198,7 +201,7 @@ class MeshPlanner:
         self.build_candidate_edges()
         await self.graph.compute_edge_metrics(self.geo, bidirectional=True,
                                               assume_symmetric_features=self.assume_symmetric_features)
-        self.graph.run_rpl(max_edge_metric=self.threshold)
+        self.graph.run_rpl(max_edge_metric=self.hard_limit or self.threshold)
         self.remove_unused_repeaters()
         return self.graph, self.to_result_dict()
 
@@ -258,7 +261,12 @@ class MeshPlanner:
         search = result['mesh_search']
         trial = dict(destination=destination_id, destination_rank=served[destination_id]['rank'],
                      total_rank=served[destination_id]['rank'] + search['path_cost'],
-                     accepted=search['meets_segment_threshold'], result=result)
+                     accepted=search['meets_acceptance_limit'], result=result,
+                     # Infrastructure contains internal infinity sentinels
+                     # (unplanned rank/unlimited capacity), not infinite RF costs.
+                     # Use the same portable representation as scenario exports.
+                     repeater_sites=GraphPlanner._json_value(
+                         [p for p in poles if p['site_id'] in search['repeaters']]))
         old_path = []
         current = source_id
         edges = self.iterations[-1]['result']['planned_edges']
@@ -312,7 +320,7 @@ class MeshPlanner:
             self.expansion_status = 'paused' if self.required - updated.keys() else 'complete'
         return step, self.to_result_dict()
 
-    async def add_repeaters(self, *, progress=None, max_rounds=None):
+    async def add_repeaters(self, *, progress=None, max_rounds=None, defer_fallback=False, fallback_only=False):
         """Only the progressive repeater-addition loop; no final candidates."""
         if self.repeaters_added:
             raise RuntimeError('Create a new MeshPlanner to repeat repeater addition')
@@ -334,8 +342,15 @@ class MeshPlanner:
                 attrs = self.graph._edge_attrs(a, b)
                 if attrs.get('kind') == 'internal' or cost <= self.threshold:
                     self._remember(a, b, cost, **{k: v for k, v in attrs.items() if k != 'metric'})
+        removed_weak = False
+        if not fallback_only:
+            # Revisit weak connections on a new search, not only disconnected nodes.
+            before = len(self.metrics)
+            self.metrics = {pair: cost for pair, cost in self.metrics.items()
+                            if self.attrs[pair].get('kind') == 'internal' or cost <= self.threshold}
+            removed_weak = before != len(self.metrics)
         served = self._solve()
-        if not self.iterations:
+        if not self.iterations or removed_weak:
             self.iterations.append(self._snapshot(served))
         report('selecting_node', served)
         first_step = len(self.steps)
@@ -356,7 +371,7 @@ class MeshPlanner:
                 return self.to_result_dict()
             _, _, source, destinations = min(choices, key=lambda row: row[:2])
             trials = []
-            for index, destination in enumerate(destinations, 1):
+            for index, destination in enumerate([] if fallback_only else destinations, 1):
                 report('link_study', served, source=source.node_id,
                        destination=destination.node_id, attempt=index, attempts=len(destinations))
                 poles = self._corridor(source, destination)
@@ -370,10 +385,29 @@ class MeshPlanner:
                                'total_rank': served[destination.node_id]['rank'] + search['path_cost'],
                                'accepted': search['meets_segment_threshold'], 'result': result,
                                'repeater_sites': [p for p in poles if p['site_id'] in search['repeaters']]})
-            feasible = [t for t in trials if t['accepted']]
-            winner = min(feasible, key=lambda t: (t['total_rank'], len(t['result']['mesh_search']['repeaters']),
+            if fallback_only:
+                # Reuse studies from every retry profile; never discard a better
+                # earlier path just because a later search failed.
+                for previous in self.steps:
+                    if previous['source'] == source.node_id and previous.get('kind') != 'fallback_acceptance':
+                        for trial in previous['attempts']:
+                            search = trial['result']['mesh_search']
+                            costs = [edge['metric'] for edge in trial['result']['planned_edges']]
+                            if trial['destination'] in served and costs and all(
+                                isfinite(v) and 1 <= v <= (self.hard_limit or self.threshold) for v in costs):
+                                candidate = deepcopy(trial)
+                                candidate['result']['mesh_search']['meets_segment_threshold'] = all(
+                                    value <= self.threshold for value in costs)
+                                trials.append({**candidate, 'accepted': True,
+                                    'total_rank': served[trial['destination']]['rank'] + search['path_cost']})
+            feasible = [t for t in trials if t['accepted'] or (
+                not defer_fallback and self.hard_limit is not None and
+                t['result']['mesh_search']['meets_acceptance_limit'])]
+            winner = min(feasible, key=lambda t: (not t['result']['mesh_search']['meets_segment_threshold'],
+                                                  t['total_rank'], len(t['result']['mesh_search']['repeaters']),
                                                   t['destination'])) if feasible else None
             step = {'step': len(self.steps)+1, 'source': source.node_id, 'attempts': trials,
+                    'kind': 'fallback_acceptance' if fallback_only else 'target_search',
                     'base_iteration': len(self.iterations)-1,
                     'applied_iteration': len(self.iterations) if winner else None,
                     'settings': {**self.link_options, 'corridor_m': self.corridor_m,
@@ -388,7 +422,8 @@ class MeshPlanner:
             for proposed in winner['repeater_sites']:
                 item = deepcopy(proposed)
                 item['candidate'] = False
-                self.config['sites'].append(item)
+                if item['site_id'] not in {site['site_id'] for site in self.config['sites']}:
+                    self.config['sites'].append(item)
                 self.selected_poles.add(item['site_id'])
             for edge in result['planned_edges']:
                 self._remember(edge['src'], edge['dst'], edge['metric'])
@@ -496,6 +531,28 @@ class MeshPlanner:
         self.pruned = True
         return self.to_result_dict()
 
+    def quality_status(self, result):
+        """Classify connectivity separately from the per-segment quality target."""
+        nodes = {row['node_id']: row for row in result['planned_nodes']}
+        weak = [dict(edge) for edge in result['planned_edges']
+                if edge['metric'] > self.threshold]
+        weak_pairs = {self._pair(edge['src'], edge['dst']) for edge in weak}
+        affected = set()
+        for iid in self.required & nodes.keys():
+            current, seen = iid, set()
+            while current in nodes and current not in seen:
+                seen.add(current)
+                parent = nodes[current].get('parent')
+                if parent is None:
+                    break
+                if self._pair(current, parent) in weak_pairs:
+                    affected.add(iid)
+                    break
+                current = parent
+        return {'target': self.threshold, 'hard_limit': self.hard_limit,
+                'needs_improvement': sorted(affected), 'segments_above_target': weak,
+                'disconnected': sorted(self.required - nodes.keys())}
+
     def to_result_dict(self, *, include_features=False):
         """Describe the current phase and keep construction evidence separate."""
         result = self.graph.to_result_dict(include_features=include_features)
@@ -525,6 +582,8 @@ class MeshPlanner:
                       'candidates_built' if self.candidates_built else 'repeaters_added'),
             'parent_candidates': self.parent_candidates, 'corridor_m': self.corridor_m,
             'final_degree': self.final_degree, 'segment_threshold': self.threshold,
+            'hard_limit': self.hard_limit,
+            'quality': self.quality_status(result if solved else (self.iterations[-1]['result'] if self.iterations else result)),
             'cost_policy': 'maximum_of_both_directions',
             'assume_symmetric_features': self.assume_symmetric_features,
             'fixed_interfaces': sorted(self.roots), 'required_interfaces': sorted(self.required),

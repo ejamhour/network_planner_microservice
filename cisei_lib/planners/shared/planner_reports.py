@@ -220,6 +220,16 @@ def edge_table(planner, kind: str = "candidate"):
             row["metric"] = metric_by_edge.get((src, dst))
             if row["metric"] is None:
                 row["metric"] = metric_by_edge.get((dst, src))
+        if kind == "metric":
+            row["tech"] = None
+            row["distance_m"] = None
+            if row["kind"] != "internal":
+                if row["src_tech"] == row["dst_tech"]:
+                    row["tech"] = row["src_tech"]
+                distance = edge_attrs.get("distance_m")
+                if distance is None and src_node.pos_utm is not None and dst_node.pos_utm is not None:
+                    distance = planner._distance_m(src_node, dst_node)
+                row["distance_m"] = distance
         rows.append(row)
 
     if kind == "metric":

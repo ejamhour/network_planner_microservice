@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Saved network — vis-network</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20364a;background:#f3f6fa;font:14px/1.5 system-ui,sans-serif}header,nav,footer{padding:12px 18px;background:white;border-bottom:1px solid #d8e2ec}h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}.muted{color:#576a7a}.tools,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}button,input,select{font:inherit;padding:6px 10px;border:1px solid #b7c5d2;border-radius:4px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}main{display:grid;grid-template-columns:minmax(0,1fr) 320px}#network{height:570px;min-width:0;background:#f8fafc}aside{background:white;border-left:1px solid #d8e2ec;padding:15px;height:570px;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}.legend{padding:8px 18px;font-size:12px}.swatch{display:inline-block;width:11px;height:11px;margin-right:4px}.notice{padding:8px 12px;border-left:4px solid #b9780c;background:#fff6df;margin-top:8px}.records{padding:12px 18px;background:white;border-top:1px solid #d8e2ec}.scroll{max-height:260px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e2e8ef}thead{position:sticky;top:0;background:#edf2f7}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#e9f2fc}.spacer{flex:1}footer{font-size:12px}#status{margin-top:6px}@media(max-width:760px){main{grid-template-columns:1fr}#network{height:440px}aside{height:240px;border-left:0;border-top:1px solid #d8e2ec}}
+
+:root{--records-space:0px;--canvas-min-height:620px}
+body.records-open{--records-space:260px;--canvas-min-height:420px}
+#network,aside{height:clamp(var(--canvas-min-height),calc(100dvh - 240px - var(--records-space)),1200px)}
+.records[hidden]{display:none}
+@media(max-width:760px){:root{--canvas-min-height:500px}body.records-open{--canvas-min-height:360px}aside{height:240px}}
+</style></head><body>
+<header><h1 id="title"></h1><div id="summary" class="muted"></div><div id="status" role="status">Loading vis-network from CDN…</div><div id="layout-note" class="notice"></div></header>
+<nav class="tools" aria-label="Viewer controls">
+<label>Layout <select id="layout"><option value="topology">Topology — spread nodes</option><option value="geographic">Geographic — saved positions</option></select></label>
+<button id="spread" disabled>Spread nodes again</button><button id="fit" disabled>Fit network</button><button id="clear" disabled>Clear selection</button>
+<label><input id="labels" type="checkbox" checked> Labels</label>
+<input id="search" type="search" placeholder="Search saved records" aria-label="Search saved records">
+<button id="records-toggle" type="button" aria-controls="records-panel" aria-expanded="false">Browse interfaces and links</button>
+</nav>
+<div class="legend"><span><i class="swatch" style="background:#2457a7"></i>Backbone</span><span><i class="swatch" style="background:#087f74"></i>Connected</span><span><i class="swatch" style="background:#c13d45"></i>Unconnected</span><span><i class="swatch" style="border:2px solid #965c12"></i>Planner-added repeater</span><span><i class="swatch" style="border:2px solid #7c3aed"></i>Attached equipment</span><span><i class="swatch" style="background:#d27a0e"></i>Selected parent path</span></div>
+<main><div id="network" tabindex="0" aria-label="Interactive saved network"></div><aside aria-live="polite"><h2 id="detail-title">Selection details</h2><div id="details">Click an interface or link. Drag nodes to arrange the topology; scroll to zoom. Screen layout never changes the saved project.</div></aside></main>
+<section id="records-panel" class="records" hidden><div class="tools"><h2>Saved records</h2><button id="records-close" type="button">Hide table</button><label>Table <select id="table-mode"><option value="nodes">Interfaces</option><option value="links">Links</option></select></label><span class="spacer"></span><span id="page-label"></span><button id="previous">Previous</button><button id="next">Next</button></div><div class="scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div></section>
+<footer>Read-only snapshot. Topology positions are schematic; geographic positions use supplied projected coordinates with north up. Geographic co-location can still overlap: use the table to select individual interfaces. No planning or feature API calls. The browser needs CDN access; the original SVG NetworkView remains available for offline use.</footer>
+<script id="viewer-data" type="application/json">__VIEWER_PAYLOAD__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+'use strict';
+__EQUIPMENT_SCRIPT__
+__REPORT_FIELDS__
+const data=JSON.parse(document.getElementById('viewer-data').textContent),saved=data.network,$=id=>document.getElementById(id);
+const id=n=>String(n.node_id),key=e=>JSON.stringify([String(e.src),String(e.dst)].sort()),finite=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)),fmt=v=>v==null?'Unavailable':String(v);
+const records=new Map(saved.nodes.map(n=>[id(n),n])),planned=new Map(saved.planned.map(n=>[id(n),n])),repeaters=new Set(saved.repeaters);
+const equipmentByDevice=indexAttachedEquipment(saved.attached_equipment);
+const edgeRows=saved.edges.map((e,i)=>({id:'saved-edge-'+i,record:e,src:e.src,dst:e.dst,metric:e.metric}));
+let graph=null,nodes=null,edges=null,selected=null,page=0;
+function make(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e}
+function showDetails(title,fields,record){$('detail-title').textContent=title;$('details').replaceChildren();const table=make('table',undefined,$('details'));for(const [name,value]of Object.entries(fields)){const tr=make('tr',undefined,table);make('th',name,tr);make('td',fmt(value),tr)}const details=make('details',undefined,$('details'));make('summary','Complete saved record',details);details.append(reportValue(record))}
+function showRecords(visible){
+ const camera=graph?{position:graph.getViewPosition(),scale:graph.getScale(),animation:false}:null;
+ $('records-panel').hidden=!visible;
+ document.body.classList.toggle('records-open',visible);
+ $('records-toggle').setAttribute('aria-expanded',String(visible));
+ $('records-toggle').textContent=visible?'Hide interfaces and links':'Browse interfaces and links';
+ if(visible)renderTable();
+ if(graph)requestAnimationFrame(()=>{graph.setSize('100%','100%');graph.moveTo(camera);graph.redraw()});
+}
+function selectNode(nodeId){
+ const n=records.get(nodeId);if(!n)return;
+ selected={node:nodeId};
+ const p=planned.get(nodeId)||{},parentLink=p.parent==null?null:edgeRows.find(e=>key(e)===key({src:nodeId,dst:p.parent}));
+ const placement=saved.placements?.placements?.[nodeId]??null;
+ const fields={'Site':n.site_id,'Device':n.device_id,'Technology':n.tech,'Saved parent':p.parent,
+  'Parent-link metric':p.parent==null?'No saved parent':parentLink?.metric,'Saved rank':p.rank,
+  'Mount height (m)':n.mount_height_m,'Antenna':placement?.antenna_id??n.antenna_id};
+ if(placement?.azimuth_deg!=null)fields['Azimuth (°)']=placement.azimuth_deg;
+ if(placement?.downtilt_deg!=null)fields['Downtilt (°)']=placement.downtilt_deg;
+ fields.X=n.x;fields.Y=n.y;
+ showDetails('Interface '+nodeId,fields,{interface:n,planned:p,parent_link:parentLink?.record||null,placement});
+ showAttachedEquipment($('details'),equipmentByDevice.get(String(n.device_id)),saved.attached_equipment!=null);
+ if(graph)graph.selectNodes([nodeId],false);highlight();renderTable();
+}
+function selectEdge(edgeId){const e=edgeRows.find(e=>e.id===edgeId);if(!e)return;selected={edge:edgeId};showDetails('Link '+e.src+' → '+e.dst,{'Source':e.src,'Destination':e.dst,'Metric':e.metric},e.record);if(graph)graph.selectEdges([edgeId]);highlight();renderTable()}
+function highlight(){if(!edges)return;const active=new Set();let current=selected&&selected.node,visited=new Set();while(current&&!visited.has(current)){visited.add(current);const p=planned.get(current);if(!p||!p.parent)break;active.add(key({src:current,dst:p.parent}));current=String(p.parent)}edges.update(edgeRows.map(e=>{const on=selected&&selected.edge===e.id||active.has(key(e));return {id:e.id,color:{color:on?'#d27a0e':'#8798ab',highlight:'#d27a0e',hover:'#456886'},width:on?4:1.5}}))}
+function renderTable(){
+ const mode=$('table-mode').value,q=$('search').value.toLowerCase(),rows=(mode==='nodes'?[...records.values()]:edgeRows).filter(n=>(mode==='nodes'?[n.node_id,n.site_id,n.device_id]:[n.src,n.dst]).some(v=>String(v||'').toLowerCase().includes(q)));
+ page=Math.max(0,Math.min(page,Math.ceil(rows.length/100)-1));$('table-head').replaceChildren();const head=make('tr',undefined,$('table-head'));for(const h of mode==='nodes'?['Interface','Site','Device','Saved status']:['Source','Destination','Metric'])make('th',h,head);$('table-body').replaceChildren();
+ for(const r of rows.slice(page*100,(page+1)*100)){const tr=make('tr',undefined,$('table-body'));if(selected&&(mode==='nodes'?selected.node===id(r):selected.edge===r.id))tr.className='selected';for(const value of mode==='nodes'?[id(r),r.site_id,r.device_id,r.connected||planned.has(id(r))?'Connected':'Unconnected']:[r.src,r.dst,r.metric])make('td',fmt(value),tr);tr.onclick=()=>mode==='nodes'?selectNode(id(r)):selectEdge(r.id)}
+ $('page-label').textContent=rows.length?`${page*100+1}–${Math.min((page+1)*100,rows.length)} of ${rows.length}`:'No matching records';$('previous').disabled=page===0;$('next').disabled=(page+1)*100>=rows.length;
+}
+const physics={enabled:true,solver:'barnesHut',barnesHut:{gravitationalConstant:-6000,centralGravity:0.15,springLength:180,springConstant:0.025,damping:0.35,avoidOverlap:1},stabilization:{enabled:true,iterations:800}};
+function readableLabels(){
+ if(!graph)return;
+ const scale=graph.getScale();
+ if(!Number.isFinite(scale)||scale<=0)return;
+ // Keep checked labels at least 12 screen pixels when fitting a large graph.
+ // This changes drawing font size only; saved coordinates/layout stay intact.
+ graph.setOptions({nodes:{font:{size:Math.max(13,12/scale)}}});
+}
+function fitNetwork(){if(graph){graph.fit({animation:false});readableLabels()}}
+function layout(){
+ const topology=$('layout').value==='topology';$('spread').disabled=!graph||!topology;
+ $('layout-note').textContent=topology?'Topology view: interfaces are spread for readability. Positions and distances on screen are schematic.':'Geographic view: saved projected positions, not a basemap. Co-located interfaces may overlap; interfaces without x/y remain in the table.';
+ if(!graph)return;
+ graph.setOptions({physics:{enabled:false},interaction:{dragNodes:topology}});
+ if(topology){nodes.update(saved.nodes.map(n=>({id:id(n),hidden:false,fixed:{x:false,y:false}})));graph.setOptions({physics});$('status').textContent='Spreading topology nodes…';graph.stabilize(800)}
+ else{const placed=saved.nodes.filter(n=>finite(n.x)&&finite(n.y));let cx=0,cy=0;if(placed.length){cx=placed.reduce((s,n)=>s+Number(n.x),0)/placed.length;cy=placed.reduce((s,n)=>s+Number(n.y),0)/placed.length}nodes.update(saved.nodes.map(n=>({id:id(n),hidden:!finite(n.x)||!finite(n.y),fixed:{x:true,y:true},...(finite(n.x)&&finite(n.y)?{x:Number(n.x)-cx,y:cy-Number(n.y)}:{})})));fitNetwork();$('status').textContent=`Geographic view · ${placed.length} positioned interfaces of ${saved.nodes.length}`}
+}
+$('title').textContent=data.title;document.title=data.title;$('summary').textContent=`Stage: ${saved.phase} · ${saved.nodes.length} interfaces · ${saved.edges.length} ${saved.phase==='candidates'?'candidate links':'accepted links · saved local data'}`;$('layout').value=data.layout;
+$('search').oninput=()=>{page=0;renderTable();if($('search').value)showRecords(true)};
+$('table-mode').onchange=()=>{page=0;renderTable()};$('previous').onclick=()=>{page--;renderTable()};$('next').onclick=()=>{page++;renderTable()};
+$('layout').onchange=layout;$('spread').onclick=layout;$('fit').onclick=fitNetwork;
+$('labels').onchange=()=>{if(nodes)nodes.update(saved.nodes.map(n=>({id:id(n),label:$('labels').checked?id(n):''})))};
+$('clear').onclick=()=>{selected=null;if(graph)graph.unselectAll();$('search').value='';page=0;$('detail-title').textContent='Selection details';$('details').textContent='Click an interface or link.';highlight();renderTable()};
+$('records-toggle').onclick=()=>showRecords($('records-panel').hidden);
+$('records-close').onclick=()=>showRecords(false);
+renderTable();layout();
+if(typeof vis==='undefined'){$('status').textContent='The CDN library could not load. Check Internet access to cdnjs.cloudflare.com, or open the original offline SVG viewer. Saved records remain inspectable below.';$('status').className='notice'}
+else{
+ nodes=new vis.DataSet(saved.nodes.map(n=>{const connected=!!n.connected||planned.has(id(n)),repeater=repeaters.has(String(n.site_id||n.node_id)),attached=equipmentByDevice.has(String(n.device_id));return {id:id(n),label:id(n),shape:n.connected?'diamond':'dot',size:n.connected?18:11,color:{background:n.connected?'#2457a7':connected?'#087f74':'#c13d45',border:attached?'#7c3aed':repeater?'#965c12':'#ffffff',highlight:{background:'#f5bd69',border:'#d27a0e'}},borderWidth:attached||repeater?3:1}}));
+ edges=new vis.DataSet(edgeRows.map(e=>({id:e.id,from:String(e.src),to:String(e.dst),color:{color:'#8798ab',highlight:'#d27a0e'},width:1.5,smooth:false})));
+ graph=new vis.Network($('network'),{nodes,edges},{layout:{randomSeed:17,improvedLayout:true},physics:{enabled:false},interaction:{hover:true,dragNodes:true,keyboard:{enabled:true,bindToWindow:false}},nodes:{font:{size:13,color:'#20364a',strokeWidth:3,strokeColor:'#f8fafc'},scaling:{label:{enabled:false,drawThreshold:0,maxVisible:20}},shape:'dot'},edges:{selectionWidth:2}});
+ graph.on('click',event=>{if(event.nodes.length)selectNode(String(event.nodes[0]));else if(event.edges.length)selectEdge(String(event.edges[0]))});
+ graph.on('stabilizationIterationsDone',()=>{graph.setOptions({physics:{enabled:false}});fitNetwork();if($('layout').value==='topology')$('status').textContent='Topology ready · drag nodes to adjust their display positions'});
+ graph.on('zoom',readableLabels);graph.on('resize',readableLabels);
+ $('fit').disabled=$('clear').disabled=false;layout();
+}
+</script></body></html>

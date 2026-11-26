@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from app.routes_planning import router
+from app.legacy.routes_planning import router
 from app.session import UserRuntime
 from cisei_planning_sdk import InstalledNetworkProject, LinkReplanningProject, PlanningClient
 from cisei_planning_sdk.reconfiguration import compact_reconfiguration

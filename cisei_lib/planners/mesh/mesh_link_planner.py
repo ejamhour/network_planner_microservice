@@ -173,6 +173,11 @@ class MeshLinkPlanner(LinkPlanner):
                     self.context['max_repeaters'], self.context['max_candidates'],
                     max_edge_metric=self.context.get('segment_threshold', 2.0))
         if not paths:
+            limit = self.context.get('hard_limit')
+            paths = self.find_shortest_paths(s_label, d_label,
+                        self.context['max_repeaters'], self.context['max_candidates'],
+                        max_edge_metric=limit) if limit is not None else []
+        if not paths:
             paths = self.find_shortest_paths(s_label, d_label,
                         self.context['max_repeaters'], self.context['max_candidates'])
         if not paths:
@@ -202,6 +207,9 @@ class MeshLinkPlanner(LinkPlanner):
             'path_cost': sum(metrics.values()),
             'segment_threshold': self.context.get('segment_threshold', 2.0),
             'meets_segment_threshold': all(v <= self.context.get('segment_threshold', 2.0) for v in metrics.values()),
+            'meets_acceptance_limit': all(isfinite(v) and 1 <= v <= (
+                self.context.get('hard_limit') or self.context.get('segment_threshold', 2.0)) for v in metrics.values()),
+            'hard_limit': self.context.get('hard_limit'),
             'evaluated_edges': self.G.number_of_edges(),
             'cost_policy': 'maximum_of_both_directions',
             'path_selection': 'quality_first_then_cost',

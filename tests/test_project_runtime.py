@@ -44,6 +44,16 @@ def graph_project(sdk, name, *, example_name="graph_planner_wisun"):
     return project
 
 
+def worker_disconnect(runtime):
+    """Simulate loss of worker memory; unlike explicit close, retain disk storage."""
+    for name in ("planning_scenarios", "planning_planners", "mesh_planners", "cell_planners", "mesh_progress", "feature_caches", "candidate_options", "planning_runs", "geo_pools"):
+        getattr(runtime, name).clear()
+    runtime.active_project = None
+    runtime.active_project_source = None
+    runtime.active_compiled_hash = None
+    runtime.project_cleanup_pending = False
+
+
 def test_activate_conflict_close_and_switch_preserve_saved_projects(runtime_session, tmp_path):
     store, api, runtime = runtime_session
     sdk = sdk_for(tmp_path / "client", api)
@@ -70,7 +80,8 @@ def test_activate_conflict_close_and_switch_preserve_saved_projects(runtime_sess
     assert first.close()["closed"]
     assert pool.closed and not runtime.geo_pools and not runtime.feature_caches
     assert not runtime.planning_scenarios and runtime.active_project is None
-    assert (store.root / first.project_id / "workspace" / first.project_path / "compiled_scenario.json").exists()
+    assert not (store.root / first.project_id).exists()
+    assert (first.path / "compiled_scenario.json").exists()
     assert first.close()["closed"]  # Idempotent after a lost successful reply.
     assert second.activate()["valid"]
     assert list(runtime.planning_scenarios) == [second.project_id]
@@ -117,7 +128,7 @@ def test_stale_active_project_cannot_generate_candidates(runtime_session, tmp_pa
     with pytest.raises(requests.HTTPError) as caught:
         sdk._worker_request("post", path, json={"planner": "graph"})
     assert caught.value.response.status_code == 409
-    assert project.close()["closed"]
+    worker_disconnect(runtime)
     stale = project.activate()
     assert not stale["valid"] and runtime.active_project is None
     assert project.build()["valid"]
@@ -235,7 +246,10 @@ def test_mesh_repeater_wrapper_uses_server_poles_and_saved_controls(runtime_sess
         "pole_id,device_profile,x,y,mount_height_m\np,relay,500100,7200000,7\nfar,relay,503000,7200000,7\n", encoding="utf-8")
     project.sync()
     assert project.build()["valid"]
-    assert project.mesh.add_repeaters()["issues"][0]["code"] == "project_not_active"
+    with pytest.raises(requests.HTTPError) as inactive:
+        project.mesh.add_repeaters()
+    assert inactive.value.response.status_code == 409
+    assert inactive.value.response.json()["detail"]["code"] == "project_not_active"
     assert project.activate()["valid"]
     geo = Geo(scenario, poles, [(('root', 'p'), 1), (('p', 'a'), 1), (('p', 'b'), 1)])
     async def pool(**kwargs):
@@ -246,7 +260,7 @@ def test_mesh_repeater_wrapper_uses_server_poles_and_saved_controls(runtime_sess
     (project.path / "poles.csv").rename(project.path / "poles.hidden")
     report = project.mesh.add_repeaters(geo_base_url="http://features.test", max_repeaters=1, final_degree=2)
     assert report["valid"], report
-    assert report["stage"] == "mesh_preparation"
+    assert report["stage"] == "mesh_batch"
     assert report["result"]["mesh_network"]["selected_repeaters"] == ['p']
     assert report["result"]["mesh_network"]["used_repeaters"] is None  # Final solving is a later stage.
     engine = runtime.mesh_planners[project.project_id]
@@ -255,6 +269,7 @@ def test_mesh_repeater_wrapper_uses_server_poles_and_saved_controls(runtime_sess
     assert engine.final_degree == 2 and engine.link_options["max_repeaters"] == 1
     assert set(runtime.planning_scenarios[project.project_id].site_nodes) == {"root", "a", "b"}
     assert geo.calls and runtime.feature_caches[project.project_id].records
+    assert (project.path / "outputs/features/index.json").is_file()
     assert project.mesh.get_candidate_edges()["issues"][0]["code"] == "candidate_graph_missing"
     candidates = project.mesh.build_candidate_edges()
     assert candidates["valid"] and candidates["candidate_edges"]
@@ -262,4 +277,6 @@ def test_mesh_repeater_wrapper_uses_server_poles_and_saved_controls(runtime_sess
     with pytest.raises(requests.HTTPError) as error:
         project.mesh.add_repeaters(geo_base_url="http://features.test", poles=[])
     assert error.value.response.status_code == 422
+    (project.path / "scenario.hidden").rename(project.scenario_path)
+    (project.path / "poles.hidden").rename(project.path / "poles.csv")
     project.close()

@@ -1,4 +1,71 @@
-# Planejamento mesh com inclusão explícita de repetidores
+# Mesh network planning
+
+The [advanced Mesh operations contract](mesh-operations.md) specifies step 5.1:
+batches, automatic retries, latest-state inspection and separate redesign
+proposals. Those extensions are not implemented merely by the core workflow
+described below. A two-endpoint link project uses this same Mesh workflow; no
+separate SDK link-project API is required.
+
+## SDK v2: server-managed project workflow
+
+After opening, synchronizing, building and activating the project:
+
+```python
+preparation = project.mesh.add_repeaters(geo_base_url=features_url)
+if preparation["valid"]:
+    candidates = project.mesh.build_candidate_edges()
+    if candidates["valid"]:
+        metrics = project.mesh.compute_metrics(geo_base_url=features_url)
+        if metrics["valid"] and metrics["complete"]:
+            solution = project.mesh.solve()
+            if solution["valid"]:
+                final = project.mesh.remove_unused_repeaters()
+```
+
+Each stage is explicit. Inspect `valid` and `issues` before continuing. Metric
+batches and supplied costs use the same call options as Graph/Cell; use
+`batch.next_offset` to continue incomplete bounded batches. `get_metrics()` and
+`get_solution()` inspect the current Mesh execution. `get_result()` retrieves a
+saved Mesh result without activating a worker; `save_result()` is an optional
+copy/retrieval convenience. No manual save is required after successful solve or
+pruning.
+
+The server reads inputs and resolves Mesh defaults. Metrics evaluate both
+directions by default and retain their maximum; explicit `bidirectional=False`
+overrides that default. Symmetric-feature assumptions come from the prepared
+Mesh settings unless supplied explicitly. Solve defaults to the prepared
+`segment_threshold` when `max_edge_metric` is omitted or `None`; a numeric limit
+overrides it. Shared SDK calls do not interpret project settings.
+
+Pruning requires a saved current Mesh solution. It removes only unused proposed
+repeaters and uses the existing retained-graph solve with the previous solver
+options. It does not repeat feature extraction or repeater search, and preserves
+original sites, required interfaces and source files. Its result distinguishes
+selected, used and removed repeaters; repeating the call reuses matching saved
+state.
+
+Producing calls automatically save their complete output inventories locally:
+
+- `outputs/features/` index/chunks for reusable raw measurements;
+- `outputs/planning/checkpoint.json` for exact ongoing state;
+- effective antenna placement TOML at the output path in the inventory;
+- `outputs/mesh_preparation.json`, updated through metrics, solve and pruning
+  despite its historical filename;
+- `result.json` for the solved/pruned network, including `mesh_network`, expansion
+  evidence, original required interfaces and final solution scenario/node data.
+
+The pole inventory remains a separate input; it is not embedded wholesale in the
+checkpoint. [Activation and restoration](project-restoration.md) restore partial
+metrics, solved or pruned state without rerunning search, pruning or solve.
+[Explicit close](project-close.md) verifies saved artifacts before deleting server
+storage. These stages have API/SDK regression coverage; full example-notebook
+acceptance is separate. Dedicated link planning, bounded/background expansion
+and path improvement have not been migrated to SDK v2 by this change.
+
+## Original SDK compatibility reference
+
+The sections below describe the preserved original SDK, its endpoint names and
+artifact layout. They are not the SDK v2 call/delivery contract above.
 
 O `MeshPlanner` coordena a inclusão progressiva de repetidores usando
 `MeshLinkPlanner`. O `GraphPlanner` continua responsável pelas operações comuns

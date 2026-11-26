@@ -8,7 +8,8 @@ from contextlib import contextmanager
 
 from .diagnostics import ProjectIssue, ProjectReport, ProjectValidationError
 from .input_validation import validate_inputs
-from .compiled_scenario import build_scenario, read_compiled_scenario
+from .compiled_scenario import APPLIED_PLACEMENTS, build_scenario, read_compiled_scenario
+from .output_files import file_identity
 from cisei_lib.planners.shared.planning_scenario import PlanningScenario
 
 
@@ -19,19 +20,24 @@ def project_report(store, identity, *, compile_scenario=False):
     Expected input failures return reports and preserve the previous artifact.
     """
     with _locked_inputs(store, identity) as (folder, state, inputs):
-        expected = identity["project_path"] + "/scenario.toml"
-        if state.get("scenario_file", expected) != expected:
-            report = ProjectReport("input_validation", (ProjectIssue(
-                file=state["scenario_file"], code="unsupported_scenario_path",
-                message="Project operations require scenario.toml at the project root.",
-            ),)).to_dict()
-        else:
-            try:
-                report = (build_scenario(folder, return_report=True, input_identity=inputs)
-                          if compile_scenario else validate_inputs(folder))
-            except ProjectValidationError as exc:
-                report = exc.to_dict()
-        return {**report, **inputs}
+        return _report_for_inputs(identity, folder, state, inputs, compile_scenario=compile_scenario)
+
+
+def _report_for_inputs(identity, folder, state, inputs, *, compile_scenario):
+    """Shared validation/build report; caller must hold the input commit lock."""
+    expected = identity["project_path"] + "/scenario.toml"
+    if state.get("scenario_file", expected) != expected:
+        report = ProjectReport("input_validation", (ProjectIssue(
+            file=state["scenario_file"], code="unsupported_scenario_path",
+            message="Project operations require scenario.toml at the project root.",
+        ),)).to_dict()
+    else:
+        try:
+            report = (build_scenario(folder, return_report=True, input_identity=inputs)
+                      if compile_scenario else validate_inputs(folder))
+        except ProjectValidationError as exc:
+            report = exc.to_dict()
+    return {**report, **inputs}
 
 
 def load_project_scenario(store, identity):
@@ -60,11 +66,18 @@ def load_project_scenario(store, identity):
                     code, message = "compiled_scenario_outdated", "Compiled scenario does not match synchronized inputs. Rebuild the project."
                 else:
                     try:
+                        if digest := saved.get("applied_placements_sha256"):
+                            placement = folder / APPLIED_PLACEMENTS
+                            if placement.resolve() != placement or file_identity(placement)[1] != digest:
+                                raise ValueError("Applied orientations do not match the compiled artifact.")
                         scenario = PlanningScenario.from_config_dict(data)
-                    except (ValueError, TypeError, KeyError):
+                    except (OSError, ValueError, TypeError, KeyError):
                         code, message = "invalid_compiled_scenario", "Compiled scenario cannot be loaded. Rebuild the project."
         issues = (ProjectIssue("compiled_scenario.json", code, message),) if code else ()
-        return {**ProjectReport("scenario_load", issues).to_dict(), **inputs}, scenario
+        report = {**ProjectReport("scenario_load", issues).to_dict(), **inputs}
+        if scenario is not None:
+            report["compiled_sha256"] = file_identity(artifact)[1]
+        return report, scenario
 
 
 @contextmanager
@@ -75,11 +88,14 @@ def _locked_inputs(store, identity):
     connection = sqlite3.connect(directory / ".sync.sqlite", timeout=30)
     try:
         connection.execute("BEGIN IMMEDIATE")
+        store.require_open(identity["project_id"])
         connection.execute("CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         state = dict(connection.execute("SELECT key, value FROM state"))
         inputs = {"project_id": identity["project_id"],
                   "input_revision": int(state.get("input_revision", "0")),
                   "input_hash": state.get("input_hash")}
+        from .restore_commit import reconcile_restore
+        reconcile_restore(store, identity)
         yield folder, state, inputs
     finally:
         connection.rollback()

@@ -10,6 +10,7 @@ are still needed to cover all planners.
 | --- | --- |
 | [Project storage and recovery](project-session.md) | Temporary project directories, `.session.json`, creation and authenticated recovery |
 | [Input sync manifest](upload-manifest.md) | Implemented raw-file sync, workspace paths, hashes and update-only behavior |
+| [Operation output files](operation-outputs.md) | Immutable publication, automatic output delivery and recovery |
 | [scenario.reference.toml](scenario.reference.toml) | Annotated scenario sections and field meanings |
 | [nodes.csv](nodes.csv.md) | Node inventory and profile references |
 | [antenna_placements.toml](antenna-placements.toml.md) | Per-interface installation overrides |
@@ -17,8 +18,14 @@ are still needed to cover all planners.
 | [Metric definition](metric.toml.md) | Edge, path, and network metric files and selection |
 | [result.json](result.json.md) | Graph, Mesh, and installed topology results and reuse |
 | [features.json and measurements](features.json.md) | Raw cache identity, measurement association, and enriched observations |
+| [Incremental feature checkpoints](feature-checkpoint.md) | SDK v2 raw-cache chunks, automatic delivery and server-side restoration |
+| [Ongoing planning checkpoints](planning-checkpoint.md) | Candidate, metric, tuning, Mesh and solution continuation boundaries |
+| [Project restoration](project-restoration.md) | Upload saved generated artifacts into a new server identity, with server validation and rebinding |
+| [Explicit close](project-close.md) | Verify saved artifacts, delete server storage and retry safely |
+| [Project status](project-status.md) | Saved versus active state, available calls and missing prerequisites |
 | [baseline.json](baseline.json.md) | RSSI training recipe and generated artifacts |
 | [Mesh Network](mesh-network.md) | Existing Mesh Network configuration and SDK workflow |
+| [Advanced Mesh operations](mesh-operations.md) | Step 5.1 specification: latest-state batches/retries, public SDK/API calls, separate proposals, decisions and artifact delivery; implementation pending |
 | [poles.csv](poles.csv.md) | Candidate infrastructure for Mesh Link and Mesh Network |
 | [attached_equipment.csv](attached-equipment.csv.md) | Equipment served by installed devices |
 | [extension.toml](extension.toml.md) | Recipe for deriving a project from an existing scenario |
@@ -126,3 +133,6 @@ The HTTP define call accepts structured scenario data. The SDK reads
 settings when opening a project. A direct HTTP client can use the SDK's
 `load_scenario_bundle()` helper to prepare that same request body. Check
 the API response status at each step as well as the HTTP status.
+
+[Local HTML viewers](local-viewers.md): explicit imports, saved artifact inputs,
+network/proposal inspection and offline HTML export.

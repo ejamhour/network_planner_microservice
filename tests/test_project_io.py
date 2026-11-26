@@ -481,7 +481,7 @@ def test_mesh_options_use_shared_api_constraints(combined_project, monkeypatch):
     assert {i.field for i in caught.value.issues} == {
         "mesh.max_repeaters", "mesh.search_heuristic", "mesh.network.parent_candidates", "mesh.network.corridor_m"
     }
-    from app.routes_planning import MeshNetworkBody
+    from app.planning_support import MeshNetworkBody
     from cisei_lib.planners.mesh.options import MeshNetworkOptions
     assert issubclass(MeshNetworkBody, MeshNetworkOptions)
 

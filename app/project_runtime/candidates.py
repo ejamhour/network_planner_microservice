@@ -1,31 +1,34 @@
 """Candidate generation/inspection for project-bound planner interfaces."""
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Header
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project
-from .guards import operation_prerequisite, operation_failure
-from app.routes_planning import CandidateEdgeBuildBody, PlannerKind, prepare_candidate_edges, _candidate_response
+from .guards import operation_prerequisite, execution_prerequisite, operation_failure
+from app.planning_support import CandidateEdgeBuildBody, PlannerKind, prepare_candidate_edges, _candidate_response
+from .operation_delivery import run_project_operation
 
 router = APIRouter(prefix="/projects", tags=["project candidates"])
 
 
 @router.post("/{project_id}/candidate_edges/build")
 async def build_project_candidates(request: Request, body: CandidateEdgeBuildBody,
+                                   x_operation_id: str | None = Header(default=None, pattern=r"^[0-9a-f]{32}$"),
                                    authorized=Depends(authorized_project)):
     store, identity, _ = authorized
     runtime = request.app.state.runtime
-    async with runtime.project_lock:
-        issue = await operation_prerequisite(runtime, store, identity)
+    async def action():
+        issue = await execution_prerequisite(runtime, store, identity, planner_kind=body.planner, stage="candidates")
         if issue:
             return operation_failure(issue)
         project_id = identity["project_id"]
-        if body.planner == "mesh" and project_id not in runtime.mesh_planners:
-            return operation_failure(("mesh_repeaters_required", "Run the mesh repeater-expansion stage before building mesh candidates."))
         try:
             payload = await run_in_threadpool(prepare_candidate_edges, runtime, project_id, body)
         except ValueError as exc:
             return operation_failure(("candidate_generation_failed", str(exc)))
         payload["data"].update(valid=True, stage="candidate_generation", **runtime.active_project)
         return payload
+    return await run_project_operation(runtime, store, identity, x_operation_id,
+        {"method": "POST", "path": f"/projects/{identity['project_id']}/candidate_edges/build",
+         "body": body.model_dump(mode="json")}, action, stage="candidate_generation")
 
 
 @router.get("/{project_id}/candidate_edges")
@@ -34,7 +37,7 @@ async def inspect_project_candidates(request: Request, planner: PlannerKind | No
     store, identity, _ = authorized
     runtime = request.app.state.runtime
     async with runtime.project_lock:
-        issue = await operation_prerequisite(runtime, store, identity)
+        issue = await operation_prerequisite(runtime, store, identity, allow_pending=True)
         if issue:
             return operation_failure(issue)
         project_id = identity["project_id"]

@@ -140,6 +140,7 @@ def test_generated_output_refuses_to_overwrite_synced_input(runtime_session, tmp
     sdk = sdk_for(tmp_path / "client", api)
     project, source = make_project(sdk, "outputs/antenna_placements.toml")
     original = source.read_bytes()
+    assert (project.path / "outputs/planning/antenna_placements.toml").is_file()
     report = project.save_placements()
     assert not report["valid"] and report["issues"][0]["code"] == "placement_output_is_input"
     assert source.read_bytes() == original

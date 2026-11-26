@@ -2,11 +2,13 @@
 
 import csv
 import json
+from hashlib import sha256
 from pathlib import Path
 from math import isfinite
 from tempfile import NamedTemporaryFile
 
 from pyproj.exceptions import ProjError
+from tomlkit import parse
 from tomlkit.exceptions import TOMLKitError
 
 from cisei_lib.planners.shared.planning_scenario import PlanningScenario
@@ -18,7 +20,11 @@ from .diagnostics import ProjectIssue, ProjectReport, ProjectValidationError, in
 from .input_validation import prepare_inputs, _companion_path
 
 
-def build_scenario(folder: str | Path, *, return_report: bool = False, input_identity: dict | None = None) -> Path | dict:
+APPLIED_PLACEMENTS = "outputs/applied_antenna_placements.toml"
+
+
+def build_scenario(folder: str | Path, *, return_report: bool = False, input_identity: dict | None = None,
+                   destination: Path | None = None, applied_file: Path | None = None) -> Path | dict:
     """Publish complete output; errors block, warnings accompany successful builds.
 
     Return the artifact Path by default for compatibility. With return_report=True,
@@ -26,20 +32,23 @@ def build_scenario(folder: str | Path, *, return_report: bool = False, input_ide
     Reports are also embedded in compiled_scenario.json under build_report.
     """
     try:
-        return _build_scenario(folder, return_report=return_report, input_identity=input_identity)
+        return _build_scenario(folder, return_report=return_report, input_identity=input_identity,
+                               destination=destination, applied_file=applied_file)
     except ProjectValidationError:
         raise
     except (TOMLKitError, ValueError, TypeError, KeyError, ProjError) as exc:
         raise ProjectValidationError([input_issue("scenario.toml", exc)]) from exc
 
 
-def _build_scenario(folder: str | Path, *, return_report: bool, input_identity=None) -> Path | dict:
+def _build_scenario(folder: str | Path, *, return_report: bool, input_identity=None, destination=None,
+                    applied_file=None) -> Path | dict:
     prepared = prepare_inputs(folder)
     root, config, files = prepared.root, prepared.config, prepared.files
     attachments, mesh, poles = prepared.attachments, prepared.mesh, prepared.poles
     placement, instances = prepared.placement, prepared.instances
     placement_document = prepared.placement_document
-    compiled = root / "compiled_scenario.json"
+    compiled = destination or root / "compiled_scenario.json"
+    applied_file = applied_file if destination is not None else root / APPLIED_PLACEMENTS
     options = config.pop("validation", {})
     tolerance = options.get("coordinate_warning_tolerance_m", 1.0)
     build_warnings = []
@@ -78,9 +87,23 @@ def _build_scenario(folder: str | Path, *, return_report: bool, input_identity=N
                 ProjectIssue("scenario.toml", code, message, field=field)
                 for code, field, message in readiness
             ])
-        if "source" in placement:
-            path = _companion_path(root, placement["source"])
-            location = placement["source"]
+        applied_digest = None
+        if applied_file is not None and applied_file.is_file():
+            location = APPLIED_PLACEMENTS
+            if destination is None:
+                _companion_path(root, APPLIED_PLACEMENTS)
+            if applied_file.is_symlink():
+                raise ValueError("Applied antenna placements must be a regular project file.")
+            raw = applied_file.read_bytes()
+            generated = parse(raw.decode("utf-8")).unwrap()["placements"]
+            applied_digest = sha256(raw).hexdigest()
+            merged = dict((placement_document or {}).get("placements", {}))
+            for interface, fields in generated.items():
+                merged[interface] = {**merged.get(interface, {}), **fields}
+            placement_document = {"placements": merged}
+        if "source" in placement or applied_digest is not None:
+            if applied_digest is None:
+                location = placement["source"]
             expanded = scenario.to_config_dict()
             apply_placement_document(expanded, placement_document)
             scenario = PlanningScenario.from_config_dict(expanded)
@@ -122,6 +145,8 @@ def _build_scenario(folder: str | Path, *, return_report: bool, input_identity=N
     report["options"] = {"coordinate_warning_tolerance_m": tolerance}
     if input_identity is not None:
         report["inputs"] = dict(input_identity)
+    if applied_digest is not None:
+        report["applied_placements_sha256"] = applied_digest
     expanded["build_report"] = report
     temporary = None
     try:
@@ -192,3 +217,18 @@ def load_compiled_scenario(path: str | Path) -> PlanningScenario:
     Separately referenced inventories (such as poles) are not embedded here.
     """
     return PlanningScenario.from_config_dict(read_compiled_scenario(path))
+
+
+def read_project_equipment(folder: str | Path, scenario: PlanningScenario) -> list[dict]:
+    """Read the compiled project's equipment inventory for portable output reports.
+
+    Resolve the already registered companion reference and reuse authoritative
+    equipment validation. Preserve descriptive columns; equipment is not added
+    to the radio graph and no traffic/route calculation is performed here.
+    """
+    folder = Path(folder)
+    settings = read_compiled_scenario(folder / "compiled_scenario.json").get("attachments")
+    if settings is None:
+        return []
+    devices = {device.device_id for site in scenario.site_nodes.values() for device in site.devices}
+    return list(read_equipment_rows(_companion_path(folder, settings["source"]), devices))

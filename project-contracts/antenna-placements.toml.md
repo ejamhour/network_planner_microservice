@@ -140,12 +140,21 @@ during compilation. Current support is Cell azimuth tuning only. Explicit
 prune_empty is separate equipment removal, not enabled by auto_tune; its default
 remains false. Users can still edit fixed placements explicitly through inputs.
 
-SDK v2 project.cell.tune_sectors() follows Cell candidate generation and applies
-permitted changes by default. apply_rotation=false requests a preview. Preview
-suggestions appear in the tuning report only; they do not change exported
-placements. Applied settings become isolated per-interface profiles used by
-both candidate filtering and directional RF gain. Shared models/profiles and
-the original compiled/input files remain unchanged.
+After Cell candidate generation, `project.cell.tune_sectors(apply_rotation=False)`
+previews suggested rotations. `project.cell.apply_sector_orientations()` searches
+for eligible changes, writes the generated overrides to
+`outputs/applied_antenna_placements.toml`, and recompiles. The existing
+`project.cell.tune_sectors()` call also applies by default through this path.
+`project.cell.remove_sector_orientations()` removes the generated file and
+recompiles from the original inputs.
+
+The compiler merges baseline input placements with the generated overrides
+field by field. The generated file takes precedence for the azimuth fields it
+contains. The compiled scenario records the file's hash. Apply and Remove rebuild
+candidates and invalidate the previous link costs and solution. Matching raw
+Features requests still reuse the cache. The SDK receives the new compilation
+and the generated file or its removal with the operation's outputs. The planning
+checkpoint resumes this compilation.
 
 ## Generated placement output
 
@@ -179,6 +188,7 @@ For another run, explicitly copy/promote the output to an input path, reference
 it in [files].antenna_placements, sync and recompile. The receiving scenario must
 provide the same selected profiles and interface IDs. For Mesh-created equipment,
 carry the generated node/device definitions too: placement export does not add
-missing nodes. Output is not auto-discovered from the outputs directory. Profiles
+missing nodes. The full effective export is for inspection or explicit promotion.
+Only the reserved applied-override file is a generated compiler input. Profiles
 that retain auto_tune=true may be adjusted again in later tuning; select a fixed
 profile when the installation must remain fixed. There is no hidden lock.

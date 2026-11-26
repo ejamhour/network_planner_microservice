@@ -1,67 +1,62 @@
 """Reusable stage adapters bound to an explicit planner namespace.
 
-Graph and Cell register sibling routers; no planner calls another planner's API.
-Algorithm selection and Cell result enrichment stay in execution.py.
+Graph, Cell and Mesh register sibling routers; no planner calls another planner's
+API. Algorithm selection and planner result enrichment stay in execution.py.
 """
 import sqlite3
 from typing import Literal
-from fastapi import APIRouter, Depends, Request, HTTPException
+from fastapi import APIRouter, Depends, Request, HTTPException, Header
 from pydantic import ConfigDict
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project
-from app.routes_planning import MetricComputeBody, SolveBody, _metrics_response
+from app.planning_support import MetricComputeBody, SolveBody, _metrics_response
 from cisei_lib.project_io.diagnostics import ProjectValidationError
 from cisei_lib.project_io.planning_results import load_planning_result
-from .guards import operation_prerequisite, operation_failure
-from .execution import compute_metrics as compute_execution_metrics, solve_execution, solution_payload
+from .guards import execution_prerequisite, operation_failure
+from .execution import compute_metrics as compute_execution_metrics, solve_execution, solution_payload, metric_progress
+from .operation_delivery import run_project_operation
 
 
 class MetricBody(MetricComputeBody):
     model_config = ConfigDict(extra="forbid")
     include_features: Literal[False] = False
+    bidirectional: bool | None = None
 
 
 class NetworkSolveBody(SolveBody):
     model_config = ConfigDict(extra="forbid")
 
 
-async def _execution_issue(runtime, store, identity, *, planner_kind):
-    issue = await operation_prerequisite(runtime, store, identity)
-    if issue:
-        return issue
-    project_id = identity["project_id"]
-    options = runtime.candidate_options.get(project_id)
-    if project_id not in runtime.planning_planners or options is None:
-        return "candidate_graph_missing", "Generate candidates with the requested planner first."
-    if options.planner != planner_kind:
-        return "candidate_planner_mismatch", "Current candidates belong to another planner. Generate candidates with the requested planner first."
-    if planner_kind == "cell":
-        cell = runtime.cell_planners.get(project_id)
-        if cell is None or cell.graph is not runtime.planning_planners[project_id]:
-            return "cell_candidates_required", "Generate Cell candidates before running Cell execution stages."
-
-
-
 def execution_router(planner_kind):
     """Register the same stage protocol for an explicitly supported planner."""
-    if planner_kind not in {"graph", "cell"}:
+    if planner_kind not in {"graph", "cell", "mesh"}:
         raise ValueError("Unsupported network execution adapter")
     router = APIRouter(tags=[f"project {planner_kind} execution"])
 
     @router.post("/metrics/compute")
-    async def compute_metrics(request: Request, body: MetricBody, authorized=Depends(authorized_project)):
+    async def compute_metrics(request: Request, body: MetricBody,
+                              x_operation_id: str | None = Header(default=None, pattern=r"^[0-9a-f]{32}$"),
+                              authorized=Depends(authorized_project)):
         store, identity, _ = authorized
         runtime = request.app.state.runtime
-        async with runtime.project_lock:
-            issue = await _execution_issue(runtime, store, identity, planner_kind=planner_kind)
+        async def action():
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind)
             if issue:
                 return operation_failure(issue, stage=f"{planner_kind}_metrics")
             try:
-                data = await compute_execution_metrics(runtime, identity["project_id"], body)
+                mesh = runtime.mesh_planners.get(identity["project_id"]) if planner_kind == "mesh" else None
+                effective = body.model_copy(update={
+                    "bidirectional": planner_kind == "mesh" if body.bidirectional is None else body.bidirectional,
+                    "assume_symmetric_features": (mesh.assume_symmetric_features if mesh else False)
+                        if body.assume_symmetric_features is None else body.assume_symmetric_features})
+                data = await compute_execution_metrics(runtime, identity["project_id"], effective)
             except (ValueError, KeyError, TypeError) as exc:
                 return operation_failure(("metric_computation_failed", str(exc)), stage=f"{planner_kind}_metrics")
             return {"status": "OK", "kind": "json", "data": {
                 "valid": True, "stage": f"{planner_kind}_metrics", "issues": [], **runtime.active_project, **data}}
+        return await run_project_operation(runtime, store, identity, x_operation_id,
+            {"method": "POST", "path": f"/projects/{identity['project_id']}/{planner_kind}/metrics/compute",
+             "body": body.model_dump(mode="json")}, action, stage=f"{planner_kind}_metrics")
 
 
     @router.get("/metrics")
@@ -69,29 +64,28 @@ def execution_router(planner_kind):
         store, identity, _ = authorized
         runtime = request.app.state.runtime
         async with runtime.project_lock:
-            issue = await _execution_issue(runtime, store, identity, planner_kind=planner_kind)
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind, stage="get_metrics")
             if issue:
                 return operation_failure(issue, stage=f"{planner_kind}_metrics")
             state = runtime.planning_runs.get(identity["project_id"])
-            if state is None or not state.metric_requests:
-                return operation_failure(("metrics_missing", "Compute metrics with the requested planner first."), stage=f"{planner_kind}_metrics")
             data = await run_in_threadpool(_metrics_response, runtime.planning_planners[identity["project_id"]], include_features=False)
             data["data"].update(valid=True, stage=f"{planner_kind}_metrics", issues=[], complete=state.metrics_ready, **runtime.active_project)
+            progress = metric_progress(state, len(runtime.planning_planners[identity["project_id"]].candidate_edges))
+            if progress is not None:
+                data["data"]["batch"] = progress
             return data
 
 
     @router.post("/solution/solve")
-    async def solve(request: Request, body: NetworkSolveBody, authorized=Depends(authorized_project)):
+    async def solve(request: Request, body: NetworkSolveBody,
+                    x_operation_id: str | None = Header(default=None, pattern=r"^[0-9a-f]{32}$"),
+                    authorized=Depends(authorized_project)):
         store, identity, _ = authorized
         runtime = request.app.state.runtime
-        async with runtime.project_lock:
-            issue = await _execution_issue(runtime, store, identity, planner_kind=planner_kind)
+        async def action():
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind, stage="solve")
             if issue:
                 return operation_failure(issue, stage=f"{planner_kind}_solve")
-            state = runtime.planning_runs.get(identity["project_id"])
-            planner = runtime.planning_planners[identity["project_id"]]
-            if state is None or not state.metrics_ready or any(edge not in planner.edge_metrics for edge in planner.candidate_edges):
-                return operation_failure(("metrics_incomplete", "Compute all candidate metrics before solving."), stage=f"{planner_kind}_solve")
             try:
                 data = await run_in_threadpool(solve_execution, runtime, store, identity, body, planner_kind=planner_kind)
             except ProjectValidationError as exc:
@@ -103,6 +97,9 @@ def execution_router(planner_kind):
                     "message": "Could not persist the planning result. Previous output was preserved."}) from exc
             return {"status": "OK", "kind": "json", "data": {
                 "valid": True, "stage": f"{planner_kind}_solve", "issues": [], **runtime.active_project, **data}}
+        return await run_project_operation(runtime, store, identity, x_operation_id,
+            {"method": "POST", "path": f"/projects/{identity['project_id']}/{planner_kind}/solution/solve",
+             "body": body.model_dump(mode="json")}, action, stage=f"{planner_kind}_solve")
 
 
     @router.get("/solution")
@@ -110,12 +107,10 @@ def execution_router(planner_kind):
         store, identity, _ = authorized
         runtime = request.app.state.runtime
         async with runtime.project_lock:
-            issue = await _execution_issue(runtime, store, identity, planner_kind=planner_kind)
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind, stage="get_solution")
             if issue:
                 return operation_failure(issue, stage=f"{planner_kind}_solution")
             state = runtime.planning_runs.get(identity["project_id"])
-            if state is None or state.solution_hash is None:
-                return operation_failure(("solution_missing", "Solve the current planner metrics first."), stage=f"{planner_kind}_solution")
             report = await run_in_threadpool(load_planning_result, store, identity, parameter_hash=state.solution_hash, planner=planner_kind)
             if not report["valid"]:
                 return {"status": "OK", "kind": "json", "data": report}

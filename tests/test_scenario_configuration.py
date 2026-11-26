@@ -5,7 +5,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.routes_planning import router
+from app.legacy.routes_planning import router
 from cisei_lib.planners import GraphPlanner, PlanningScenario
 from cisei_planning_sdk import PlanningClient, PlanningProject, ScenarioSession, init_workspace, load_scenario_bundle
 

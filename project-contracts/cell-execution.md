@@ -29,10 +29,27 @@ X-Token plus X-Project-Token:
 | Method | Path | SDK v2 |
 | --- | --- | --- |
 | POST | /sectors/tune | project.cell.tune_sectors(...) |
+| POST | /sectors/reset | project.cell.reset_sector_orientations() |
 | POST | /metrics/compute | project.cell.compute_metrics(...) |
 | GET | /metrics | project.cell.get_metrics() |
 | POST | /solution/solve | project.cell.solve(...) |
 | GET | /solution | project.cell.get_solution() |
+| POST | /evaluation | project.cell.evaluate(rank_threshold=2) |
+| GET | /link?src=…&dst=… | project.cell.inspect_link(src, dst) |
+
+Evaluation requires the current solved plan. The request body contains
+`rank_threshold`, which classifies service quality using accumulated cost. The
+server saves quality, selected links, service and cell load in `evaluation.json`
+and publishes it through operation output delivery. The response includes the
+relative file path, quality summary and solution hash. The SDK downloads the file
+before returning. The viewer reads that local artifact. Evaluation leaves the
+saved solution intact.
+
+Link inspection accepts two interface IDs from a current radio candidate,
+including links selected by the solver. It resolves the current coordinates,
+mount heights and frequency as `link.tx`, `link.rx`, `link.tx_ha`, `link.rx_ha`
+and `link.freq_mhz`. The endpoint makes no Features requests. A caller can pass
+the returned values to the Features service to inspect the selected link.
 
 GET /projects/{project_id}/cell/result on the hub requires only X-Project-Token.
 It retrieves saved output without a worker or activation. SDK v2 get_result
@@ -51,7 +68,21 @@ inputs and missing solution produce structured issues. Network/storage failures
 remain HTTP errors. Applying tuning or rebuilding candidates invalidates metric/
 solution readiness; a preview without applying or pruning does not.
 
+`project.cell.apply_sector_orientations()` writes generated azimuth placements
+and recompiles. `project.cell.remove_sector_orientations()` removes those
+placements and recompiles from the original inputs. The existing
+`reset_sector_orientations()` method is an alias for removal. A changed
+compilation rebuilds candidates and delivers the updated placement snapshot and
+planning checkpoint. Feature records are retained. Compute link costs and solve
+again after a change. Applying with no better rotation or removing with no
+generated overrides keeps the current execution. Recompilation starts from the
+source interfaces. Request pruning explicitly if the new plan needs it.
+
 ## Saved output and effective placements
+
+Cell candidate build and inspection responses include `antenna_placements`
+with effective settings keyed by interface ID, so viewers can show the current
+antenna profile and angles before the plan is solved.
 
 The server atomically saves the existing network result format with:
 
@@ -83,6 +114,4 @@ for current execution readiness, and parameter_hash to request an exact saved
 execution. Old successful results remain available after a failed update.
 
 Close and worker loss preserve saved results. Retrieval restores no runtime
-solver objects, performs no RF calculation and does not rerun planning. Cell
-evaluation/viewers, feature-cache disk restoration and multiple-result history
-remain separate work.
+solver objects, performs no RF calculation and does not rerun planning.

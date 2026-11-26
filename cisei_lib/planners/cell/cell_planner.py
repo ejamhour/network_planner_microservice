@@ -425,6 +425,16 @@ class CellPlanner:
         for site_id in selected:
             self.sector_rotation_by_site.pop(GraphPlanner._clean_id(site_id), None)
 
+    def proposed_azimuths(self, rotation_rows):
+        """Return compiler placement overrides for orientations that would change."""
+        placements = {}
+        for row in rotation_rows:
+            sectors = self._cell_sector_nodes(row["cell_site_id"])
+            for sector, before, after in zip(sectors, row["azimuths_before"], row["azimuths_after"], strict=True):
+                if after is not None and before != after:
+                    placements[sector.node_id] = {"azimuth_deg": after}
+        return placements
+
     # Reports ----------------------------------------------------------------
 
     def sector_candidate_table(self):

@@ -3,7 +3,7 @@ import asyncio
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from app.routes_planning import router
+from app.legacy.routes_planning import router
 from app.session import UserRuntime
 from cisei_lib.planners import PlanningScenario
 from cisei_lib.planners.mesh.mesh_link_planner import MeshLinkPlanner

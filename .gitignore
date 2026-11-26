@@ -33,6 +33,7 @@ pytest-cache-files-*/
 tmp/
 temp/
 .session.json
+.outputs/
 home/
 release/
 dist/

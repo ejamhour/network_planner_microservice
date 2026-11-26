@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.routes_examples import router as examples_router
-from app.routes_planning import router as planning_router
+from app.legacy.routes_planning import router as planning_router
 from app.session import UserRuntime
 
 NOTEBOOKS = Path(__file__).resolve().parents[1] / "examples/notebooks"

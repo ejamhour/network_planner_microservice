@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from app.routes_planning import router as planning_router
+from app.legacy.routes_planning import router as planning_router
 from app.routes_sdk import router as sdk_router
 from app.routes_examples import router as examples_router
 from app.routes_projects import router as projects_router
@@ -12,7 +12,7 @@ from app.project_runtime.mesh import router as project_mesh_router
 from app.project_runtime.graph import router as project_graph_router
 from app.project_runtime.cell import router as project_cell_router
 from app.project_runtime.placements import router as project_placements_router
-from app.routes_project_schemas import discovery_router, validation_router
+from app.legacy.routes_project_schemas import discovery_router, validation_router
 from app.session import UserRuntime
 from app.version import __version__
 from fastapi.responses import JSONResponse
@@ -26,6 +26,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        await app.state.runtime.cancel_mesh_jobs()
         await app.state.runtime.close_geo_pools()
 
 

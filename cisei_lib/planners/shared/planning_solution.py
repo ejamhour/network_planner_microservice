@@ -179,17 +179,21 @@ class PlanningSolution:
             attrs = metric_records.get((src, dst))
             if attrs is None:
                 attrs = metric_records.get((dst, src), {})
+            kind = attrs.get("kind", edge.get("kind", "rf"))
+            src_tech, dst_tech = src_node.get("tech"), dst_node.get("tech")
 
             rows.append(
                 {
                     "src": src,
                     "dst": dst,
-                    "kind": attrs.get("kind", edge.get("kind", "rf")),
+                    "kind": kind,
                     "rule": attrs.get("rule", edge.get("rule")),
                     "src_site": src_node.get("site_id"),
                     "dst_site": dst_node.get("site_id"),
-                    "src_tech": src_node.get("tech"),
-                    "dst_tech": dst_node.get("tech"),
+                    "src_tech": src_tech,
+                    "dst_tech": dst_tech,
+                    "tech": src_tech if kind != "internal" and src_tech == dst_tech else None,
+                    "distance_m": attrs.get("distance_m", edge.get("distance_m")) if kind != "internal" else None,
                     "src_freq_mhz": src_node.get("freq_mhz"),
                     "dst_freq_mhz": dst_node.get("freq_mhz"),
                     "src_max_links": src_node.get("max_links"),

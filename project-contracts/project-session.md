@@ -5,6 +5,17 @@ Implemented scope: creating/recovering remote project storage and explicit
 compiles inputs, restores an in-memory planner or runs planning. Those remain
 separate operations.
 
+The [operation output contract](operation-outputs.md) defines automatic output-file
+downloading and local completion. Common publication/download/recovery routes
+and the SDK receiver are implemented. Compilation, candidates, metrics, tuning,
+Mesh preparation, solve and placement export publish their output inventories;
+SDK calls save them automatically. Ongoing state uses
+[planning checkpoints](planning-checkpoint.md).
+[Explicit close](project-close.md) verifies saved local receipts/files, releases
+resources and deletes server storage, with no downloads at close. Timeout and
+disconnection preserve storage. Input upload remains a separate client-to-server
+operation.
+
 ## Local identity
 
 The SDK stores `.session.json` beside the local `scenario.toml`. A project can
@@ -155,6 +166,8 @@ scenario locations accepted by the raw upload layer report unsupported_scenario_
 ### Remote compilation
 
 `POST /projects/{project_id}/build` requires X-Project-Token and no body.
+SDK v2 supplies X-Operation-ID (32 lowercase hexadecimal characters); external
+callers may omit it and receive a server-generated ID in the output inventory.
 SDK v2 exposes it as `project.build()`. It runs the existing server compiler
 against uploaded sources, including syntax checks. No previous validation call
 is required. Reports follow validation's HTTP 200 envelope and valid/issues
@@ -165,18 +178,51 @@ Successful reports include compiled_scenario (relative filename), options,
 issues and inputs (project_id, input_revision, input_hash). Input identity is
 also returned at the top level. The compiled JSON embeds build_report with
 this identity atomically. Compilation holds the sync commit lock through
-publication; errors preserve the previous artifact, warnings allow a complete
-artifact. Build recompiles each time without syncing local edits or planning.
-It does not transfer the compiled contents to the SDK or invalidate saved results.
+publication; input errors preserve the previous artifact, warnings allow a
+complete artifact. Each new operation ID compiles without syncing local edits or
+planning. The response includes the top-level `outputs` inventory identifying
+an immutable version of compiled_scenario.json, including its embedded report.
+SDK build downloads/verifies/saves that file in the local project directory
+before returning. Input failures return valid=false and an empty inventory;
+neither server nor local previous compiled files are replaced by input failures.
+
+Repeated IDs replay their saved response without compiling, even if inputs have
+since been synchronized again. A different normalized request with that ID gives
+409 operation_conflict; a running operation gives 409 operation_in_progress.
+GET /projects/{project_id}/operations/{operation_id} recovers running/completed/
+failed status. SDK project.recover_operation(id) retries file delivery without
+compiling. Download/save failure raises OutputDeliveryError with this ID and the
+original report when available; it does not return a successful build report.
+
+Technical failures before publication are recorded as failed when storage permits.
+Recovery returns a sanitized valid=false report and no output inventory; it does
+not claim local checkpoint completion. Reusing that failed ID gives 409
+operation_failed. Start a new build explicitly after addressing the failure.
+An interrupted process may leave a running reservation; it is not automatically
+reexecuted. A committed publication remains recoverable after process restart.
 
 Successful compilation replaces the active compiled scenario; saved results
-will be matched against input identities and operation parameters. Operation
-result persistence, explicit deletion and garbage collection remain subsequent work.
+will be matched against input identities and operation parameters. [Restoration](project-restoration.md) into a new server project and
+[explicit deletion](project-close.md) are implemented; garbage collection remains
+future work.
+
+### Raw-feature persistence
+
+Graph/Cell/Mesh metrics and Mesh repeater calls now publish incremental
+[feature checkpoints](feature-checkpoint.md). SDK v2 automatically saves their
+index and missing/changed chunks before returning the operation report, including
+safe cache updates accompanying an invalid report. Activation validates and
+reloads the last published server cache after worker loss. This restores raw
+feature reuse. [Planning checkpoints](planning-checkpoint.md) separately restore
+candidates, metric readiness, Cell tuning/pruning and Mesh preparation/metrics/solve/final pruning.
+Explicit close adds no downloads. [New-server restoration](project-restoration.md)
+now transfers saved generated artifacts after input sync; [status](project-status.md)
+reports stored and active prerequisites separately.
 
 ## One active project per user worker
 
-This decision supersedes the earlier meaning of close as deletion. Saved storage
-and active resources are separate. A user session may have only one active project;
+Saved storage and active resources are separate. Explicit close deletes server
+storage after receipt verification; worker timeout does not. A user session may have only one active project;
 opening saved storage alone does not instantiate a planner or features workers.
 
 The hub's existing POST /register issues a user session ID and token. SDK v2
@@ -191,13 +237,16 @@ Worker lifecycle calls use the existing authenticated hub proxy:
 - POST /{user_id}/projects/{project_id}/activate, with X-Token and
   X-Project-Token, loads a current compiled scenario and returns scenario_load
   feedback. Missing/outdated/corrupt compilation returns valid=false. It never
-  rebuilds, rereads source inputs, or starts candidate generation. Successful
-  activation stores the scenario under project_id in the existing runtime;
-  existing planning routes create the selected planner later. Repeat activation
-  reuses state when the input identity is unchanged.
+  rebuilds or starts candidate generation. Successful activation stores the
+  scenario and restores a matching planning checkpoint/cache if present. Mesh
+  restoration reloads its referenced pole inventory through the server reader;
+  it does not repeat RF search. Repeat activation reuses state when input and
+  compiled identities are unchanged.
 - POST /{user_id}/projects/{project_id}/close, with both tokens, closes features
-  pools and clears scenario/planner/progress/feature-cache memory. Saved folders
-  and compiled artifacts remain. Repeat close with no active project succeeds.
+  pools, clears scenario/planner/progress/feature-cache memory and deletes the
+  server project directory after verifying the close inventory acknowledgement.
+  The SDK checks saved local bytes/receipts first. Authenticated close retries
+  succeed using the private deletion receipt; see [explicit close](project-close.md).
 
 Another active project causes HTTP 409 detail code active_project_exists and
 active_project_id. SDK v2 raises ActiveProjectExists with those fields. Interfaces
@@ -210,8 +259,10 @@ Close serializes with ordinary planning HTTP calls. A running background mesh
 job returns project_busy rather than silently cancelling work. Features cleanup
 failure returns HTTP 503 project_cleanup_failed, retains active ownership and
 blocks reuse/planning until close succeeds. Planning calls reject active state
-whose input revision/hash has changed (active_project_outdated). Close, rebuild
-if needed, and activate again; saved files are never pruned on this path.
+whose input revision/hash has changed (active_project_outdated). After explicit
+close, reopen using a new identity, sync and restore the local artifacts before
+activation. Changed inputs can require compilation again; close is not a
+retain-storage memory reset.
 
 Worker timeout/reset uses its existing graceful shutdown to close features pools.
 The disk project survives and can be activated in a replacement worker. Abrupt
@@ -288,8 +339,10 @@ Active ownership/freshness/cleanup/busy guards are shared with candidates.
 Expected input/preparation errors return valid=false and issues; request-model,
 transport and unexpected service failures remain HTTP errors. Close waits for
 this synchronous operation to finish and then releases its feature resources.
-Result persistence, finite-round expansion, checkpoint restoration and progress
-polling are not migrated by this basic call.
+Complete repeater preparation and its final candidate boundary are now persisted
+and restored by planning checkpoints; the Mesh output file is delivered
+automatically. Finite-round/background expansion and progress polling remain
+separate planner migrations.
 
 ## Graph metric, solution and result stages
 

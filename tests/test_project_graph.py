@@ -6,7 +6,8 @@ import pytest
 import requests
 
 from test_project_storage import storage, sdk_for
-from test_project_runtime import runtime_session, graph_project
+from cisei_planning_sdk_v2 import OutputDeliveryError
+from test_project_runtime import runtime_session, graph_project, worker_disconnect
 
 
 def costs(candidates, value=1.0):
@@ -43,7 +44,7 @@ def test_graph_full_workflow_persists_and_retrieves_without_worker(runtime_sessi
     changed = project.graph.solve(parent_set_size=2)
     assert not changed["reused"] and changed["parameter_hash"] != solved["parameter_hash"]
     assert project.graph.get_result(parameter_hash=solved["parameter_hash"])["issues"][0]["code"] == "result_parameters_mismatch"
-    project.close()
+    worker_disconnect(runtime)
     # Another SDK instance can retrieve output before registering any worker session.
     second = sdk_for(sdk.workspace, api)
     resumed = second.open_project(project.path, mode="resume")
@@ -82,11 +83,11 @@ def test_metric_updates_invalidate_solution_and_reject_incomplete_or_wrong_plann
     assert project.graph.get_solution()["issues"][0]["code"] == "solution_missing"
     project.cell.build_candidate_edges(primary_tech="wisun")
     assert project.graph.compute_metrics(edge_metrics=[])["issues"][0]["code"] == "candidate_planner_mismatch"
-    assert callable(project.cell.solve) and not hasattr(project.mesh, "compute_metrics")
+    assert callable(project.cell.solve) and callable(project.mesh.compute_metrics)
     project.close()
 
 
-def test_batched_feature_metrics_remain_on_server_and_block_early_solve(runtime_session, tmp_path):
+def test_batched_metrics_deliver_raw_cache_files_and_block_early_solve(runtime_session, tmp_path):
     _, api, runtime = runtime_session
     sdk = sdk_for(tmp_path / "client", api)
     project = graph_project(sdk, "graph")
@@ -110,6 +111,7 @@ def test_batched_feature_metrics_remain_on_server_and_block_early_solve(runtime_
         report = project.graph.compute_metrics(geo_base_url="http://features.test", batch_offset=offset, batch_size=2)
         assert report["valid"], report
         assert "features" not in report
+        assert (project.path / "outputs/features/index.json").is_file()
         if report["complete"]:
             break
         assert project.graph.solve()["issues"][0]["code"] == "metrics_incomplete"
@@ -134,9 +136,10 @@ def test_result_write_failure_preserves_last_success_and_reports_failure(runtime
         def fail(*args):
             raise OSError("simulated result publish failure")
         patch.setattr(planning_results.os, "replace", fail)
-        with pytest.raises(requests.HTTPError) as caught:
+        with pytest.raises(OutputDeliveryError) as caught:
             project.graph.solve(parent_set_size=2)
-        assert caught.value.response.status_code == 500
+        assert caught.value.__cause__.response.status_code == 500
+    project.recover_operation(caught.value.operation_id)
     assert result.read_bytes() == original
     assert project.graph.get_result(parameter_hash=first["parameter_hash"])["valid"]
     assert project.graph.solve(parent_set_size=2)["valid"]

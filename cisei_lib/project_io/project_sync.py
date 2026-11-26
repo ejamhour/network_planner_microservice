@@ -16,6 +16,7 @@ from typing import Literal
 from zipfile import BadZipFile, ZIP_STORED, ZipFile
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from .mesh_state import MeshStateConflict
 
 MANIFEST_NAME = ".sync-manifest.json"
 CHUNK_SIZE = 1024 * 1024
@@ -55,6 +56,8 @@ def sync_archive(store, project_id, recovery_token, archive_path):
             return _commit_batch(directory, workspace, staging, manifest, destinations)
     except SyncInputError:
         raise
+    except MeshStateConflict:
+        raise
     except (BadZipFile, ValidationError, UnicodeError, ValueError) as exc:
         raise SyncInputError("Invalid input upload archive or manifest") from exc
 
@@ -89,7 +92,8 @@ def _stage_archive(store, archive, identity, workspace, staging):
             raise SyncInputError("Private metadata and version-control files cannot be uploaded")
         project = PurePosixPath(identity["project_path"])
         if relative.as_posix().casefold() in {(project / "compiled_scenario.json").as_posix().casefold(),
-                                             (project / "result.json").as_posix().casefold()}:
+                                             (project / "result.json").as_posix().casefold(),
+                                             (project / "outputs/applied_antenna_placements.toml").as_posix().casefold()}:
             raise SyncInputError("Generated project artifacts cannot be overwritten by input sync")
         target = workspace / relative
         if not target.resolve().is_relative_to(workspace) or target.resolve() != target:
@@ -118,6 +122,10 @@ def _commit_batch(directory, workspace, staging, manifest, destinations):
     connection = sqlite3.connect(directory / ".sync.sqlite", timeout=30)
     try:
         connection.execute("BEGIN IMMEDIATE")
+        from .project_store import ProjectStore
+        ProjectStore(directory.parent).require_open(directory.name)
+        from .mesh_state import require_mesh_write
+        require_mesh_write(directory)
         connection.execute("CREATE TABLE IF NOT EXISTS inputs (path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, size INTEGER NOT NULL)")
         connection.execute("CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         state = dict(connection.execute("SELECT key, value FROM state"))

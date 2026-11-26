@@ -28,3 +28,17 @@ The inventory has no effect on RF metrics or topology. An absent row is
 insufficient evidence that a device can be removed.
 
 See the [installed network example](../examples/projects/e10_diagnostico/attached_equipment.csv).
+
+## Portable outputs and presentation
+
+For modern project input transfer declare `[files].attached_equipment` and retain
+only parsing options under `[attachments]`. Do not also declare its source there.
+Server-produced result/stage/checkpoint JSON includes `attached_equipment`, with
+validated device associations and descriptive columns. A standalone viewer can
+therefore display the inventory without accessing the CSV or the planning service.
+
+Viewers associate equipment with device IDs, not site coordinates. All interfaces
+of the same device show the same list. The supplied viewer uses a purple outline
+for radios with attached equipment, and brown for planner-added repeaters.
+An existing relay such as E06 AGU-S-GE-041 can have attached equipment; forwarding
+traffic alone does not make it a planner-added repeater.

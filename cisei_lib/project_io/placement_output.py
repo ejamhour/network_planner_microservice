@@ -25,4 +25,4 @@ def save_project_placements(store, identity, input_identity, scenario):
                 "Placement output must not use symbolic links.")], stage="placement_export")
         save_placements(scenario, path)
         return {"valid": True, "stage": "placement_export", "issues": [], **inputs,
-                "file": relative, "content": path.read_text(encoding="utf-8")}
+                "file": relative}

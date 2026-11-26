@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Planning report</title>
+<style>
+body { margin: 0; background: #f3f6fa; color: #20364a; font: 14px/1.5 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+header, main { padding: 14px 18px; }
+header { background: white; border-bottom: 1px solid #d8e2ec; }
+h1 { margin: 0; font-size: 21px; }
+.summary, nav, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.summary { margin: 10px 0 0; }
+.summary dd { margin: 0; font-weight: 650; }
+nav { margin-bottom: 12px; }
+button, input, select { background: white; color: inherit; font: inherit; border: 1px solid #b7c5d2; border-radius: 4px; padding: 5px 8px; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+nav button[aria-pressed="true"] { background: #245caf; border-color: #245caf; color: white; }
+.table { overflow: auto; background: white; margin: 8px 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #d8e2ec; white-space: nowrap; }
+th { background: #e9eff6; }
+th button, td button { padding: 0; border: 0; background: transparent; text-decoration: underline; }
+th[aria-sort="ascending"]::after { content: ' ↑'; }
+th[aria-sort="descending"]::after { content: ' ↓'; }
+details { margin: 8px 0; }
+summary { cursor: pointer; }
+dt { font-weight: 600; }
+dd { margin: 0 0 4px 12px; overflow-wrap: anywhere; }
+dd dl, dd ol { margin: 4px 0; padding-inline-start: 12px; }
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><dl id="summary" class="summary" hidden></dl></header>
+<main>
+  <section id="browser" hidden>
+    <nav id="sections" aria-label="Report sections"></nav>
+    <div class="controls">
+      <label>Search <input id="search" type="search" placeholder="Filter records"></label>
+      <label id="internal-filter" hidden><input id="internal" type="checkbox"> Include internal links</label>
+    </div>
+    <div class="table"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="controls">
+      <button type="button" id="previous">Previous</button><span id="count" aria-live="polite"></span>
+      <button type="button" id="next">Next</button>
+    </div>
+    <details id="inspection" hidden><summary>Record details</summary><div id="record"></div></details>
+  </section>
+  <section id="feature-data" hidden></section>
+</main>
+<script id="viewer-data" type="application/json">__VIEWER_PAYLOAD__</script>
+<script>
+__REPORT_FIELDS__
+
+const byId = id => document.getElementById(id);
+const report = JSON.parse(byId('viewer-data').textContent);
+const pageSize = 20;
+let sectionIndex = 0, page = 0, sortKey = '', sortDirection = 1;
+
+function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+}
+
+function button(text, action) {
+    const control = element('button', text);
+    control.type = 'button';
+    control.addEventListener('click', action);
+    return control;
+}
+
+function resetDetails() {
+    byId('inspection').hidden = true;
+    byId('inspection').open = false;
+    byId('record').replaceChildren();
+}
+
+function render() {
+    const section = report.sections[sectionIndex];
+    const columns = Object.entries(section.columns);
+    const search = byId('search').value.trim().toLowerCase();
+    byId('internal-filter').hidden = !('src' in section.columns);
+    const rows = section.rows.filter(row => (byId('internal').checked || row.kind !== 'internal') &&
+        (!search || Object.values(row).some(value => String(value ?? '').toLowerCase().includes(search))));
+    if (sortKey) rows.sort((a, b) => {
+        const left = a[sortKey], right = b[sortKey];
+        if (left == null || right == null) return Number(left == null) - Number(right == null);
+        const order = typeof left === 'number' && typeof right === 'number'
+            ? left - right : String(left).localeCompare(String(right), undefined, {numeric: true});
+        return sortDirection * order;
+    });
+    const start = page * pageSize, end = Math.min(start + pageSize, rows.length);
+    const heading = byId('head');
+    heading.replaceChildren();
+    for (const [key, label] of columns) {
+        const th = element('th', '');
+        th.scope = 'col';
+        if (key === sortKey) th.setAttribute('aria-sort', sortDirection === 1 ? 'ascending' : 'descending');
+        th.append(button(label, () => {
+            sortDirection = sortKey === key ? -sortDirection : 1;
+            sortKey = key;
+            page = 0;
+            render();
+        }));
+        heading.append(th);
+    }
+    const body = byId('rows');
+    body.replaceChildren();
+    for (const row of rows.slice(start, end)) {
+        const tr = body.insertRow();
+        columns.forEach(([key], index) => {
+            const cell = tr.insertCell();
+            const value = reportValue(row[key]);
+            cell.append(index === 0 && typeof value === 'string' ? button(value, () => {
+                byId('record').replaceChildren(reportValue(row));
+                byId('inspection').hidden = false;
+                byId('inspection').open = true;
+            }) : value);
+        });
+    }
+    byId('count').textContent = rows.length ? `${start + 1}–${end} of ${rows.length} records` : 'No matching records';
+    byId('previous').disabled = page === 0;
+    byId('next').disabled = end >= rows.length;
+}
+
+document.title = report.title;
+byId('title').textContent = report.title;
+if (report.sections) {
+    const summary = byId('summary');
+    summary.hidden = false;
+    for (const [label, value] of Object.entries(report.summary)) {
+        const item = element('div', '');
+        item.append(element('dt', label), element('dd', reportValue(value)));
+        summary.append(item);
+    }
+    const sections = byId('sections');
+    if (report.sections.length === 1) sections.hidden = true;
+    report.sections.forEach(({title}, index) => {
+        const control = button(title, () => {
+            sectionIndex = index;
+            page = 0;
+            sortKey = '';
+            byId('search').value = '';
+            for (const [i, tab] of Array.from(sections.children).entries()) tab.setAttribute('aria-pressed', i === index);
+            resetDetails();
+            render();
+        });
+        control.setAttribute('aria-pressed', index === 0);
+        sections.append(control);
+    });
+    for (const control of ['search', 'internal']) byId(control).addEventListener('input', () => {
+        page = 0;
+        resetDetails();
+        render();
+    });
+    byId('previous').addEventListener('click', () => { page--; render(); });
+    byId('next').addEventListener('click', () => { page++; render(); });
+    byId('browser').hidden = false;
+    render();
+} else {
+    const features = byId('feature-data');
+    features.append(reportValue(report.record));
+    features.hidden = false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# The prepared E06 checkpoint verifies the exact input bytes on restore.
+examples_v2/projects/v2_e06_mesh_replanning/*.csv -text
+examples_v2/projects/v2_e06_mesh_replanning/*.toml -text

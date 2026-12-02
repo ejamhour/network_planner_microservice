@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 import pytest
 
@@ -17,6 +18,21 @@ from test_feature_artifacts import featured_project
 from test_placement_output import make_project
 
 
+@pytest.fixture(scope='module')
+def hybrid_snapshot(tmp_path_factory):
+    """Use the Git index snapshot, independent of live notebook output writes."""
+    root = Path(__file__).resolve().parents[1]
+    relative = 'examples_v2/projects/LTE_hybrid_phase1'
+    destination = tmp_path_factory.mktemp('hybrid-git-snapshot')
+    command = ['git', '-c', f'safe.directory={root}']
+    names = subprocess.check_output(command + ['ls-files', '-z', '--', relative], cwd=root).decode().split('\0')
+    for name in filter(None, names):
+        target = destination / Path(name).relative_to(relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(subprocess.check_output(command + ['show', ':' + name], cwd=root))
+    return destination
+
+
 def remove_server_copy(store, project):
     target = store.root / project.project_id
     assert target.resolve().parent == store.root.resolve()
@@ -29,6 +45,70 @@ def new_remote(api, previous):
     project = client.open_project(previous.path, mode="new")
     project.sync()
     return project
+
+
+def test_git_hybrid_snapshot_restores_without_private_delivery_database(runtime_session, tmp_path, monkeypatch, hybrid_snapshot):
+    _, api, _ = runtime_session
+    source = hybrid_snapshot
+    sdk = sdk_for(tmp_path / 'client', api)
+    folder = sdk.workspace / 'projects/LTE_hybrid_phase1'
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns('.outputs', '.session.json'))
+    assert not (folder / '.outputs').exists()
+    project = sdk.open_project(folder)
+    project.sync()
+    assert project.validate()['valid']
+    def forbidden(*args, **kwargs):
+        pytest.fail('Restoring the distributed LTE snapshot must not compile or solve')
+    monkeypatch.setattr(project_operations, 'build_scenario', forbidden)
+    monkeypatch.setattr(CellPlanner, 'run_rpl', forbidden)
+    report = project.restore()
+    assert report['valid'], report
+    assert all(report['restored'][key] for key in ('compiled', 'features', 'planning')), report
+    assert project.activate()['valid']
+    assert project.cell.get_solution()['valid']
+    assert project.cell.get_metrics()['complete']
+    project.close()
+
+
+def test_portable_snapshot_rejects_edited_artifacts_before_restore(runtime_session, tmp_path, hybrid_snapshot):
+    _, api, _ = runtime_session
+    source = hybrid_snapshot
+    sdk = sdk_for(tmp_path / 'client', api)
+    folder = sdk.workspace / 'projects/LTE_hybrid_phase1'
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns('.outputs', '.session.json'))
+    project = sdk.open_project(folder)
+    project.sync()
+    (folder / 'result.json').write_text('{}')
+    with pytest.raises(ValueError, match='missing or changed: result.json'):
+        project.restore()
+
+
+@pytest.mark.parametrize('missing', ['feature_chunk', 'checkpoint', 'outputs', 'delivery_records'])
+def test_open_source_example_rebuilds_incomplete_outputs(runtime_session, tmp_path, monkeypatch, missing, hybrid_snapshot):
+    from cisei_planning_sdk_v2.jupyter import replanning
+    _, api, _ = runtime_session
+    source = hybrid_snapshot
+    sdk = sdk_for(tmp_path / 'client', api)
+    folder = sdk.workspace / 'projects/LTE_hybrid_phase1'
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns('.outputs', '.session.json'))
+    old_result = (folder / 'result.json').read_bytes()
+    if missing == 'feature_chunk':
+        next((folder / 'outputs/features').glob('*/*.json')).unlink()
+    elif missing == 'checkpoint':
+        (folder / 'outputs/planning/checkpoint.json').unlink()
+    elif missing == 'outputs':
+        shutil.rmtree(folder / 'outputs')
+    else:
+        (folder / 'restore-inventory.json').unlink()
+    monkeypatch.setattr(replanning, '_example_client', lambda *a, **kw: (sdk, folder))
+    project = replanning.open_source_example('LTE_hybrid_phase1')
+    assert project.status()['operations']['activate']['ready']
+    assert (folder / 'compiled_scenario.json').is_file()
+    assert not (folder / 'result.json').exists()  # No stale solution after rebuilding.
+    assert not (folder / 'outputs/planning/checkpoint.json').exists()
+    assert list((folder / '.outputs/rebuild-backups').glob('*/result.json'))[0].read_bytes() == old_result
+    assert project.cell.build_candidate_edges(degree=3)['valid']
+    project.close()
 
 
 def test_restore_solved_graph_after_server_deletion(runtime_session, tmp_path, monkeypatch):

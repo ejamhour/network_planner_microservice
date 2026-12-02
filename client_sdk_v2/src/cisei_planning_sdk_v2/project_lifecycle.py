@@ -15,6 +15,7 @@ from zipfile import ZIP_STORED, ZipFile
 import tomlkit
 
 from .output_delivery import _destination, _digest, OutputDeliveryError
+from .errors import SavedArtifactsUnavailable
 
 CHUNK_SIZE = 1024 * 1024
 SYNC_MANIFEST_NAME = ".sync-manifest.json"
@@ -124,12 +125,19 @@ def restore_project(project, *, source_project_id=None, archive=None):
             return project._outputs.request('post', 'restore', artifact_operation=True,
                 request_identity={'archive_sha256': digest.hexdigest()},
                 headers={'Content-Type': 'application/zip'}, data=payload)
+    requested_source_id = source_project_id
     with project._outputs._journal() as journal:
         if source_project_id is None:
             rows = journal.execute("SELECT project, MAX(rowid) FROM operations WHERE project != ? AND complete=1 AND json_extract(response, '$.outputs') IS NOT NULL GROUP BY project ORDER BY MAX(rowid) DESC", (project.project_id,)).fetchall()
             source_project_id = rows[0][0] if rows else project.project_id
         inventories = [json.loads(row[0]) for row in journal.execute(
             "SELECT json_extract(response, '$.outputs') FROM operations WHERE project=? AND complete=1 AND json_extract(response, '$.outputs') IS NOT NULL ORDER BY json_extract(response, '$.outputs.sequence') DESC", (source_project_id,))]
+    if not any(item['role'] in RESTORE_GROUPS.values() for inventory in inventories
+               for item in inventory['files'] + inventory.get('requires', [])):
+        portable = _portable_restore_inventory(project, requested_source_id)
+        if portable is not None:
+            inventories = [portable]
+            source_project_id = portable['project_id']
     groups, extras, names = {}, {}, set()
     proposal_inventory = None
     for inventory in inventories:
@@ -179,6 +187,43 @@ def restore_project(project, *, source_project_id=None, archive=None):
         return project._outputs.request("post", "restore", artifact_operation=True,
             request_identity={"manifest_sha256": sha256(encoded).hexdigest()},
             headers={"Content-Type": "application/zip"}, data=payload)
+
+
+def _portable_restore_inventory(project, source_project_id=None):
+    """Verify a distributed snapshot without shipping private delivery databases.
+
+    Only file identities are imported locally. The server still validates and
+    rebinds the compilation, feature cache and planning checkpoint on restore.
+    """
+    path = _destination(project.path, 'restore-inventory.json')
+    if not path.is_file():
+        return None
+    document = json.loads(path.read_text(encoding='utf-8'))
+    if document.get('version') != 1:
+        raise ValueError('Unsupported portable restore inventory version')
+    inventory = document['inventory']
+    if source_project_id is not None and inventory['project_id'] != source_project_id:
+        raise ValueError('Portable restore inventory belongs to another source project')
+    verified = []
+    seen = set()
+    for item in inventory['files'] + inventory.get('requires', []):
+        name = item['path']
+        if name.casefold() in seen:
+            raise ValueError('Duplicate portable artifact path')
+        seen.add(name.casefold())
+        source = _destination(project.path, name)
+        if not source.is_file() or _digest(source) != (item['size'], item['sha256']):
+            raise SavedArtifactsUnavailable(f'Portable saved artifact is missing or changed: {name}')
+        verified.append(item)
+    # Authorize rebinding only exact snapshot bytes, never edited files or inputs.
+    with project._outputs._journal() as journal:
+        for item in verified:
+            if journal.execute('SELECT 1 FROM sources WHERE path=?', (item['path'],)).fetchone():
+                raise ValueError('Portable output inventory includes a source input')
+        for item in verified:
+            journal.execute('INSERT OR IGNORE INTO files VALUES(?,?,?,?,?)',
+                (inventory['project_id'], item['path'], item['size'], item['sha256'], inventory['sequence']))
+    return inventory
 
 
 # Explicit close

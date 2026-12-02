@@ -663,6 +663,19 @@ The cell-based `examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb` uses
 Only the original towers are roots; replacement gateways are initially floating
 and routing-capable. No installed/fixed topology or copied ranks are used.
 
+Wi-SUN connectivity is gateway-to-terminal-leaf only. The `wisun_leaf` device
+has `can_route = false` and a Wi-SUN interface with `can_relay = false`. Its RF
+rule selects `source = "relay"`, `destination = "non_relay"`, excluding gateway
+peering and leaf-to-leaf forwarding. Internal LTE/Wi-SUN links remain inside
+each dual-radio gateway.
+
+The gateway replacement rule can include
+`nearest = { target_profile = "wisun_leaf", count = 2, limit_m = 3000.0 }`.
+Preparation selects up to two eligible gateways per deficient leaf and converts
+their union. Unselected eligible sites remain LTE-only. Distances are calculated
+locally from CSV latitude/longitude; the report includes selected pairs and
+uncovered/undercovered leaves. No feature extraction is performed by selection.
+
 `destination.restore_features_from(source_project)` packages only completed,
 hash-verified raw-cache output receipts and files from the source Project handle
 and invokes the existing server restore protocol. The source may already be
@@ -686,17 +699,48 @@ result, including per-link cost and parent/threshold controls. Graph candidate
 reports now include server-produced interface geometry and effective placements;
 viewers do not reconstruct or compile the scenario locally.
 
-Replacement preparation is explicit and one-time for each new phase 2 directory.
-On subsequent sessions skip preparation and reopen the existing phase 2. Source
-or recipe changes require a new empty destination with the current helper; they
-do not silently overwrite a previous derived study. The two-phase notebook's
+The shared vis-network viewer offers a Radio technology selector (All, LTE,
+Wi-SUN or other technologies present) and an independent Internal links toggle.
+Filters apply to the canvas and records table; Fit network frames the visible
+interfaces. Filtering is strictly per interface: both endpoints of a visible
+link must match the selected technology. Cross-technology internal links are
+shown only with All technologies selected and Internal links enabled.
+Isolated interfaces of the selected technology remain visible so uncovered
+sites are not concealed. Solution evaluation totals still describe the complete
+saved solution. Filters never change candidates, metrics or planning inputs.
+
+Replacement preparation is explicit and can be rerun when the existing derived
+inputs match. It regenerates the replacement report while preserving inputs,
+sessions and planning outputs. Changed derived inputs require a new empty
+destination or explicit `reapply=True`. This option preserves previous inputs
+and outputs in `.outputs/replacement-backups/` and regenerates inputs for the
+same project. Then reopen/sync/build/activate and regenerate planning outputs.
+Increase both the nearest-selection `limit_m` and Wi-SUN connectivity `limit`
+when changing the allowed gateway distance. The two-phase notebook's
 full live geographic calculation has not been run as part of migration checks.
+
+Hybrid metric formulas live in project-local files, declared in the scenario and
+preparation recipe as:
+
+```toml
+[files.metrics]
+lte = "metrics/lte450_link_margin.toml"
+wisun = "metrics/wisun_link_margin.toml"
+```
+
+The SDK uploads these declared dependencies unchanged. The server validates and
+loads each formula; a technology cannot also have an inline `[metrics.<tech>]`
+definition. Recipe metric files are copied from beside the recipe when preparing
+the derived project. After editing a metric file, sync/build/activate the project
+and rerun the affected planning steps.
 
 `show_replacement_rules(recipe, report=None)` in the optional Jupyter module
 shows the actual ordered TOML rule definitions and a condition/replacement table.
 Before preparation, counts are marked Not applied. Passing the preparation
 report (dictionary or JSON path) adds per-rule device counts and unchanged/total
-counts, after checking that its recipe hash matches. A dual-radio device counts
+counts, after checking that its recipe hash matches (LF/CRLF differences are
+accepted). A missing report shows rules without counts and directs the user to
+rerun preparation. Actual recipe edits still invalidate saved counts. A dual-radio device counts
 once. The example 3 notebook uses this before and after preparation; the full
 replacement_report.json is retained as provenance rather than dumped into output.
 

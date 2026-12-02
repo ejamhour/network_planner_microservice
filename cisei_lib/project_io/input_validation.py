@@ -13,6 +13,7 @@ from cisei_lib.planners.shared.input_values import coordinate_input_issues
 from .diagnostics import ProjectIssue, ProjectReport, ProjectValidationError, input_issue
 from .placements.syntax import placement_syntax_issues
 from .equipment.inventory import REQUIRED_COLUMNS, equipment_value_issues
+from cisei_lib.planners.shared.metric_compiler import parse_metric_spec
 
 
 @dataclass
@@ -67,8 +68,23 @@ def _read_inputs(folder):
     files = config.pop("files", {})
     if not isinstance(files, dict):
         raise ValueError("scenario.toml: [files] must be a table")
-    if set(files) - {"nodes", "antenna_placements", "poles", "attached_equipment"}:
+    if set(files) - {"nodes", "antenna_placements", "poles", "attached_equipment", "metrics"}:
         raise ValueError("scenario.toml: unsupported role in [files]")
+    metric_files = files.get('metrics', {})
+    if not isinstance(metric_files, dict):
+        raise ValueError('scenario.toml: [files.metrics] must map technologies to metric files')
+    metric_issues = []
+    for tech, name in metric_files.items():
+        try:
+            if tech in config.get('metrics', {}):
+                raise ValueError(f'Metric {tech} is declared both inline and in [files.metrics]')
+            spec = _companion_path(root, name).read_text(encoding='utf-8')
+            parse_metric_spec(spec)
+            config.setdefault('metrics', {})[tech] = {'spec': spec}
+        except (ValueError, TypeError, OSError) as exc:
+            metric_issues.append(input_issue(str(name), exc))
+    if metric_issues:
+        raise ProjectValidationError(metric_issues)
     attachments = config.pop("attachments", None)
     if attachments is not None and not isinstance(attachments, dict):
         raise ValueError("scenario.toml: [attachments] must be a table")

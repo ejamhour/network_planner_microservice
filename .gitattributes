@@ -1,3 +1,10 @@
 # The prepared E06 checkpoint verifies the exact input bytes on restore.
 examples_v2/projects/v2_e06_mesh_replanning/*.csv -text
 examples_v2/projects/v2_e06_mesh_replanning/*.toml -text
+# The distributed hybrid snapshot was generated from LF input files.
+examples_v2/projects/LTE_hybrid_phase1/*.csv text eol=lf
+examples_v2/projects/LTE_hybrid_phase1/*.toml text eol=lf
+examples_v2/projects/LTE_hybrid_phase1/outputs/** text eol=lf
+examples_v2/projects/LTE_hybrid_phase2/extension.toml text eol=lf
+examples_v2/projects/LTE_hybrid_phase2/nodes.csv text eol=lf
+examples_v2/projects/LTE_hybrid_phase2/metrics/*.toml text eol=lf

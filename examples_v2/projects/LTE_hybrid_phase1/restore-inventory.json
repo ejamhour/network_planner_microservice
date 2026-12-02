@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "inventory": {
+    "version": 1,
+    "project_id": "cfa0838e92144eb69b65ed3aa856f00b",
+    "input_revision": 1,
+    "input_hash": "f3be916b102fb12574fc842f6268b9ecb451e47329e7c05fd026f97c02f5453f",
+    "operation_id": "afef7e892baed11a5a3dc9027a9ad285",
+    "sequence": 1,
+    "files": [
+      {
+        "path": "compiled_scenario.json",
+        "role": "compiled_scenario",
+        "size": 54364,
+        "sha256": "1fa043815a71fb98049587beacd415db61bab01182e89be53cb535f6287a6c40"
+      },
+      {
+        "path": "outputs/antenna_placements.toml",
+        "role": "placements",
+        "size": 12736,
+        "sha256": "08b746893cedaa9f5fea5c030fe6c3616a16e160ba2a13992f9569d191185ad2"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/0-19.json",
+        "role": "feature_cache",
+        "size": 5771,
+        "sha256": "3730b46903d9b7ffa039c3086a033e46c37f198e8f0b7dd11cbde452a42f7581"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/118-138.json",
+        "role": "feature_cache",
+        "size": 6089,
+        "sha256": "d79fd01320ce0999c70cc5f06b85a9536d7e4a5def02112ebb6a8119e9bf6133"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/138-158.json",
+        "role": "feature_cache",
+        "size": 6062,
+        "sha256": "016147fc7ad722dd685ff5be2d4ee547326720e93fcc1e5a04c027707dd91921"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/158-178.json",
+        "role": "feature_cache",
+        "size": 6079,
+        "sha256": "2a9dae8ed75be83b3b4641d769b4652b0ac77de501bbbba9ca8eeba0c526c612"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/178-197.json",
+        "role": "feature_cache",
+        "size": 5781,
+        "sha256": "fb44c04c80a4fe52740ec07f6586a024c904713c09117c7a38fe009d8d63f8b4"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/19-39.json",
+        "role": "feature_cache",
+        "size": 6057,
+        "sha256": "65525a452ee8a6b6ba6ece244424ab7972f52ee2770c9270cdc071c773e8e6b6"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/197-217.json",
+        "role": "feature_cache",
+        "size": 6098,
+        "sha256": "4aeba9c8d6f1e98a8059b20d0ff575212c58c7f995ae104e53749d9f10d24828"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/217-237.json",
+        "role": "feature_cache",
+        "size": 6080,
+        "sha256": "789de9404fab109909f188bb9af6feffa388e5c55128c92e205dcefb123a052e"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/237-255.json",
+        "role": "feature_cache",
+        "size": 5498,
+        "sha256": "d686792158fc355947028914684e1aefaf8d8f3c9664af703ff1d8ae5517e191"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/39-58.json",
+        "role": "feature_cache",
+        "size": 5755,
+        "sha256": "2c18f153d3c6bebc5b11ecb15d54025ab13865341feec3d26a9ad6d7a1bdf0eb"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/58-78.json",
+        "role": "feature_cache",
+        "size": 6050,
+        "sha256": "873e2e471ffab1e0727be1457f7a64d1816a7d7791580d107c45049cead3cc84"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/78-98.json",
+        "role": "feature_cache",
+        "size": 6080,
+        "sha256": "586c3f49f3b496ca46ea62bad0bd7763bc8acd6a2174d2e00c1827c23428dd9b"
+      },
+      {
+        "path": "outputs/features/306e245bce274958a0082cbe1a54f40c/98-118.json",
+        "role": "feature_cache",
+        "size": 6099,
+        "sha256": "b17fe11da2cf357c6325bbcb6d498eb3cce76922b8d350e784ffc71433072dce"
+      },
+      {
+        "path": "outputs/features/index.json",
+        "role": "feature_cache_index",
+        "size": 1412,
+        "sha256": "68ade4e2db7d3d6f7d03272f6d3acfad0cf102928f107e05769bc53e01ddbb62"
+      },
+      {
+        "path": "outputs/planning/checkpoint.json",
+        "role": "planning_checkpoint",
+        "size": 187885,
+        "sha256": "0dc4afb8fe483a0ab935642a1d992fd3de326bbb48adc1c4f427d141bea297b4"
+      },
+      {
+        "path": "result.json",
+        "role": "result",
+        "size": 349443,
+        "sha256": "5a86740601f68d0f0055c40301d0b45b5688aab9cb327c20a4d746c6ef21c66e"
+      }
+    ],
+    "requires": []
+  }
+}

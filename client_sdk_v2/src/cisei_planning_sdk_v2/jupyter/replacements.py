@@ -14,7 +14,8 @@ def show_replacement_rules(recipe, report=None):
 
     recipe is a local extension.toml path. report is a preparation report dict
     or replacement_report.json path. Counts are per original CSV device/site,
-    not per radio interface. Saved reports must match the displayed recipe hash.
+    not per radio interface. Saved reports must match the displayed recipe hash,
+    allowing only LF/CRLF checkout differences.
     This reads local files only; it never applies rules or calls a service.
     """
     raw = Path(recipe).read_bytes()
@@ -23,11 +24,19 @@ def show_replacement_rules(recipe, report=None):
     if not isinstance(rules, list) or not rules:
         raise ValueError('Recipe has no ordered replacement rules.')
     counts = None
+    report_missing = False
+    if isinstance(report, (str, Path)):
+        path = Path(report)
+        if path.is_file():
+            report = json.loads(path.read_text(encoding='utf-8'))
+        else:
+            report = None
+            report_missing = True
     if report is not None:
-        if isinstance(report, (str, Path)):
-            report = json.loads(Path(report).read_text(encoding='utf-8'))
+        lf = raw.replace(b'\r\n', b'\n')
+        recipe_hashes = {sha256(data).hexdigest() for data in (raw, lf, lf.replace(b'\n', b'\r\n'))}
         if (report.get('format') != 'cisei-replacement-report' or report.get('version') != 1
-                or report.get('recipe_sha256') != sha256(raw).hexdigest()):
+                or report.get('recipe_sha256') not in recipe_hashes):
             raise ValueError('Replacement report does not match this recipe. Show the recipe used for preparation.')
         counts = Counter()
         seen = set()
@@ -41,8 +50,14 @@ def show_replacement_rules(recipe, report=None):
     rows = []
     for index, rule in enumerate(rules):
         terms = [f"profile = {rule['profile']}"]
-        if 'rank_lte' in rule:
-            terms.append(f"saved source rank ≤ {rule['rank_lte']}")
+        for bound, symbol in [('rank_lt','<'),('rank_lte','≤'),('rank_gt','>'),('rank_gte','≥')]:
+            if bound in rule:
+                terms.append(f"saved source rank {symbol} {rule[bound]}")
+        if 'rank_unreachable' in rule:
+            terms.append('source LTE unreachable' if rule['rank_unreachable'] else 'source LTE reachable')
+        if 'nearest' in rule:
+            nearest = rule['nearest']
+            terms.append(f"nearest {nearest['count']} per {nearest['target_profile']} within {nearest['limit_m']} m")
         for key, value in rule.get('tags', {}).items():
             terms.append(f'{key} = {value}')
         count = str(counts[index]) if counts is not None else 'Not applied'
@@ -59,6 +74,11 @@ def show_replacement_rules(recipe, report=None):
     text += '</tbody></table>'
     if counts is not None:
         text += f'<p>Total devices: {sum(counts.values())}. Matched by rules: {sum(counts.values())-counts[None]}.</p>'
+        for selection in report.get('gateway_selection', []):
+            uncovered = sum(row['available']==0 for row in selection['shortages'])
+            text += '<p>' + escape(f"Gateway selection: {selection['selected_gateways']} of {selection['eligible_gateways']} eligible sites selected for {selection['target_count']} leaves. {len(selection['shortages'])} leaves have fewer than {selection['count']} candidates; {uncovered} have none.") + '</p>'
+    if report_missing:
+        text += '<p>Replacement report is missing. Rules are shown without counts; rerun the preparation cell to regenerate the report.</p>'
     definitions = tomlkit.dumps({'replacement': {'rules': rules}})
     text += '<h4>Rule definitions from extension.toml</h4><pre>' + escape(definitions) + '</pre>'
     return HTML(text)

@@ -57,6 +57,24 @@ def test_stale_recipe_and_duplicate_devices_are_rejected(recipe):
     with pytest.raises(ValueError,match='duplicate'):show_replacement_rules(recipe,report)
 
 
+@pytest.mark.parametrize('saved_crlf', [False, True])
+def test_recipe_report_allows_only_line_ending_changes(recipe,saved_crlf):
+    lf=recipe.read_bytes().replace(b'\r\n',b'\n')
+    recipe.write_bytes(lf.replace(b'\n',b'\r\n') if saved_crlf else lf)
+    report=report_for(recipe)
+    recipe.write_bytes(lf if saved_crlf else lf.replace(b'\n',b'\r\n'))
+    assert 'Total devices: 3.' in show_replacement_rules(recipe,report).data
+    recipe.write_bytes(recipe.read_bytes().replace(b'2.0',b'3.0'))
+    with pytest.raises(ValueError,match='does not match'):
+        show_replacement_rules(recipe,report)
+
+
+def test_missing_report_shows_rules_without_stale_counts(recipe):
+    html=show_replacement_rules(recipe,recipe.parent/'missing.json').data
+    assert 'Replacement report is missing' in html and 'Not applied' in html
+    assert 'Total devices:' not in html
+
+
 def test_hybrid_notebook_shows_rules_and_summary_through_sdk_calls():
     root=Path(__file__).resolve().parents[1]
     notebook=json.loads((root/'examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb').read_text())

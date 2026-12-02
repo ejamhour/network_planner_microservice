@@ -51,7 +51,7 @@ def test_first_match_changes_equipment_not_roots_ranks_or_topology(study,tmp_pat
     assert not (folder/'result.json').exists() and not (folder/'outputs').exists()
     assert not (folder/'.session.json').exists()
     assert {p.name:p.read_bytes() for p in source.iterdir()}==before
-    with pytest.raises(FileExistsError):prepare_derived_project(source,folder,recipe=recipe)
+    assert prepare_derived_project(source,folder,recipe=recipe) == report
 
 
 def test_tags_first_match_and_new_columns_preserve_unmatched_profile_defaults(study,tmp_path):
@@ -71,6 +71,66 @@ def test_tags_first_match_and_new_columns_preserve_unmatched_profile_defaults(st
     assert sum(r['connected'].casefold()=='true' for r in rows)==5
     assert report['source_result_sha256'] is None
     assert next(r for r in rows if r['site_id']==clients[0])['device_profile']=='lte_wisun_gateway'
+
+
+def test_separate_gateway_and_leaf_thresholds_keep_acceptable_lte(study,tmp_path):
+    source,recipe,result,clients=study
+    config=tomlkit.parse(recipe.read_text()).unwrap()
+    config['replacement']['rules']=[
+        dict(profile='lte_leaf',rank_lt=1.5,replace_with='lte_wisun_gateway'),
+        dict(profile='lte_leaf',rank_gt=3.5,replace_with='wisun_router'),
+        dict(profile='lte_leaf',rank_unreachable=True,replace_with='wisun_router')]
+    recipe.write_text(tomlkit.dumps(config))
+    values=dict(zip(clients[:5],[1.499,1.5,3.5,3.501,None]))
+    for node in result['planned_nodes']:
+        if node['site_id'] in values:node['rank']=values[node['site_id']]
+    report=prepare_derived_project(source,tmp_path/'derived',recipe=recipe,result=result)
+    assignments={row['site_id']:row for row in report['replacements']}
+    assert [assignments[c]['new_profile'] for c in clients[:5]]==[
+        'lte_wisun_gateway','lte_leaf','lte_leaf','wisun_router','wisun_router']
+    assert assignments[clients[1]]['rule_index'] is None
+    assert assignments[clients[2]]['rule_index'] is None
+    assert assignments[clients[4]]['rule_index']==2
+    # An absent planned-node rank is also explicitly unreachable.
+    result['planned_nodes']=[n for n in result['planned_nodes'] if n['site_id']!=clients[4]]
+    report=prepare_derived_project(source,tmp_path/'missing_rank',recipe=recipe,result=result)
+    assert next(r for r in report['replacements'] if r['site_id']==clients[4])['rule_index']==2
+
+
+@pytest.mark.parametrize('count,selected,shared',[(1,{0,2},False),(2,{0,1,2},False),(1,{0},True)])
+def test_nearest_gateways_are_selected_per_deficient_leaf(study,tmp_path,count,selected,shared):
+    source,recipe,result,clients=study
+    config=tomlkit.parse(recipe.read_text()).unwrap()
+    config['replacement']['rules']=[
+        dict(profile='lte_leaf',rank_lt=1.5,replace_with='lte_wisun_gateway',
+             nearest=dict(target_profile='wisun_router',count=count,limit_m=3000.0)),
+        dict(profile='lte_leaf',rank_gt=3.5,replace_with='wisun_router')]
+    recipe.write_text(tomlkit.dumps(config))
+    for node in result['planned_nodes']:
+        if node['site_id'] in clients:node['rank']=1.0 if node['site_id'] in clients[:4] else 4.0 if node['site_id'] in clients[4:7] else 3.0
+    rows=list(csv.DictReader((source/'nodes.csv').open()))
+    positions=[(0,0),(0,.005),(0,.01),(1,1),(0,.001),(0,.009),(5,5)]
+    if shared:positions[5]=positions[4]
+    for row in rows:
+        if row['site_id'] in clients[:7]:
+            row['lat'],row['lon']=positions[clients.index(row['site_id'])]
+    with (source/'nodes.csv').open('w',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    report=prepare_derived_project(source,tmp_path/'derived',recipe=recipe,result=result)
+    converted={r['site_id'] for r in report['replacements'] if r['new_profile']=='lte_wisun_gateway'}
+    assert converted=={clients[i] for i in selected}
+    selection=report['gateway_selection'][0]
+    assert selection['eligible_gateways']==4 and selection['selected_gateways']==len(selected)
+    assert selection['target_count']==3
+    assert len(selection['shortages'])==1
+    assert selection['shortages'][0]['site_id']==clients[6]
+    assert selection['shortages'][0]['available']==0
+    assert selection['shortages'][0]['requested']==count
+    assert selection['shortages'][0]['nearest_eligible_distance_m']>3000
+    assert len(selection['links'])==2*count
+    assignments={r['site_id']:r for r in report['replacements']}
+    assert assignments[clients[3]]['new_profile']=='lte_leaf'
+    assert all(assignments[c]['new_profile']=='wisun_router' for c in clients[4:7])
 
 
 @pytest.mark.parametrize('change',['topology','rank','connected','unknown_profile','unknown_tag','ambiguous_rank','wrong_result'])
@@ -122,9 +182,63 @@ def test_unreachable_rank_matches_fallback_and_conflicts_preserve_existing_data(
     report=prepare_derived_project(source,folder,recipe=recipe,result=result)
     assigned=next(row for row in report['replacements'] if row['site_id']==clients[0])
     assert assigned['new_profile']=='wisun_router' and assigned['rule_index']==1
+    (folder/'scenario.toml').write_bytes((folder/'scenario.toml').read_bytes()+b'\n# edited study\n')
     existing=(folder/'scenario.toml').read_bytes()
     with pytest.raises(FileExistsError):prepare_derived_project(source,folder,recipe=recipe,result=result)
     assert (folder/'scenario.toml').read_bytes()==existing
+
+
+def test_preparation_rerun_regenerates_missing_report_and_preserves_study(study,tmp_path):
+    source,recipe,result,_=study
+    folder=tmp_path/'derived'
+    report=prepare_derived_project(source,folder,recipe=recipe)
+    (folder/'replacement_report.json').unlink()
+    (folder/'result.json').write_text('saved planning output')
+    (folder/'.session.json').write_text('existing session')
+    before={p.name:p.read_bytes() for p in folder.iterdir()}
+    assert prepare_derived_project(source,folder,recipe=recipe)==report
+    assert json.loads((folder/'replacement_report.json').read_text())==report
+    assert all((folder/name).read_bytes()==data for name,data in before.items())
+
+
+def test_explicit_reapply_backs_up_old_study_and_removes_stale_outputs(study,tmp_path):
+    source,recipe,result,_=study
+    folder=tmp_path/'derived'
+    prepare_derived_project(source,folder,recipe=recipe)
+    (folder/'outputs').mkdir();(folder/'outputs/old.json').write_text('old output')
+    for name in ('compiled_scenario.json','result.json','.session.json','notes.txt'):
+        (folder/name).write_text('preserve '+name)
+    before={p.relative_to(folder):p.read_bytes() for p in folder.rglob('*') if p.is_file()}
+    config=tomlkit.parse(recipe.read_text());config['replacement']['rules'][0]['rank_lte']=4.0
+    recipe.write_text(tomlkit.dumps(config))
+    with pytest.raises(FileExistsError):prepare_derived_project(source,folder,recipe=recipe)
+    report=prepare_derived_project(source,folder,recipe=recipe,reapply=True)
+    assert all(r['new_profile']=='lte_wisun_gateway' for r in report['replacements'] if r['old_profile']=='lte_leaf')
+    backup=folder/report['previous_project_backup']
+    assert (backup/'inputs/nodes.csv').read_bytes()==before[Path('nodes.csv')]
+    assert (backup/'generated/outputs/old.json').read_text()=='old output'
+    assert not (folder/'outputs').exists() and not (folder/'result.json').exists()
+    assert not (folder/'compiled_scenario.json').exists()
+    assert (folder/'.session.json').read_bytes()==before[Path('.session.json')]
+    assert (folder/'notes.txt').read_bytes()==before[Path('notes.txt')]
+
+
+def test_reapply_publication_failure_restores_previous_study(study,tmp_path,monkeypatch):
+    from cisei_planning_sdk_v2.authoring import replacements
+    source,recipe,result,_=study
+    folder=tmp_path/'derived';prepare_derived_project(source,folder,recipe=recipe)
+    (folder/'outputs').mkdir();(folder/'outputs/old.json').write_text('old output')
+    before={p.relative_to(folder):p.read_bytes() for p in folder.rglob('*') if p.is_file()}
+    original=replacements.os.replace
+    calls=[]
+    def fail_once(src,dst):
+        calls.append(dst)
+        if len(calls)==2:raise OSError('publication failure')
+        return original(src,dst)
+    monkeypatch.setattr(replacements.os,'replace',fail_once)
+    with pytest.raises(OSError,match='publication failure'):
+        prepare_derived_project(source,folder,recipe=recipe,reapply=True)
+    assert all((folder/name).read_bytes()==data for name,data in before.items())
 
 
 def test_companion_escape_is_rejected_without_publishing(study,tmp_path):

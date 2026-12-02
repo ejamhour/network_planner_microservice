@@ -9,11 +9,14 @@ from html import escape
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import ipywidgets as widgets
 from IPython.display import display
 
 from ..ui import VisNetworkView
+from ..errors import SavedArtifactsUnavailable
+from ..output_delivery import _destination
 from .feedback import debug_enabled, debug_traceback, error_message, install_notebook_feedback
 
 
@@ -44,18 +47,53 @@ def open_source_example(project_name, *, workspace=None, network_url=None, timeo
     print('Synchronizing and validating the project inputs…', flush=True)
     LinkReplanningControl._checked(project.sync())
     LinkReplanningControl._checked(project.validate())
-    operations = project.status(include_runtime=False)['operations']
-    if operations['restore']['ready'] and (folder / 'outputs/planning/checkpoint.json').is_file():
-        LinkReplanningControl._checked(project.restore())
-        operations = project.status(include_runtime=False)['operations']
-    elif operations['restore']['ready'] and features_from is not None:
-        LinkReplanningControl._checked(project.restore_features_from(features_from))
-        operations = project.status(include_runtime=False)['operations']
-    if not operations['activate']['ready']:
-        LinkReplanningControl._checked(project.build())
-    LinkReplanningControl._checked(project.activate())
+    _restore_or_build_source_project(project, folder, features_from=features_from)
     print('Ready. The project inputs are loaded.', flush=True)
     return project
+
+
+def _restore_or_build_source_project(project, folder, *, features_from=None):
+    """Recover disposable saved outputs while retaining authoritative inputs."""
+    operations = project.status(include_runtime=False)['operations']
+    recoverable = {'no_saved_artifacts', 'saved_artifact_missing',
+                   'incomplete_saved_checkpoint', 'invalid_saved_checkpoint',
+                   'invalid_saved_artifact', 'invalid_saved_compilation'}
+    if operations['restore']['ready']:
+        saved = any((folder / name).is_file() for name in (
+            'outputs/planning/checkpoint.json', 'restore-inventory.json',
+            'compiled_scenario.json', 'outputs/features/index.json'))
+        try:
+            report = (project.restore() if saved else
+                      project.restore_features_from(features_from) if features_from is not None else None)
+            if report is not None:
+                issues = report.get('issues', [])
+                if report.get('valid') is False and issues and all(
+                        item.get('code') in recoverable for item in issues):
+                    print('Saved outputs are incomplete. Rebuilding from project inputs…', flush=True)
+                else:
+                    LinkReplanningControl._checked(report)
+        except (SavedArtifactsUnavailable, FileNotFoundError):
+            print('Saved outputs are missing. Rebuilding from project inputs…', flush=True)
+        operations = project.status(include_runtime=False)['operations']
+    if not operations['activate']['ready']:
+        _backup_generated_outputs(folder)
+        LinkReplanningControl._checked(project.build())
+    LinkReplanningControl._checked(project.activate())
+
+
+def _backup_generated_outputs(folder):
+    """Keep previous outputs out of the new build, without deleting user data."""
+    sources = [_destination(folder, name) for name in ('compiled_scenario.json', 'result.json', 'outputs')]
+    sources = [source for source in sources if source.exists()]
+    if not sources:
+        return
+    backup = folder / '.outputs' / 'rebuild-backups' / uuid4().hex
+    if backup.resolve() != backup.absolute() or not backup.resolve().is_relative_to(folder.resolve()):
+        raise ValueError('Invalid generated-output backup path')
+    backup.mkdir(parents=True)
+    for source in sources:
+        source.rename(backup / source.name)
+    print(f'Previous generated outputs preserved in {backup}', flush=True)
 
 
 def close_project_control(project, *, control=None):

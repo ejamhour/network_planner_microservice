@@ -6,695 +6,695 @@
   "nodes_file": "nodes.csv",
   "source_scenario_sha256": "39e55b7ab739915cca0a0ecd2a31af89c3b64fd3eefbd53664ae5c31de7f95f8",
   "source_nodes_sha256": "35c946a413b6b017e9a0e4ec5fad740242791fe462de12d492c18324a7c74eb2",
-  "recipe_sha256": "156845a570e957d2d2efd56c4aacf64d40c0083f94431fca07964d1dd7d06066",
-  "source_result_sha256": "2781b1290962652048276651364576838a8433c3967bf58b2c1eae0002fdd2f0",
+  "recipe_sha256": "f833ac88f7a1fc24daba434b42f5e861227ad7094f0114f55e930f314bec04e3",
+  "source_result_sha256": "9a72be3f206e609919ad7bd3828589e2f8426b7b9998149a724dd2244de70d00",
   "replacements": [
     {
       "site_id": "8187902144",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187905402",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187910582",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187911646",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187911922",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.464
     },
     {
       "site_id": "8187912685",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0769999999999995
     },
     {
       "site_id": "8187913267",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187913625",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914062",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914264",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914360",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914441",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914536",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187914889",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187915243",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187915270",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.2230000000000003
     },
     {
       "site_id": "8187915301",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187919188",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187996488",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8187997940",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236200306",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236200396",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.7090000000000003
     },
     {
       "site_id": "8236200404",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236200586",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236200710",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236201037",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236201056",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236201240",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236201603",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236201988",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236202046",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.3560000000000003
     },
     {
       "site_id": "8236202098",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236202129",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236202430",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236204131",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.4979999999999989
     },
     {
       "site_id": "8236205583",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.1320000000000008
     },
     {
       "site_id": "8236205943",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236206284",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236207116",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236210103",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8236210888",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.1540000000000006
     },
     {
       "site_id": "8236211101",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.177000000000001
     },
     {
       "site_id": "8831608089",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8831609360",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.1030000000000002
     },
     {
       "site_id": "8831612457",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
       "site_id": "8831697542",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 6.212000000000001
     },
     {
       "site_id": "8831697543",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 5.018000000000001
     },
     {
       "site_id": "8187915160",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.402000000000001
     },
     {
       "site_id": "8187913385",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 3.1829999999999985
     },
     {
       "site_id": "8187905970",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.914999999999998
     },
     {
       "site_id": "8187915169",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 3.316
     },
     {
       "site_id": "8187912427",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.8319999999999994
     },
     {
       "site_id": "8236208712",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.343000000000001
     },
     {
       "site_id": "8236208782",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.9689999999999999
     },
     {
       "site_id": "8236206553",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.1849999999999996
     },
     {
       "site_id": "8236205086",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.8409999999999997
     },
     {
       "site_id": "8236200522",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.6300000000000012
     },
     {
       "site_id": "8831696412",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.2679999999999993
     },
     {
       "site_id": "8831605121",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.95
     },
     {
       "site_id": "8831612565",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.208000000000001
     },
     {
       "site_id": "8187913545",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 3.128
     },
     {
       "site_id": "8187900550",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 4.487
     },
     {
       "site_id": "8187906092",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 4.487
     },
     {
       "site_id": "8187906178",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 3.444999999999999
     },
     {
       "site_id": "8187900283",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 5.507
     },
     {
       "site_id": "8187915643",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 5.019
     },
     {
       "site_id": "8187914593",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 3.7379999999999995
     },
     {
       "site_id": "8187912048",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
+      "new_profile": "wisun_leaf",
       "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "rule": "Insufficient LTE: Wi-SUN leaf",
       "source_rank": 3.8400000000000007
     },
     {
       "site_id": "8187915113",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.5099999999999993
     },
     {
       "site_id": "8187914346",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 3.400999999999999
     },
     {
       "site_id": "8236201998",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0789999999999993
     },
     {
       "site_id": "8236200230",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.8870000000000005
     },
     {
       "site_id": "8236200622",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.626999999999998
     },
     {
       "site_id": "8236204196",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.7039999999999993
     },
     {
       "site_id": "8236201409",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.816
     },
     {
       "site_id": "8236202974",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.7370000000000005
     },
     {
       "site_id": "8236201416",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.7610000000000015
     },
     {
       "site_id": "8236202952",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.3140000000000014
     },
     {
       "site_id": "8236211191",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.152000000000001
     },
     {
       "site_id": "8236203317",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.9320000000000008
     },
     {
       "site_id": "8236202925",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_router",
-      "rule_index": 1,
-      "rule": "Move remaining LTE clients to mesh",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 2.428
     },
     {
       "site_id": "8236203166",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.2989999999999995
     },
     {
       "site_id": "8236207716",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.3780000000000001
     },
     {
       "site_id": "8236275423",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.8950000000000002
     },
     {
       "site_id": "8236203960",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.7840000000000003
     },
     {
       "site_id": "8236200311",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_wisun_gateway",
-      "rule_index": 0,
-      "rule": "Upgrade good LTE clients",
+      "new_profile": "lte_leaf",
+      "rule_index": null,
+      "rule": null,
       "source_rank": 1.0
     },
     {
@@ -738,5 +738,68 @@
       "source_rank": null
     }
   ],
-  "changed_count": 86
+  "changed_count": 8,
+  "gateway_selection": [
+    {
+      "rule_index": 0,
+      "target_profile": "wisun_leaf",
+      "count": 2,
+      "limit_m": 3000.0,
+      "distance_method": "great_circle_lat_lon",
+      "eligible_gateways": 49,
+      "selected_gateways": 0,
+      "target_count": 8,
+      "links": [],
+      "shortages": [
+        {
+          "site_id": "8831697542",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 40376.832875583306
+        },
+        {
+          "site_id": "8831697543",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 27777.2693841284
+        },
+        {
+          "site_id": "8187900550",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 13014.068436046811
+        },
+        {
+          "site_id": "8187906092",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 13014.068436046811
+        },
+        {
+          "site_id": "8187900283",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 24554.520915841425
+        },
+        {
+          "site_id": "8187915643",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 15725.22162577993
+        },
+        {
+          "site_id": "8187914593",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 8568.305946579465
+        },
+        {
+          "site_id": "8187912048",
+          "available": 0,
+          "requested": 2,
+          "nearest_eligible_distance_m": 8551.239836648301
+        }
+      ]
+    }
+  ]
 }

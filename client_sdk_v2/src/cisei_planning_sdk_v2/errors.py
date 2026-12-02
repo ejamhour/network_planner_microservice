@@ -2,6 +2,10 @@
 import requests
 
 
+class SavedArtifactsUnavailable(ValueError):
+    """Saved generated outputs are missing or no longer match their inventory."""
+
+
 class OperationWaitTimeout(TimeoutError):
     """The client stopped waiting; server execution is not cancelled."""
     def __init__(self, operation_id):

@@ -10,7 +10,7 @@ from IPython.display import display
 
 from .cell import CellLinkInspector, compute_cell_metrics, _CellCandidatesView, show_cell_candidates, show_cell_solution
 from .feedback import error_message
-from .replanning import _example_client, _open_local_project
+from .replanning import _example_client, _open_local_project, _restore_or_build_source_project
 
 
 class CellPlanningPanel:
@@ -301,12 +301,7 @@ class CellPlanningPanel:
             self.project = _open_local_project(client, folder)
         self._checked(self.project.sync())
         self._checked(self.project.validate())
-        operations = self.project.status(include_runtime=False)['operations']
-        if operations['restore']['ready'] and (folder / 'outputs/planning/checkpoint.json').is_file():
-            self._checked(self.project.restore())
-            operations = self.project.status(include_runtime=False)['operations']
-        if not operations['activate']['ready']: self._checked(self.project.build())
-        self._checked(self.project.activate())
+        _restore_or_build_source_project(self.project, folder)
         return self.project
 
     async def _restore_views(self):

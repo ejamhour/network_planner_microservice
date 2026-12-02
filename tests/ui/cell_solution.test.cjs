@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../../client_sdk_v2/src/cisei_planning_sdk_v2/ui/_cell_solution.js'),'utf8'),context);
+const network={nodes:[{node_id:'a',connected:true},{node_id:'b',connected:true},{node_id:'c'},{node_id:'unserved'}],planned:[{node_id:'a',rank:0},{node_id:'b',rank:0},{node_id:'c',parent:'a',alternate_parents:['b'],rank:42}],edges:[{src:'c',dst:'a',metric:0}],metrics:[{src:'c',dst:'b',metric:5}]};
+const original=JSON.stringify(network);
+let state=context.cellSolutionState(network,0,{},2);
+assert.equal(state.parents.get('c'),'a');assert.equal(state.summary.within,1);assert.equal(state.summary.unserved,1);assert.equal(state.rows.find(r=>r.node_id==='c').rank,42);
+state=context.cellSolutionState(network,1,{},2);assert.equal(state.parents.get('c'),'b');assert.equal(state.summary.above,1);
+state=context.cellSolutionState(network,1,{},5);assert.equal(state.summary.within,1);assert.equal(state.summary.above,0);
+state=context.cellSolutionState(network,1,{c:'a'},2);assert.equal(state.parents.get('c'),'a');
+state=context.cellSolutionState(network,3,{},2);assert.equal(state.parents.get('c'),'a');assert.equal(state.fallback,1);
+assert.equal(JSON.stringify(network),original);
+assert.throws(()=>context.cellSolutionState(network,0,{},NaN));assert.throws(()=>context.cellSolutionState(network,0,{},-1));assert.throws(()=>context.cellSolutionState(network,-1,{},2));
+const unknown=JSON.parse(original);unknown.metrics=[];state=context.cellSolutionState(unknown,1,{},2);assert.equal(state.summary.unknown,1);
+const cycle={nodes:[{node_id:'a'},{node_id:'b'}],planned:[{node_id:'a',parent:'b'},{node_id:'b',parent:'a'}],edges:[],metrics:[]};assert.equal(context.cellSolutionState(cycle,0,{},2).summary.unserved,2);
+console.log('Solution inspection checks passed: parent order, override, fallback, thresholds, zero/missing costs, ranks, cycles and source immutability.');

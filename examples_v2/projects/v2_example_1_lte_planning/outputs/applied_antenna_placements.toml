@@ -1,0 +1,14 @@
+[placements."itallia:d0:i0"]
+azimuth_deg = 215.0
+
+[placements."itallia:d0:i1"]
+azimuth_deg = 335.0
+
+[placements."torre:d0:i0"]
+azimuth_deg = 80.0
+
+[placements."torre:d0:i1"]
+azimuth_deg = 200.0
+
+[placements."torre:d0:i2"]
+azimuth_deg = 320.0

@@ -340,11 +340,23 @@ class AsyncGeoServicePool:
         client: GeoServiceClient,
         request: FeatureRequest,
     ) -> Any:
+        group = request.options.get("_feature_group", "full")
+        if group == "terrain_propagation":
+            result = client.request("terrain_propagation", method="post", body={
+                "tx": {"lat": request.tx[0], "lon": request.tx[1]},
+                "rx": {"lat": request.rx[0], "lon": request.rx[1]},
+                "tx_ha": request.tx_ha, "rx_ha": request.rx_ha,
+                "freq_mhz": request.freq_mhz,
+            })
+            self._raise_if_busy(result)
+            return self._extract_payload(result, "terrain_propagation")
+        if group != "full":
+            raise ValueError("Unsupported feature group")
         parameters = {
             "tx_ha": request.tx_ha,
             "rx_ha": request.rx_ha,
             "freq_mhz": request.freq_mhz,
-            **request.options,
+            **{key: value for key, value in request.options.items() if key not in {"_cache_name", "_feature_group"}},
         }
 
         set_link_result = client.link(

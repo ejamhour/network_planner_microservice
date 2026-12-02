@@ -109,3 +109,12 @@ not reconstruct candidates, metrics or solver objects; get_solution requires a
 current active Graph execution. Raw feature caches are excluded from saved
 results. Durable feature-cache storage, evaluation/viewers, checkpoint restoration
 and multiple-result history remain separate work.
+
+## Candidate presentation records
+
+Graph candidate generation and inspection now include `rpl_nodes` (interface
+identity, position and radio metadata) and effective `antenna_placements`, alongside
+counts, edges, diagnostics and input identity. These are server-produced display
+records, not a client compilation or a solved network. The SDK's optional Graph
+notebook views consume these reports; metric reports update their latest matching
+candidate view. Solution display reads delivered `result.json` and does not solve.

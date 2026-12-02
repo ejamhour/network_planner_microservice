@@ -17,7 +17,7 @@ from ..ui import VisNetworkView
 from .feedback import debug_enabled, debug_traceback, error_message, install_notebook_feedback
 
 
-def _example_client(project_name, workspace, network_url):
+def _example_client(project_name, workspace, network_url, timeout=120):
     from .. import PlanningClient
     install_notebook_feedback()
     if workspace is None:
@@ -27,7 +27,7 @@ def _example_client(project_name, workspace, network_url):
         if workspace is None:
             raise FileNotFoundError('Example workspace not found. Pass workspace=your_examples_folder.')
     client = PlanningClient(network_url or os.environ.get('NETWORK_SERVICE_URL', 'http://network-service:8080'),
-                            workspace=workspace, timeout=120)
+                            workspace=workspace, timeout=timeout)
     return client, client.workspace / 'projects' / project_name
 
 
@@ -37,9 +37,9 @@ def open_example(project_name, *, workspace=None, network_url=None):
     return open_saved_project(client, folder)
 
 
-def open_source_example(project_name, *, workspace=None, network_url=None):
-    """Open a source example, validate and compile inputs, then activate it."""
-    client, folder = _example_client(project_name, workspace, network_url)
+def open_source_example(project_name, *, workspace=None, network_url=None, timeout=120, features_from=None):
+    """Open a source example, validate/compile inputs and activate; timeout is HTTP seconds."""
+    client, folder = _example_client(project_name, workspace, network_url, timeout=timeout)
     project = _open_local_project(client, folder)
     print('Synchronizing and validating the project inputs…', flush=True)
     LinkReplanningControl._checked(project.sync())
@@ -47,6 +47,9 @@ def open_source_example(project_name, *, workspace=None, network_url=None):
     operations = project.status(include_runtime=False)['operations']
     if operations['restore']['ready'] and (folder / 'outputs/planning/checkpoint.json').is_file():
         LinkReplanningControl._checked(project.restore())
+        operations = project.status(include_runtime=False)['operations']
+    elif operations['restore']['ready'] and features_from is not None:
+        LinkReplanningControl._checked(project.restore_features_from(features_from))
         operations = project.status(include_runtime=False)['operations']
     if not operations['activate']['ready']:
         LinkReplanningControl._checked(project.build())

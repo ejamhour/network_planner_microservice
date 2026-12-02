@@ -1,0 +1,621 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."8187900283:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187900550:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187902144:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187905402:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187905970:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187906092:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187906178:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187910582:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187911646:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187911922:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187912048:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187912427:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187912685:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187913267:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187913385:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187913545:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187913625:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914062:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914264:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914346:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914360:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914441:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914536:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914593:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187914889:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915113:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915160:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915169:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915243:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915270:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915301:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187915643:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187919188:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187996488:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8187997940:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200230:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200306:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200311:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200396:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200404:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200522:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200586:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200622:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236200710:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201037:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201056:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201240:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201409:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201416:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201603:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201988:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236201998:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202046:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202098:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202129:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202430:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202925:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202952:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236202974:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236203166:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236203317:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236203960:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236204131:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236204196:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236205086:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236205583:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236205943:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236206284:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236206553:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236207116:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236207716:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236208712:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236208782:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236210103:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236210888:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236211101:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236211191:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8236275423:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831605121:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831608089:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831609360:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831612457:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831612565:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831696412:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831697542:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."8831697543:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."Guaraituba:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 0.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."Guaraituba:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 120.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."Guaraituba:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 240.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."Piraquara:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 0.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."Piraquara:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 120.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."Piraquara:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 240.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."SE_Colombo:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 0.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."SE_Colombo:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 120.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."SE_Colombo:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 240.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 52.0
+
+[placements."SE_Uberaba:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 0.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 42.0
+
+[placements."SE_Uberaba:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 120.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 42.0
+
+[placements."SE_Uberaba:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 240.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 42.0
+
+[placements."UD_SJPinhais:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 0.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 31.0
+
+[placements."UD_SJPinhais:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 120.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 31.0
+
+[placements."UD_SJPinhais:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 240.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 31.0

@@ -6,7 +6,7 @@ API. Algorithm selection and planner result enrichment stay in execution.py.
 import sqlite3
 from typing import Literal
 from fastapi import APIRouter, Depends, Request, HTTPException, Header
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project
 from app.planning_support import MetricComputeBody, SolveBody, _metrics_response
@@ -18,6 +18,8 @@ from .operation_delivery import run_project_operation
 
 
 class MetricBody(MetricComputeBody):
+    feature_group: Literal["full", "terrain_propagation"] = "full"
+    feature_cache_name: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
     model_config = ConfigDict(extra="forbid")
     include_features: Literal[False] = False
     bidirectional: bool | None = None

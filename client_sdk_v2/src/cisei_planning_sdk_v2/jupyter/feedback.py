@@ -31,6 +31,8 @@ def error_message(error, fallback, *, recovery='recover the operation before ret
         return 'The request timed out. Check the project status before retrying.'
     if isinstance(error, requests.ConnectionError):
         return 'Could not reach the planning service. Check that it is running and reachable.'
+    if isinstance(error, FileExistsError):
+        return str(error)
     if isinstance(error, FileNotFoundError):
         return fallback + ' Check that the workspace and its saved project files are available.'
     if isinstance(error, PermissionError):

@@ -89,6 +89,20 @@ setup plumbing, widget callbacks, and error handling in the SDK's Jupyter
 integration. The terminal workspace script handles installation. A notebook
 can show the installed SDK version.
 
+New examples use a normal project-opening cell followed by a panel cell.
+Notebook variants reuse the same project identity, inputs and saved outputs.
+Keep remaining workflow actions in the panel with revisitable output tabs and
+collapsed explanations of equivalent SDK commands and arguments. Panels own
+and recreate their viewers rather than relying on another cell's display.
+
+Show a compact run summary with the last successful action, submitted arguments,
+UTC timestamp and freshness of displayed results. Preserve this record after a
+failed action. Mark dependent results outdated after upstream changes; identify
+partial results and results retrieved from saved state. Do not infer historical
+computation arguments from current controls. Tab navigation and changing settings
+must not run planning. This is the model for new examples, not an instruction to
+migrate every existing notebook automatically.
+
 SDK failures in notebook cells and controls must show a short, plain-language
 message by default. Explain what failed and how to proceed when a recovery
 action is known. Keep raw Python exceptions and tracebacks out of normal

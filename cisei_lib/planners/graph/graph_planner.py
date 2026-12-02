@@ -9,6 +9,7 @@ from math import hypot, isfinite
 from pathlib import Path
 from typing import Any
 
+from cisei_lib.planners.shared.candidate_degree import select_degree_edges
 import cisei_lib.planners.shared.metric_compiler as mc
 from cisei_lib.planners.shared.antenna_planner import AntennaPlanner, antenna_models_from_config
 from cisei_lib.planners.graph.geo_rpl_agnostic import GeoRPL
@@ -187,7 +188,9 @@ class GraphPlanner:
 
         Supported rule kinds:
         - ``rf``: connect compatible interfaces using the rule selectors,
-          optional distance ``limit`` and optional nearest-neighbor ``degree``.
+          optional distance ``limit``. After all rules build the graph, ``degree``
+          bounds nearest eligible serving neighbors per unconnected interface;
+          leaf children do not consume their parent's neighbor quota.
         - ``internal``: connect interfaces installed in the same routing-capable
           device, normally with metric zero.
         """
@@ -206,6 +209,10 @@ class GraphPlanner:
             else {}
         )
         edge_keys = {frozenset(edge) for edge in edges}
+        protected = {frozenset(edge) for edge in edges
+                     if edge_attrs[edge].get("rule") not in self.connectivity_rules}
+        edge_rules = {}
+        degree_rules = {}
 
         def add_edge(
             left: RPLNode,
@@ -213,6 +220,8 @@ class GraphPlanner:
             attrs: Mapping[str, Any],
         ) -> None:
             key = frozenset((left.node_id, right.node_id))
+            if len(key) == 2:
+                edge_rules.setdefault(key, set()).add(attrs.get("rule"))
             if len(key) != 2 or key in edge_keys:
                 return
             edge_keys.add(key)
@@ -254,6 +263,7 @@ class GraphPlanner:
                 if not is_blank(rule.get("degree"))
                 else None
             )
+            degree_rules[rule_id] = degree
             limit_m = optional_float(rule.get("limit"))
 
             for source in source_nodes:
@@ -281,9 +291,6 @@ class GraphPlanner:
                     candidates.append((distance_m, destination))
 
                 candidates.sort(key=lambda item: (item[0], item[1].node_id))
-                if degree is not None:
-                    candidates = candidates[:degree]
-
                 for distance_m, destination in candidates:
                     add_edge(
                         source,
@@ -296,8 +303,20 @@ class GraphPlanner:
                         },
                     )
 
+        # All rules first form the eligible candidate graph. Degree reduction is
+        # a separate pass, so leaf clients cannot consume relay-neighbor quotas.
         self.candidate_edges = edges
         self.candidate_edge_attrs = edge_attrs
+        retained = set(protected)
+        for edge in edges:
+            if edge_attrs[edge].get("kind") == "internal":
+                retained.add(frozenset(edge))
+        for rule_id, degree in degree_rules.items():
+            eligible = [edge for edge in edges if rule_id in edge_rules.get(frozenset(edge), ())]
+            retained.update(frozenset(edge) for edge in select_degree_edges(
+                eligible, rpl_nodes, degree, self._distance_m))
+        self.candidate_edges = [edge for edge in edges if frozenset(edge) in retained]
+        self.candidate_edge_attrs = {edge: edge_attrs[edge] for edge in self.candidate_edges}
         self._clear_results()
         self._candidates_built = True
         return list(self.candidate_edges)

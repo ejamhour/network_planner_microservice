@@ -28,7 +28,8 @@ class PlanningOperations:
 
 def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=0,
                     batch_size=None, bidirectional=None, assume_symmetric_features=None,
-                    geo_user_prefix="planning-api", geo_pool_size=1, geo_timeout=120.0):
+                    geo_user_prefix="planning-api", geo_pool_size=1, geo_timeout=120.0,
+                    feature_cache_name=None, feature_group="full"):
     """Compute one metric batch remotely, or supply explicit candidate costs.
 
     With batch_size, use the returned batch.next_offset for the next call.
@@ -38,6 +39,7 @@ def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=
     """
     return self._request("post", f"{self.kind}/metrics/compute", artifact_operation=True, json={
         "edge_metrics": edge_metrics, "geo_base_url": geo_base_url,
+        "feature_cache_name": feature_cache_name, "feature_group": feature_group,
         "batch_offset": batch_offset, "batch_size": batch_size,
         "bidirectional": bidirectional, "assume_symmetric_features": assume_symmetric_features,
         "geo_user_prefix": geo_user_prefix, "geo_pool_size": geo_pool_size, "geo_timeout": geo_timeout})

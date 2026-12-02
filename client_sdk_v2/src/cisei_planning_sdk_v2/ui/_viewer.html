@@ -72,7 +72,7 @@ function links(){
 function path(){const result=new Set(),planned=byId(network().planned);let current=selected&&selected.node;
  const visited=new Set();while(current&&!visited.has(current)){visited.add(current);const record=planned.get(current);if(!record||!record.parent)break;result.add(key({src:current,dst:String(record.parent)}));current=String(record.parent)}return result}
 function details(title,value){$('detail-title').textContent=title;$('details').replaceChildren();
- const n=value.interface,p=value.planned||{},fields=n?{'Interface':n.node_id,'Site':n.site_id,'Device':n.device_id,'Technology':n.tech,'Saved parent':p.parent,'Parent-link metric':p.parent==null?'No saved parent':value.parent_link?.metric,'Saved rank':p.rank,'Mount height (m)':n.mount_height_m,'Antenna':n.antenna_id,'X':n.x,'Y':n.y}:{'Source':value.src,'Destination':value.dst,'Display':value.display,'Metric':value.metric};
+ const n=value.interface,p=value.planned||{},fields=n?{'Interface':n.node_id,'Site':n.site_id,'Device':n.device_id,'Technology':n.tech,'Saved parent':p.parent,'Parent-link metric':p.parent==null?'No saved parent':value.parent_link?.metric,'Saved rank':p.rank,'Mount height (m)':n.mount_height_m,...antennaDisplayFields(network(),n),'X':n.x,'Y':n.y}:{'Source':value.src,'Destination':value.dst,'Display':value.display,'Metric':value.metric};
  const table=make('table',undefined,$('details'));for(const [name,item]of Object.entries(fields)){const row=make('tr',undefined,table);make('th',name,row);make('td',fmt(item),row)}
  const record=make('details',undefined,$('details'));make('summary','Complete saved record',record);record.append(reportValue(value));
 }

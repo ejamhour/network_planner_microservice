@@ -229,3 +229,66 @@ def close_project(project):
         if project._client.project is project:
             project._client.project = None
         return report
+
+
+def restore_features_from(project, source):
+    """Package only source cache receipts and bytes; source may be a saved folder."""
+    import sqlite3
+    source_path = Path(getattr(source, 'path', source)).expanduser().absolute()
+    if source_path.resolve() != source_path:
+        raise ValueError('Source project must not follow symlinks.')
+    if source_path.resolve() == project.path.resolve():
+        raise ValueError('Choose a different source project for feature transfer.')
+    database = source_path / '.outputs/delivery.sqlite'
+    if database.resolve() != database.absolute() or not database.is_file():
+        raise FileNotFoundError('Source has no saved output-delivery records.')
+    source_id = getattr(source, 'project_id', None)
+    if source_id is None:
+        session = source_path / '.session.json'
+        if session.is_file():
+            if session.is_symlink(): raise ValueError('Invalid source project metadata.')
+            source_id = json.loads(session.read_text(encoding='utf-8'))['project_id']
+    with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as journal:
+        if source_id is None:
+            rows = journal.execute('SELECT response FROM operations WHERE complete=1 ORDER BY rowid DESC').fetchall()
+        else:
+            rows = journal.execute('SELECT response FROM operations WHERE project=? AND complete=1 ORDER BY rowid DESC', (source_id,)).fetchall()
+    inventory = None
+    for row in rows:
+        candidate = json.loads(row[0]).get('outputs', {})
+        descriptors = candidate.get('files', []) + candidate.get('requires', [])
+        if any(item['role'] == 'feature_cache_index' for item in descriptors):
+            inventory = candidate
+            break
+    if inventory is None:
+        raise FileNotFoundError('Source has no completed local feature-cache delivery.')
+    roles = {'feature_cache', 'feature_cache_index'}
+    source_id = inventory['project_id']
+    inventory = {**inventory,
+        'files': [item for item in inventory['files'] if item['role'] in roles],
+        'requires': [item for item in inventory.get('requires', []) if item['role'] in roles]}
+    objects = {}
+    for item in inventory['files'] + inventory['requires']:
+        path = _destination(source_path, item['path'])
+        size, digest = _digest(path)
+        if size != item['size'] or digest != item['sha256']:
+            raise ValueError('Source feature output differs from its completed delivery receipt.')
+        objects[digest] = (path, size)
+    manifest = {'version': 1, 'source_project_id': source_id,
+        'checkpoints': {'features': inventory}, 'extras': [],
+        'objects': [{'sha256': digest, 'size': size} for digest, (_, size) in sorted(objects.items())]}
+    encoded = json.dumps(manifest, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    with TemporaryFile(mode='w+b') as payload:
+        with ZipFile(payload, mode='w', compression=ZIP_STORED, allowZip64=True) as archive:
+            archive.writestr(RESTORE_MANIFEST_NAME, encoded)
+            for digest, (path, size) in objects.items():
+                actual = sha256(); total = 0
+                with path.open('rb') as reader, archive.open('objects/'+digest, 'w', force_zip64=True) as writer:
+                    while chunk := reader.read(CHUNK_SIZE):
+                        writer.write(chunk); actual.update(chunk); total += len(chunk)
+                if total != size or actual.hexdigest() != digest:
+                    raise ValueError('Source feature output changed during transfer preparation.')
+        payload.seek(0)
+        return project._outputs.request('post', 'restore', artifact_operation=True,
+            request_identity={'manifest_sha256': sha256(encoded).hexdigest()},
+            headers={'Content-Type': 'application/zip'}, data=payload)

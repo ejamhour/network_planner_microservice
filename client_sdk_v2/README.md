@@ -477,3 +477,240 @@ The accepted network changes only on Apply. A new control restores a pending
 decision. Refresh/recover does not repeat the search. HTML views remain read-only;
 all planning runs through ordinary SDK/server calls. The complete saved-project
 example is `examples_v2/notebooks/v2_e06_mesh_replanning.ipynb`.
+
+### Cell candidate link metrics in notebooks
+
+`open_source_example(..., timeout=120)` accepts a per-request HTTP timeout in
+seconds. The LTE 450 example uses 1900; Features and hub timeouts remain separate.
+
+`compute_cell_metrics(project, *, geo_base_url=None, batch_size=20,
+batch_offset=0, geo_timeout=120.0)` is a Jupyter orchestration helper. It calls
+`project.cell.compute_metrics` repeatedly, following `batch.next_offset` until
+the report is complete. Every batch delivers its outputs before the next call.
+It prints progress, returns the first invalid report, and does not automatically
+retry transport or delivery errors. Metric computation remains on the server.
+Use `project.cell.compute_metrics` directly for one explicitly controlled batch.
+
+`show_cell_candidates` registers the latest displayed candidate graph for its
+project. Clicking a link exposes a collapsed **Metrics** section. Before costs
+are supplied, this section states that metrics are unavailable.
+
+`show_cell_metrics` now updates that graph instead of returning a standalone
+metrics table. It consumes a computation or `get_metrics` report, makes no API
+calls, and supports partial batches. Displayed costs are retained when redrawing
+the same geometry/placements and cleared when that snapshot changes. Reports
+from another project or different input identity cannot update the view.
+Only the latest registered graph is updated; earlier graphs remain snapshots.
+After a kernel restart, display candidates first, then retrieve/show saved metrics;
+no recomputation is required. The separate `MetricsView` remains available for
+explicit standalone reports. Existing exported HTML and notebook outputs must
+be regenerated to include new costs.
+
+### Solution parent and edge-quality inspection
+
+`show_cell_solution` enables local solution controls with `edge_threshold=2.0`
+by default. Parent priority follows the saved preferred/alternate parent order;
+an interface lacking the requested alternative falls back to its preferred parent.
+A selected interface can override that display choice. Nothing changes the saved
+solution or recalculates node ranks. The edge threshold colors individual link
+costs and rebuilds the bottom summary and collapsed evaluation panel immediately.
+Saved ranks remain separately labeled. The panel is built locally from delivered
+artifacts; it makes no `evaluate`, Features, or planning calls. Independent rank
+assessment through the existing evaluation API remains available separately.
+
+### Named feature-cache versions
+
+Metric computation accepts `feature_cache_name` on Graph, Cell and Mesh:
+
+```python
+metrics = project.cell.compute_metrics(
+    geo_base_url="http://features:8080",
+    feature_cache_name="full-v2",
+)
+```
+
+Omitting the name (or using `"default"`) reuses the original cache unchanged.
+A new name starts a separate logical cache for the same links; returning to an
+old name reuses its saved values. Names are case-sensitive, 1–64 letters, digits,
+underscores, hyphens or dots, starting with a letter or digit. Use a new version
+name to refresh incomplete or outdated features without deleting the old cache.
+Both the persisted cache and the lower-level in-memory cache respect the name.
+The name is local networking metadata and is not sent as a Features API argument.
+
+`compute_cell_metrics(..., feature_cache_name="full-v2")` keeps the same name
+through all batches. When changing names, restart at `batch_offset=0`; switching
+names midway is rejected to avoid mixing metric sets. Each batch still delivers
+its outputs normally. Names survive project close/reopen and checkpoint restore.
+
+These are logical cache versions stored together in the existing
+`outputs/features/index.json` and immutable chunk files. Each named record carries
+its name in request options (`_cache_name`); no filesystem rename or project copy
+is involved. Existing caches need no format migration. This name does not select
+the extraction endpoint: full versus terrain-only extraction is a separate choice.
+
+### Match the feature group to the metric
+
+The metric formula determines which input features are required. Callers must
+choose a group that supplies **every** feature referenced by their metric:
+
+```python
+metrics = project.cell.compute_metrics(
+    feature_group="terrain_propagation",
+    geo_base_url="http://features:8080",
+)
+```
+
+- `feature_group="full"` is the default. It uses the existing full extraction
+  sequence and original default cache.
+- `feature_group="terrain_propagation"` calls the separate terrain-only endpoint,
+  providing `fspl`, `dist_m` and `delta_diffra`. It automatically uses a distinct
+  cache identity, without requiring a manual cache name.
+- `feature_cache_name` remains an optional version override, for example to
+  refresh changed geographic data. Group identity is always part of terrain
+  cache keys, so even identical override names cannot mix full/terrain results.
+
+The LTE 450 custom metric uses FSPL and delta diffraction, so terrain propagation
+supplies its dependencies. A metric using vegetation, building invasions or
+other descriptors requires full extraction. Selecting a smaller group does not
+simplify or change the metric formula. Dependencies are not inferred from metric
+expressions; do not assume missing features are zero or equivalent to computed
+values. Recompute costs and solve after changing groups or metric definitions.
+
+`compute_cell_metrics(..., feature_group="terrain_propagation")` carries the same
+selection through every batch. Changing group mid-batch is rejected; restart at
+`batch_offset=0`. Unknown group names are rejected. There is no fallback to full
+extraction when a requested terrain endpoint is unavailable: deploy the updated
+Features service first. The group is recorded in metric request/checkpoint
+history. Existing caches/checkpoints without a group continue to mean full.
+
+### Cell candidate degree
+
+`project.cell.build_candidate_edges(degree=N)` keeps at most N nearest eligible
+connected primary-tech interfaces **per unconnected client**. Compatibility,
+nonzero distance, optional `limit_m` and source sector geometry are applied before
+selection; ties use source interface ID. Edges remain source-sector → client.
+`None` keeps all eligible links, and `0` keeps none. Non-routing unconnected clients
+are destinations, never serving candidates for one another. Each client has its
+own quota; clients do not compete for a sector quota. Distinct sector interfaces
+on one tower count separately. No RSSI or metric has been calculated at this stage.
+
+This corrects the previous Cell behavior that capped clients per source sector.
+Rebuild candidates and recalculate costs/solve to apply the correction; saved
+views are snapshots. Sector capacity/client limits are deferred. `parent_set_size`
+controls parents retained by solving and is a separate setting. Graph and Cell now use the same post-construction reduction. All eligibility
+rules and distance filters run first and the complete graph is formed. Degree
+then selects nearest eligible serving neighbors per unconnected interface.
+Non-routing leaves cannot serve as parents, and their child links do not consume
+a router's parent-neighbor quota. For an undirected router-router edge, selection
+by either endpoint retains the edge; degree is not a strict total incident-edge
+cap. Connected roots have no client-capacity quota. Graph rules retain their
+individual degree settings; an unlimited rule or preserved manual/internal edge
+is not overridden by another rule's limit.
+
+
+### LTE simulation panel
+
+`examples_v2/notebooks/v2_example_2_lte_simulation_panel.ipynb` opens the same
+`v2_example_2_lte_simulation` project as the exposed-cell notebook. Opening and
+`await panel.load_saved_results()` restore reports without rebuilding candidates,
+computing costs or solving. Existing Features caches stay in that project.
+
+`CellPlanningPanel(project, feature_group="terrain_propagation", batch_size=20,
+geo_timeout=300, degree=3, parent_set_size=2, allow_tuning=False)` configures future
+button actions for this study. Settings remain editable and collapsed; changing
+feature group/source marks prior costs outdated. Tuning/reset actions are omitted
+when `allow_tuning=False`. Defaults for existing panel callers remain full
+features, one metric request, 120 s Features timeout and tuning enabled.
+
+The `compute_cell_metrics` helper also accepts an optional `on_batch(report)`
+callback for UI progress; without it, progress is printed as before. The panel
+uses it to append batch progress to its Metrics tab while SDK calls run off the
+kernel event loop. All planning and physical feature extraction remain remote.
+
+### Optional equipment replacement input authoring
+
+```python
+from cisei_planning_sdk_v2.authoring import prepare_derived_project
+
+report = prepare_derived_project(
+    source_project, new_project_folder, recipe=extension_path,
+)
+```
+
+This offline helper applies ordered, first-match `profile`/`tags`/`rank_lte`
+predicates to original CSV rows and assigns `replace_with` device profiles.
+Rank predicates read the source's saved result (or explicit `result=`); they do
+not assign that solved rank to the new equipment. Matched nodes use the replacement
+profile's initial defaults. For hybrid planning, define gateways as unconnected
+and routing-capable, with only original access nodes remaining connected roots.
+
+The helper writes ordinary input files and a replacement/provenance report to
+a new or empty destination. A directory containing only its `extension.toml` is
+also accepted. It preserves the source, copies declared project-local companion
+inputs, and makes no API calls or local scenario compilation. Open/sync/validate/
+build/activate and the complete Graph planning sequence remain explicit afterward.
+Existing derived studies are not overwritten. No topology/fixed-link mode,
+connected/rank actions, copied source ranks or generated cache/result/session
+copying is included. The server remains authoritative for scenario validation.
+
+See [the replacement recipe contract](../project-contracts/extension.toml.md).
+The optional authoring module is separate from core API and Jupyter imports.
+
+### Two-phase hybrid study and cache-only transfer
+
+The cell-based `examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb` uses
+`LTE_hybrid_phase1` (pure LTE) and `LTE_hybrid_phase2` (complete LTE/Wi-SUN Graph).
+Only the original towers are roots; replacement gateways are initially floating
+and routing-capable. No installed/fixed topology or copied ranks are used.
+
+`destination.restore_features_from(source_project)` packages only completed,
+hash-verified raw-cache output receipts and files from the source Project handle
+and invokes the existing server restore protocol. The source may already be
+closed; local receipt files and cache bytes must remain intact. No compilation,
+solution, planning checkpoint, credentials or source topology are transferred.
+Destination inputs must be synchronized, with no generated state yet. Cache
+semantics are validated server-side; changed bytes or missing receipts stop the
+transfer. Normal build and activate are still required. Matching geometry,
+heights, frequency, service URL and feature group reuse those records; new
+technology/frequency requests remain cache misses.
+
+`open_source_example(..., features_from=source_project)` performs that cache-only
+transfer on a fresh destination before build/activate. Existing destination
+state or restoration of its own saved planning checkpoint takes precedence.
+It does not merge over an already-generated project cache.
+
+`compute_graph_metrics` provides the same batch/group/timeout options as
+`compute_cell_metrics` while calling Graph exclusively. `show_graph_candidates`,
+`show_graph_metrics` and `show_graph_solution` present the hybrid report and saved
+result, including per-link cost and parent/threshold controls. Graph candidate
+reports now include server-produced interface geometry and effective placements;
+viewers do not reconstruct or compile the scenario locally.
+
+Replacement preparation is explicit and one-time for each new phase 2 directory.
+On subsequent sessions skip preparation and reopen the existing phase 2. Source
+or recipe changes require a new empty destination with the current helper; they
+do not silently overwrite a previous derived study. The two-phase notebook's
+full live geographic calculation has not been run as part of migration checks.
+
+`show_replacement_rules(recipe, report=None)` in the optional Jupyter module
+shows the actual ordered TOML rule definitions and a condition/replacement table.
+Before preparation, counts are marked Not applied. Passing the preparation
+report (dictionary or JSON path) adds per-rule device counts and unchanged/total
+counts, after checking that its recipe hash matches. A dual-radio device counts
+once. The example 3 notebook uses this before and after preparation; the full
+replacement_report.json is retained as provenance rather than dumped into output.
+
+For phase-2-only sessions, `features_from` and `restore_features_from` also accept
+an existing phase 1 folder path. Source metadata and delivery receipts are read
+locally in read-only mode; phase 1 need not be opened, activated or recomputed.
+In the hybrid notebook, run the imports, skip preparation if phase 2 is already
+prepared, review its saved rule/count summary, then open phase 2. Preparation
+also reads phase 1 directly from its saved folder, without a `phase1` variable.
+Existing-input conflicts now show an actionable message rather than generic
+planning-status advice. The source baseline and existing phase 2 are preserved.
+
+Explicitly importing `cisei_planning_sdk_v2.jupyter` installs notebook feedback
+immediately, including phase-2-only sessions that start with offline authoring.
+Expected SDK failures show actionable messages without Python tracebacks by
+default. Script callers retain ordinary exceptions; `CISEI_NOTEBOOK_DEBUG=1`
+restores diagnostic tracebacks. Unrelated notebook Python errors are unaffected.

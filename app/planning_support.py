@@ -305,6 +305,8 @@ async def _compute_or_assign_metrics(
 
     geo = CachedGeo(
         runtime, cache if cache is not None else FeatureCache(),
+        cache_name=getattr(body, "feature_cache_name", None),
+        feature_group=getattr(body, "feature_group", "full"),
         base_url=_geo_base_url(body.geo_base_url),
         user_prefix=body.geo_user_prefix,
         pool_size=body.geo_pool_size,
@@ -346,6 +348,7 @@ def _candidate_response(
     if body.planner == "cell":
         cell = CellPlanner(planner, primary_tech=body.primary_tech)
         payload["sectors"] = _table_records(cell.sector_candidate_table())
+    if body.planner in {"graph", "cell"}:
         payload["rpl_nodes"] = planner._rpl_node_records(planner.rpl_nodes)
         payload["antenna_placements"] = effective_placements(planner.scenario)
     return _ok(payload)

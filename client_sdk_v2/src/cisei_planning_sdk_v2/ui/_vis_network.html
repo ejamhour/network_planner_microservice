@@ -18,10 +18,18 @@ body.records-open{--records-space:260px;--canvas-min-height:420px}
 <label><input id="labels" type="checkbox" checked> Labels</label>
 <input id="search" type="search" placeholder="Search saved records" aria-label="Search saved records">
 <button id="records-toggle" type="button" aria-controls="records-panel" aria-expanded="false">Browse interfaces and links</button>
+<span id="solution-controls" hidden>
+<label>Parent priority <select id="parent-priority" aria-label="Parent priority"></select></label>
+<label>Edge-metric threshold <input id="edge-threshold" type="number" min="0" step="any" value="2" aria-label="Edge-metric threshold" style="width:95px"></label>
+</span>
 </nav>
-<div class="legend"><span><i class="swatch" style="background:#2457a7"></i>Backbone</span><span><i class="swatch" style="background:#087f74"></i>Connected</span><span><i class="swatch" style="background:#c13d45"></i>Unconnected</span><span><i class="swatch" style="border:2px solid #965c12"></i>Planner-added repeater</span><span><i class="swatch" style="border:2px solid #7c3aed"></i>Attached equipment</span><span><i class="swatch" style="background:#d27a0e"></i>Selected parent path</span></div>
+<div class="legend"><span><i class="swatch" style="background:#2457a7"></i>Backbone</span><span><i class="swatch" style="background:#087f74"></i>Connected</span><span><i class="swatch" style="background:#c13d45"></i>Unconnected</span><span><i class="swatch" style="border:2px solid #965c12"></i>Planner-added repeater</span><span><i class="swatch" style="border:2px solid #7c3aed"></i>Attached equipment</span><span><i class="swatch" style="background:#d27a0e"></i>Selected parent path (thicker links)</span></div>
 <main><div id="network" tabindex="0" aria-label="Interactive saved network"></div><aside aria-live="polite"><h2 id="detail-title">Selection details</h2><div id="details">Click an interface or link. Drag nodes to arrange the topology; scroll to zoom. Screen layout never changes the saved project.</div></aside></main>
 <section id="records-panel" class="records" hidden><div class="tools"><h2>Saved records</h2><button id="records-close" type="button">Hide table</button><label>Table <select id="table-mode"><option value="nodes">Interfaces</option><option value="links">Links</option></select></label><span class="spacer"></span><span id="page-label"></span><button id="previous">Previous</button><button id="next">Next</button></div><div class="scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div></section>
+<section id="solution-evaluation-panel" class="records" hidden><details id="solution-evaluation"><summary><strong>Evaluation of displayed links and parent choices</strong></summary>
+<p class="muted">The threshold classifies individual edge costs only. Saved node ranks describe the solver's preferred paths and are not recalculated by this viewer. Parent changes are inspection only; the saved network is unchanged.</p>
+<div id="solution-evaluation-content" class="scroll"></div></details></section>
+<footer id="solution-status" role="status" hidden></footer>
 <footer>Read-only snapshot. Topology positions are schematic; geographic positions use supplied projected coordinates with north up. Geographic co-location can still overlap: use the table to select individual interfaces. No planning or feature API calls. The browser needs CDN access; the original SVG NetworkView remains available for offline use.</footer>
 <script id="viewer-data" type="application/json">__VIEWER_PAYLOAD__</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -29,12 +37,15 @@ body.records-open{--records-space:260px;--canvas-min-height:420px}
 'use strict';
 __EQUIPMENT_SCRIPT__
 __REPORT_FIELDS__
+__CELL_SOLUTION__
 const data=JSON.parse(document.getElementById('viewer-data').textContent),saved=data.network,$=id=>document.getElementById(id);
 const id=n=>String(n.node_id),key=e=>JSON.stringify([String(e.src),String(e.dst)].sort()),finite=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)),fmt=v=>v==null?'Unavailable':String(v);
 const records=new Map(saved.nodes.map(n=>[id(n),n])),planned=new Map(saved.planned.map(n=>[id(n),n])),repeaters=new Set(saved.repeaters);
 const equipmentByDevice=indexAttachedEquipment(saved.attached_equipment);
-const edgeRows=saved.edges.map((e,i)=>({id:'saved-edge-'+i,record:e,src:e.src,dst:e.dst,metric:e.metric}));
-let graph=null,nodes=null,edges=null,selected=null,page=0;
+const solutionEnabled=!!data.solution_controls?.enabled;
+let solutionThreshold=data.solution_controls?.edge_threshold??2,solutionPriority=0,solutionOverrides={},solutionState=null;
+let edgeRows=saved.edges.map((e,i)=>({id:'saved-edge-'+i,record:e,src:e.src,dst:e.dst,metric:(saved.metrics||[]).find(row=>key(row)===key(e))?.metric??e.metric}));
+let graph=null,nodes=null,edges=null,selected=null,page=0,labelSize=13;
 function make(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e}
 function showDetails(title,fields,record){$('detail-title').textContent=title;$('details').replaceChildren();const table=make('table',undefined,$('details'));for(const [name,value]of Object.entries(fields)){const tr=make('tr',undefined,table);make('th',name,tr);make('td',fmt(value),tr)}const details=make('details',undefined,$('details'));make('summary','Complete saved record',details);details.append(reportValue(record))}
 function showRecords(visible){
@@ -49,20 +60,85 @@ function showRecords(visible){
 function selectNode(nodeId){
  const n=records.get(nodeId);if(!n)return;
  selected={node:nodeId};
- const p=planned.get(nodeId)||{},parentLink=p.parent==null?null:edgeRows.find(e=>key(e)===key({src:nodeId,dst:p.parent}));
+ const p=planned.get(nodeId)||{},displayParent=solutionEnabled?solutionState.parents.get(nodeId):p.parent,parentLink=displayParent==null?null:edgeRows.find(e=>key(e)===key({src:nodeId,dst:displayParent}));
  const placement=saved.placements?.placements?.[nodeId]??null;
  const fields={'Site':n.site_id,'Device':n.device_id,'Technology':n.tech,'Saved parent':p.parent,
-  'Parent-link metric':p.parent==null?'No saved parent':parentLink?.metric,'Saved rank':p.rank,
-  'Mount height (m)':n.mount_height_m,'Antenna':placement?.antenna_id??n.antenna_id};
- if(placement?.azimuth_deg!=null)fields['Azimuth (°)']=placement.azimuth_deg;
- if(placement?.downtilt_deg!=null)fields['Downtilt (°)']=placement.downtilt_deg;
+  'Parent-link metric':displayParent==null?'No parent':parentLink?.metric,'Saved node rank':p.rank,
+  'Mount height (m)':n.mount_height_m,...antennaDisplayFields(saved,n)};
+ if(solutionEnabled)fields['Displayed parent']=displayParent;
  fields.X=n.x;fields.Y=n.y;
  showDetails('Interface '+nodeId,fields,{interface:n,planned:p,parent_link:parentLink?.record||null,placement});
+ if(solutionEnabled){
+  const options=cellParentOptions(saved,nodeId);
+  if(options.length){
+   const label=make('label','Inspect parent ',undefined),select=make('select',undefined,label);select.setAttribute('aria-label','Parent for selected interface');
+   options.forEach((parent,index)=>{const option=make('option',(index===0?'Preferred':'Alternative '+index)+' · '+parent,select);option.value=parent;option.selected=parent===displayParent});
+   select.onchange=()=>{solutionOverrides[nodeId]=select.value;refreshSolution()};
+   $('details').insertBefore(label,$('details').firstChild);
+  }else make('p',n.connected?'Access interface: no upstream parent.':'No saved parent alternatives for this interface.',$('details'));
+ }
  showAttachedEquipment($('details'),equipmentByDevice.get(String(n.device_id)),saved.attached_equipment!=null);
  if(graph)graph.selectNodes([nodeId],false);highlight();renderTable();
 }
-function selectEdge(edgeId){const e=edgeRows.find(e=>e.id===edgeId);if(!e)return;selected={edge:edgeId};showDetails('Link '+e.src+' → '+e.dst,{'Source':e.src,'Destination':e.dst,'Metric':e.metric},e.record);if(graph)graph.selectEdges([edgeId]);highlight();renderTable()}
-function highlight(){if(!edges)return;const active=new Set();let current=selected&&selected.node,visited=new Set();while(current&&!visited.has(current)){visited.add(current);const p=planned.get(current);if(!p||!p.parent)break;active.add(key({src:current,dst:p.parent}));current=String(p.parent)}edges.update(edgeRows.map(e=>{const on=selected&&selected.edge===e.id||active.has(key(e));return {id:e.id,color:{color:on?'#d27a0e':'#8798ab',highlight:'#d27a0e',hover:'#456886'},width:on?4:1.5}}))}
+function selectEdge(edgeId){
+ const e=edgeRows.find(e=>e.id===edgeId);if(!e)return;selected={edge:edgeId};
+ const metric=(saved.metrics||[]).find(row=>key(row)===key(e));
+ const cost=metric?.metric??(saved.phase==='candidates'?null:e.metric);
+ showDetails('Link '+e.src+' → '+e.dst,{'Source':e.src,'Destination':e.dst},e.record);
+ const section=make('details',undefined);section.className='link-metrics';make('summary','Metrics',section);
+ if(cost==null)make('p','Metrics are not available for this link. Compute the link costs, then refresh this graph with the returned metric report.',section);
+ else{
+  const table=make('table',undefined,section);
+  for(const [label,value]of Object.entries({'Link cost':cost,'Technology':metric?.tech??e.record.tech,'Distance (m)':metric?.distance_m??e.record.distance_m})){
+   if(value==null)continue;const row=make('tr',undefined,table);make('th',label,row);make('td',fmt(value),row);
+  }
+ }
+ $('details').insertBefore(section,$('details').querySelector('details'));
+ if(graph)graph.selectEdges([edgeId]);highlight();renderTable();
+}
+function qualityColor(e){
+ if(!solutionEnabled)return '#8798ab';
+ if(e.metric==null)return '#8798ab';
+ return e.metric<=solutionThreshold?'#087f74':'#c13d45';
+}
+function highlight(){
+ if(!edges)return;
+ const active=new Set();let current=selected&&selected.node,visited=new Set();
+ while(current&&!visited.has(current)){
+  visited.add(current);const parent=solutionEnabled?solutionState.parents.get(current):planned.get(current)?.parent;
+  if(parent==null)break;active.add(key({src:current,dst:parent}));current=String(parent);
+ }
+ edges.update(edgeRows.map(e=>{
+  const on=selected&&selected.edge===e.id||active.has(key(e));
+  const color=solutionEnabled?qualityColor(e):(on?'#d27a0e':'#8798ab');
+  return {id:e.id,color:{color,highlight:solutionEnabled?color:'#d27a0e',hover:color},width:on?4:1.5};
+ }));
+}
+function refreshSolution(){
+ if(!solutionEnabled)return;
+ solutionState=cellSolutionState(saved,solutionPriority,solutionOverrides,solutionThreshold);
+ edgeRows=solutionState.edges.map((e,i)=>({id:'saved-edge-'+i,record:e,src:e.src,dst:e.dst,metric:e.metric}));
+ if(edges){edges.clear();edges.add(edgeRows.map(e=>({id:e.id,from:String(e.src),to:String(e.dst),color:{color:qualityColor(e)},width:1.5,smooth:false})))}
+ const q=solutionState.summary;
+ $('solution-status').textContent=`Edge threshold ≤ ${solutionThreshold} · ${q.within} links within · ${q.above} above · ${q.unknown} missing metrics · ${q.unserved}/${q.targets} interfaces without an access path`+(solutionState.fallback?` · ${solutionState.fallback} interfaces use preferred parent because this alternative is unavailable`:'');
+ const target=$('solution-evaluation-content');target.replaceChildren();
+ const table=make('table',undefined,target),head=make('tr',undefined,make('thead',undefined,table)),body=make('tbody',undefined,table);
+ for(const label of ['Interface','Displayed parent','Saved node rank','Edge metric','Edge quality','Access path'])make('th',label,head);
+ for(const row of solutionState.rows){
+  const tr=make('tr',undefined,body);
+  for(const value of [row.node_id,row.parent,row.rank,row.metric,row.backbone?'Access interface':row.quality,row.served?'Available':'Unavailable'])make('td',fmt(value),tr);
+  tr.onclick=()=>selectNode(row.node_id);
+ }
+ make('h2','Displayed client assignments per parent',target);
+ const loads=new Map();for(const row of solutionState.rows)if(!row.backbone&&row.parent!=null)loads.set(row.parent,(loads.get(row.parent)||0)+1);
+ const loadTable=make('table',undefined,target),loadHead=make('tr',undefined,make('thead',undefined,loadTable)),loadBody=make('tbody',undefined,loadTable);
+ for(const label of ['Parent interface','Direct client interfaces'])make('th',label,loadHead);
+ for(const [parent,count]of [...loads].sort()){const tr=make('tr',undefined,loadBody);make('td',parent,tr);make('td',String(count),tr)}
+ if(selected?.node)selectNode(selected.node);
+ else if(selected?.edge){selected=null;$('details').textContent='Click an interface or link to inspect the current display.'}
+ highlight();renderTable();
+}
+
 function renderTable(){
  const mode=$('table-mode').value,q=$('search').value.toLowerCase(),rows=(mode==='nodes'?[...records.values()]:edgeRows).filter(n=>(mode==='nodes'?[n.node_id,n.site_id,n.device_id]:[n.src,n.dst]).some(v=>String(v||'').toLowerCase().includes(q)));
  page=Math.max(0,Math.min(page,Math.ceil(rows.length/100)-1));$('table-head').replaceChildren();const head=make('tr',undefined,$('table-head'));for(const h of mode==='nodes'?['Interface','Site','Device','Saved status']:['Source','Destination','Metric'])make('th',h,head);$('table-body').replaceChildren();
@@ -74,9 +150,11 @@ function readableLabels(){
  if(!graph)return;
  const scale=graph.getScale();
  if(!Number.isFinite(scale)||scale<=0)return;
- // Keep checked labels at least 12 screen pixels when fitting a large graph.
+ // Compensate modest zoom-out while bounding font growth during repeated fits.
  // This changes drawing font size only; saved coordinates/layout stay intact.
- graph.setOptions({nodes:{font:{size:Math.max(13,12/scale)}}});
+ const size=Math.min(26,Math.max(13,12/scale));
+ if(Math.abs(size-labelSize)<0.1)return;labelSize=size;
+ graph.setOptions({nodes:{font:{size}}});
 }
 function fitNetwork(){if(graph){graph.fit({animation:false});readableLabels()}}
 function layout(){
@@ -86,6 +164,21 @@ function layout(){
  graph.setOptions({physics:{enabled:false},interaction:{dragNodes:topology}});
  if(topology){nodes.update(saved.nodes.map(n=>({id:id(n),hidden:false,fixed:{x:false,y:false}})));graph.setOptions({physics});$('status').textContent='Spreading topology nodes…';graph.stabilize(800)}
  else{const placed=saved.nodes.filter(n=>finite(n.x)&&finite(n.y));let cx=0,cy=0;if(placed.length){cx=placed.reduce((s,n)=>s+Number(n.x),0)/placed.length;cy=placed.reduce((s,n)=>s+Number(n.y),0)/placed.length}nodes.update(saved.nodes.map(n=>({id:id(n),hidden:!finite(n.x)||!finite(n.y),fixed:{x:true,y:true},...(finite(n.x)&&finite(n.y)?{x:Number(n.x)-cx,y:cy-Number(n.y)}:{})})));fitNetwork();$('status').textContent=`Geographic view · ${placed.length} positioned interfaces of ${saved.nodes.length}`}
+}
+if(solutionEnabled){
+ $('solution-controls').hidden=false;$('solution-evaluation-panel').hidden=false;$('solution-status').hidden=false;
+ $('edge-threshold').value=solutionThreshold;
+ const maximum=Math.max(1,...saved.planned.map(n=>cellParentOptions(saved,n.node_id).length));
+ for(let i=0;i<maximum;i++){const option=make('option',i===0?'Preferred (best)':'Alternative '+i+' (priority '+(i+1)+')',$('parent-priority'));option.value=String(i)}
+ $('parent-priority').onchange=()=>{solutionPriority=Number($('parent-priority').value);solutionOverrides={};refreshSolution()};
+ $('edge-threshold').oninput=()=>{
+  const raw=$('edge-threshold').value,value=Number(raw);
+  if(raw.trim()===''||!Number.isFinite(value)||value<0){$('edge-threshold').setCustomValidity('Enter a finite nonnegative edge metric.');$('edge-threshold').reportValidity();return}
+  $('edge-threshold').setCustomValidity('');solutionThreshold=value;refreshSolution();
+ };
+ const oldPathLegend=[...document.querySelectorAll('.legend span')].find(el=>el.textContent.includes('Selected parent path'));if(oldPathLegend)oldPathLegend.remove();
+ const legend=make('span','Links: green ≤ threshold · red > threshold · gray metric unavailable. Path selection increases line width; colors retain their quality meaning.',document.querySelector('.legend'));legend.className='muted';
+ refreshSolution();
 }
 $('title').textContent=data.title;document.title=data.title;$('summary').textContent=`Stage: ${saved.phase} · ${saved.nodes.length} interfaces · ${saved.edges.length} ${saved.phase==='candidates'?'candidate links':'accepted links · saved local data'}`;$('layout').value=data.layout;
 $('search').oninput=()=>{page=0;renderTable();if($('search').value)showRecords(true)};
@@ -99,11 +192,11 @@ renderTable();layout();
 if(typeof vis==='undefined'){$('status').textContent='The CDN library could not load. Check Internet access to cdnjs.cloudflare.com, or open the original offline SVG viewer. Saved records remain inspectable below.';$('status').className='notice'}
 else{
  nodes=new vis.DataSet(saved.nodes.map(n=>{const connected=!!n.connected||planned.has(id(n)),repeater=repeaters.has(String(n.site_id||n.node_id)),attached=equipmentByDevice.has(String(n.device_id));return {id:id(n),label:id(n),shape:n.connected?'diamond':'dot',size:n.connected?18:11,color:{background:n.connected?'#2457a7':connected?'#087f74':'#c13d45',border:attached?'#7c3aed':repeater?'#965c12':'#ffffff',highlight:{background:'#f5bd69',border:'#d27a0e'}},borderWidth:attached||repeater?3:1}}));
- edges=new vis.DataSet(edgeRows.map(e=>({id:e.id,from:String(e.src),to:String(e.dst),color:{color:'#8798ab',highlight:'#d27a0e'},width:1.5,smooth:false})));
+ edges=new vis.DataSet(edgeRows.map(e=>({id:e.id,from:String(e.src),to:String(e.dst),color:{color:qualityColor(e),highlight:solutionEnabled?qualityColor(e):'#d27a0e'},width:1.5,smooth:false})));
  graph=new vis.Network($('network'),{nodes,edges},{layout:{randomSeed:17,improvedLayout:true},physics:{enabled:false},interaction:{hover:true,dragNodes:true,keyboard:{enabled:true,bindToWindow:false}},nodes:{font:{size:13,color:'#20364a',strokeWidth:3,strokeColor:'#f8fafc'},scaling:{label:{enabled:false,drawThreshold:0,maxVisible:20}},shape:'dot'},edges:{selectionWidth:2}});
  graph.on('click',event=>{if(event.nodes.length)selectNode(String(event.nodes[0]));else if(event.edges.length)selectEdge(String(event.edges[0]))});
  graph.on('stabilizationIterationsDone',()=>{graph.setOptions({physics:{enabled:false}});fitNetwork();if($('layout').value==='topology')$('status').textContent='Topology ready · drag nodes to adjust their display positions'});
  graph.on('zoom',readableLabels);graph.on('resize',readableLabels);
- $('fit').disabled=$('clear').disabled=false;layout();
+ $('fit').disabled=$('clear').disabled=false;layout();highlight();
 }
 </script></body></html>

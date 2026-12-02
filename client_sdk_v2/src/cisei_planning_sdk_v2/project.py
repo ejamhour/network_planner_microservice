@@ -81,6 +81,16 @@ class Project:
         from .project_lifecycle import restore_project
         return restore_project(self, source_project_id=source_project_id, archive=archive)
 
+    def restore_features_from(self, source):
+        """Transfer verified raw feature outputs from another local Project handle.
+
+        Destination must be newly synchronized without generated state. No source
+        topology, compilation, solution or credentials are copied. Server validates
+        cache semantics through the normal restore protocol.
+        """
+        from .project_lifecycle import restore_features_from
+        return restore_features_from(self, source)
+
     def status(self, *, include_runtime=True):
         """Inspect storage and, when already connected, this worker's prerequisites."""
         return self._outputs.request("get", "status", worker=include_runtime and self._client.user_id is not None)

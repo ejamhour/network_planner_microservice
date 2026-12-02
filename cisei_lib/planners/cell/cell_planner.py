@@ -4,6 +4,7 @@ from collections.abc import Iterable, Mapping
 from math import atan2, degrees, sqrt
 from typing import Any
 
+from cisei_lib.planners.shared.candidate_degree import select_degree_edges
 from cisei_lib.planners.cell.cell_planning_solution import CellPlanningSolution
 from cisei_lib.planners.graph.graph_planner import GraphPlanner
 from cisei_lib.planners.shared.planning_scenario import PlanningScenario
@@ -73,11 +74,12 @@ class CellPlanner:
         as a hard geometric filter before any expensive geo/metric evaluation.
 
         ``limit_m`` optionally rejects long links. ``degree`` optionally keeps
-        only the nearest N candidate clients per source interface.
+        only the nearest N eligible source interfaces per client. This is a
+        client-side neighbor limit, not a sector client-capacity constraint.
         """
         self.graph._sync_interfaces()
-        if degree is not None and degree < 0:
-            raise ValueError("degree must be >= 0")
+        if degree is not None and (type(degree) is not int or degree < 0):
+            raise ValueError("degree must be a nonnegative integer")
         if limit_m is not None and limit_m < 0:
             raise ValueError("limit_m must be >= 0")
 
@@ -115,9 +117,6 @@ class CellPlanner:
                 candidates.append((distance_m, bearing_deg, destination))
 
             candidates.sort(key=lambda item: (item[0], item[2].node_id))
-            if degree is not None:
-                candidates = candidates[:degree]
-
             for distance_m, bearing_deg, destination in candidates:
                 edge = (source.node_id, destination.node_id)
                 edges.append(edge)
@@ -129,7 +128,12 @@ class CellPlanner:
                     "bearing_deg": bearing_deg,
                 }
 
-        return self.graph.set_candidate_edges(edges, attrs_by_edge=attrs)
+        # Form the eligible graph before applying the shared degree operation.
+        self.graph.set_candidate_edges(edges, attrs_by_edge=attrs)
+        if degree is None:
+            return list(self.graph.candidate_edges)
+        selected = select_degree_edges(edges, self.graph.rpl_nodes, degree, self.graph._distance_m)
+        return self.graph.set_candidate_edges(selected, attrs_by_edge={edge: attrs[edge] for edge in selected})
 
     # Sector tuning ----------------------------------------------------------
 

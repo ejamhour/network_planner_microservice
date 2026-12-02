@@ -64,3 +64,24 @@ def test_alternative_uses_modern_project_snapshot_offline(mesh_project,monkeypat
     payload=Payload(view.to_html()).value
     assert payload['network']['phase']=='expanding'
     assert payload['network']['edges']
+
+
+def test_solution_controls_have_explicit_threshold_and_keep_source_unchanged(network, tmp_path):
+    from types import SimpleNamespace
+    from cisei_planning_sdk_v2.jupyter.cell import show_cell_solution
+    source = deepcopy(network)
+    path = tmp_path / 'result.json'
+    path.write_text(json.dumps(source))
+    project = SimpleNamespace(path=tmp_path)
+    view = show_cell_solution(project, {'valid': True})
+    assert Payload(view.to_html()).value['solution_controls'] == {'enabled': True, 'edge_threshold': 2.0}
+    assert 'Edge-metric threshold' in view.to_html()
+    assert 'Evaluation of displayed links and parent choices' in view.to_html()
+    assert json.loads(path.read_text()) == source
+    assert Payload(VisNetworkView(network).to_html()).value['solution_controls']['enabled'] is False
+
+
+@pytest.mark.parametrize('value', [-1, float('inf'), float('nan'), True, '2'])
+def test_solution_threshold_rejects_invalid_values(network, value):
+    with pytest.raises(ValueError, match='edge_threshold'):
+        VisNetworkView(network, solution_controls=True, edge_threshold=value)

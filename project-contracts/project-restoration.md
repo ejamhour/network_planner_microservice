@@ -136,3 +136,16 @@ and storage failures retain their normal HTTP error classes.
 Saved artifacts are user files and remain subject to server validation. This
 protocol restores current SDK v2 formats, not arbitrary legacy bundles or
 instruction-level state from a running process.
+
+## Cache-only transfer between local projects
+
+SDK v2 `destination.restore_features_from(source_project)` uses the same archive
+and server endpoint, selecting only the source's most recent completed feature
+checkpoint and verified raw-cache objects. It excludes compiled/planning/result
+state and credentials. Receipts and files are read from the source Project's
+local folder; server-side source storage is not required. The destination must
+have synchronized inputs and no generated state, as for ordinary restoration.
+The server validates and publishes the cache under the destination identity.
+No feature extraction, solving or input rewriting occurs. After transfer, build
+and activate normally. This enables LTE-to-hybrid raw-feature reuse without
+turning the LTE solution into an installed topology or importing fixed ranks.

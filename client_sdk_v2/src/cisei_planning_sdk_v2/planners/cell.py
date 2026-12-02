@@ -36,7 +36,10 @@ class CellPlanning(common.PlanningOperations):
 
     def build_candidate_edges(self, *, preserve_existing=True, primary_tech="lte",
                               sector_aware=True, limit_m=None, degree=None):
-        """Generate cell/client candidates remotely with the Cell-specific options."""
+        """Generate candidates; degree caps nearest eligible source interfaces per client.
+
+        It is not a per-sector client-capacity limit or a retained-parent count.
+        """
         return self._build_candidate_edges(
             preserve_existing=preserve_existing, primary_tech=primary_tech,
             sector_aware=sector_aware, limit_m=limit_m, degree=degree)

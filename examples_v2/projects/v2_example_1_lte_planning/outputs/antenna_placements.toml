@@ -1,0 +1,101 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."barigui:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."cemiterio:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."copel:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."decatlon:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."deneka:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."guaira:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."itallia:d0:i0"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 215.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 30.0
+
+[placements."itallia:d0:i1"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 335.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 30.0
+
+[placements."praca_29:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."saturno:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."shopping:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."tenis:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0
+
+[placements."torre:d0:i0"]
+antenna_id = "lte_sector_0"
+azimuth_deg = 80.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 100.0
+
+[placements."torre:d0:i1"]
+antenna_id = "lte_sector_120"
+azimuth_deg = 200.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 100.0
+
+[placements."torre:d0:i2"]
+antenna_id = "lte_sector_240"
+azimuth_deg = 320.0
+beamwidth_deg = 120.0
+downtilt_deg = 0.0
+mount_height_m = 100.0
+
+[placements."woodland:d0:i0"]
+antenna_id = "lte_client_omni"
+azimuth_deg = 0.0
+downtilt_deg = 0.0
+mount_height_m = 7.0

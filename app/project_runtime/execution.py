@@ -43,6 +43,14 @@ def metric_progress(state, total):
 async def compute_metrics(runtime, project_id, body):
     planner = runtime.planning_planners[project_id]
     state = runtime.planning_runs.setdefault(project_id, ExecutionState())
+    if body.batch_offset > 0 and state.metric_requests:
+        previous_group = state.metric_requests[-1].get("feature_group", "full")
+        if previous_group != body.feature_group:
+            raise ValueError("Changing feature_group requires restarting at batch_offset=0.")
+        previous_name = state.metric_requests[-1].get("feature_cache_name") or "default"
+        requested_name = body.feature_cache_name or "default"
+        if requested_name != previous_name:
+            raise ValueError("Changing feature_cache_name requires restarting at batch_offset=0.")
     mesh = runtime.mesh_planners.get(project_id)
     if mesh is not None and planner.rpl is not None:
         # Recalculation invalidates costs/solution readiness, not the accepted

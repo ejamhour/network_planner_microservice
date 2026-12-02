@@ -3,7 +3,11 @@
   "context": "..",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/network_service,type=bind",
   "workspaceFolder": "/workspaces/network_service",   // <-- ROOT
-  "forwardPorts": [8080],
+  "forwardPorts": [8080, 8888],
+  "portsAttributes": {
+    "8080": { "label": "Networking API" },
+    "8888": { "label": "JupyterLab", "onAutoForward": "notify" }
+  },
 
   "features": {
     "ghcr.io/devcontainers/features/git:1": {}
@@ -20,9 +24,9 @@
     "PYTHONPATH": "/workspaces/network_service:${PYTHONPATH}"
   },
 
-  "postCreateCommand": "pip install -U pip && pip install -r requirements/dev.txt && pip install -e ./cisei_lib[dev]",
+  "postCreateCommand": "pip install -U pip && pip install -r requirements/dev.txt && pip install -e ./cisei_lib[dev] && bash .devcontainer/install-notebook-tools.sh",
 
-  "postStartCommand": "uvicorn app.main_hub:hub_app --host 0.0.0.0 --port 8080 --reload &", 
+  "postStartCommand": "python .devcontainer/start-api.py",
 
   "customizations": {
     "vscode": {
@@ -48,6 +52,7 @@
       "extensions": [
         "ms-python.python",
         "ms-python.debugpy",
+        "ms-toolsai.jupyter",
         "ms-azuretools.vscode-docker"
       ]
     }

@@ -27,7 +27,8 @@ def _viewer_html(template, data):
     resources = files(__package__)
     document = resources.joinpath(template).read_text(encoding="utf-8")
     for placeholder, filename in (("__EQUIPMENT_SCRIPT__", "_equipment.js"),
-                                  ("__REPORT_FIELDS__", "_report_fields.js")):
+                                  ("__REPORT_FIELDS__", "_report_fields.js"),
+                                  ("__CELL_SOLUTION__", "_cell_solution.js")):
         if placeholder in document:
             document = document.replace(placeholder, resources.joinpath(filename).read_text(encoding="utf-8"))
     return document.replace("__VIEWER_PAYLOAD__", payload)
@@ -50,10 +51,12 @@ def _network(source):
     return deepcopy({
         "nodes": latest["rpl_nodes"], "planned": latest["planned_nodes"],
         "edges": latest["planned_edges"], "candidates": report.get("candidate_edges", []),
+        "metrics": report.get("metrics", report.get("metric_edges", [])),
         "counts": latest.get("counts", {}), "phase": mesh.get("phase", "saved result"),
         "batch_status": mesh.get("expansion_status"),
         "repeaters": mesh.get("selected_repeaters", []), "crs": report.get("working_crs"),
         "placements": report.get("antenna_placements", []),
+        "antennas": report.get("antennas", latest.get("antennas", {})),
         "attached_equipment": report.get("attached_equipment"),
     })
 

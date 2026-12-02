@@ -74,11 +74,21 @@ class FeatureCache:
 
 class CachedGeo:
     """Start the external pool only when the project's raw cache misses."""
-    def __init__(self, runtime, cache, **pool_options):
+    def __init__(self, runtime, cache, *, cache_name=None, feature_group="full", **pool_options):
         self.runtime, self.cache, self.pool_options = runtime, cache, pool_options
         self.pool = None
+        if feature_group not in {"full", "terrain_propagation"}:
+            raise ValueError("Unsupported feature group")
+        self.feature_group = feature_group
+        self.cache_name = cache_name if cache_name != "default" else None
+        if self.cache_name is None and feature_group != "full":
+            self.cache_name = feature_group
 
     async def get_features(self, tx, rx, *, tx_ha, rx_ha, freq_mhz, **options):
+        if self.feature_group != "full":
+            options = {**options, "_feature_group": self.feature_group}
+        if self.cache_name is not None:
+            options = {**options, "_cache_name": self.cache_name}
         request = FeatureRequest(tuple(tx), tuple(rx), tx_ha, rx_ha, freq_mhz, options)
         source = self.pool_options["base_url"].rstrip("/")
         key = self.cache.key(source, request)

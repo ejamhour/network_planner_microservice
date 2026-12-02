@@ -1,15 +1,45 @@
 """Notebook displays for Cell planning reports and live Features inspection."""
 import os
+from copy import deepcopy
+from hashlib import sha256
+import json
+from uuid import uuid4
 
 import ipywidgets as widgets
-from IPython.display import display
+from IPython.display import display, update_display
 
 from .feedback import debug_traceback, error_message
 from ..ui import EvaluationView, FeatureReportView, MetricsView, VisNetworkView
 
 
+# One current view per project. Metrics attach only to its geometry/placement snapshot.
+_candidate_views = {}
+
+
+class _CellCandidatesView(VisNetworkView):
+    def __init__(self, report, title="LTE candidate connections"):
+        view = VisNetworkView.from_candidates(report, title=title)
+        self._payload = view._payload
+        self._display_id = 'cell-candidates-' + uuid4().hex
+        self._displayed = False
+        self._input_identity = tuple(report.get(key) for key in ('input_revision', 'input_hash'))
+        identity = {key: report.get(key) for key in (
+            'project_id', 'input_revision', 'input_hash', 'rpl_nodes',
+            'candidate_edges', 'antenna_placements')}
+        self._snapshot = sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+    def _ipython_display_(self):
+        display({'text/html': self._repr_html_()}, raw=True, display_id=self._display_id)
+        self._displayed = True
+
+    def set_metrics(self, report):
+        self._payload['network']['metrics'] = deepcopy(report.get('metrics', []))
+        if self._displayed:
+            update_display({'text/html': self._repr_html_()}, raw=True, display_id=self._display_id)
+
+
 def show_cell_candidates(report, *, tuning=None):
-    """Draw the radio links considered during candidate generation."""
+    """Display candidates with collapsed per-link costs populated by show_cell_metrics."""
     if tuning is not None and not tuning['valid']:
         print('Could not apply sector tuning. Check the project status before computing link costs.')
         return
@@ -23,23 +53,87 @@ def show_cell_candidates(report, *, tuning=None):
         else:
             print('Tuning kept the current sector orientations.')
         print(f"Candidate links after tuning: {len(report['candidate_edges'])}.")
-    return VisNetworkView.from_candidates(report, title='LTE candidate connections')
+    view = _CellCandidatesView(report)
+    project_id = report.get('project_id')
+    previous = _candidate_views.get(project_id) if project_id else None
+    if previous is not None and previous._snapshot == view._snapshot:
+        view._payload['network']['metrics'] = deepcopy(previous._payload['network'].get('metrics', []))
+    if project_id:
+        _candidate_views[project_id] = view
+    return view
 
 
 def show_cell_metrics(report):
-    """Display the costs returned by the Cell metric operation."""
-    if not report['valid'] or not report['complete']:
-        print('Link costs are incomplete. Check the Features service and compute the metrics before solving.')
+    """Update the project's displayed candidate graph; never fetch or compute costs."""
+    if not report.get('valid'):
+        issues = report.get('issues', [])
+        print('Link costs could not be updated: ' + '; '.join(
+            issue.get('message', issue.get('code', 'Unknown error')) for issue in issues))
         return
-    return MetricsView(report)
+    view = _candidate_views.get(report.get('project_id'))
+    if view is None:
+        print('Display this project’s candidate graph first, then show the saved metrics again. No recomputation is needed.')
+        return
+    if tuple(report.get(key) for key in ('input_revision', 'input_hash')) != view._input_identity:
+        print('These metrics belong to different project inputs. Retrieve current metrics before updating the graph.')
+        return
+    view.set_metrics(report)
+    count = len(report.get('metrics', []))
+    status = 'complete' if report.get('complete') else 'partial'
+    print(f'Candidate graph updated: {count} computed link costs ({status}). Click a link and expand Metrics.')
+    if not view._displayed:
+        return view
 
 
-def show_cell_solution(project, report):
-    """Display the result delivered by a successful solve."""
+def compute_cell_metrics(project, *, geo_base_url=None, batch_size=20,
+                         batch_offset=0, geo_timeout=120.0, feature_cache_name=None,
+                         feature_group="full", on_batch=None):
+    """Run metric batches through the public SDK, saving every batch before continuing.
+
+    No local RF computation or automatic retry. Stop at the first invalid report;
+    delivery/HTTP errors propagate so pending operations can be recovered first.
+    """
+    return _compute_metrics_batches(project.cell, geo_base_url=geo_base_url, batch_size=batch_size,
+        batch_offset=batch_offset, geo_timeout=geo_timeout, feature_cache_name=feature_cache_name,
+        feature_group=feature_group, on_batch=on_batch)
+
+
+def _compute_metrics_batches(operations, *, geo_base_url=None, batch_size=20,
+                             batch_offset=0, geo_timeout=120.0, feature_cache_name=None,
+                             feature_group="full", on_batch=None):
+    if type(batch_size) is not int or batch_size <= 0:
+        raise ValueError('batch_size must be a positive integer.')
+    if type(batch_offset) is not int or batch_offset < 0:
+        raise ValueError('batch_offset must be a nonnegative integer.')
+    offset = batch_offset
+    while True:
+        report = operations.compute_metrics(geo_base_url=geo_base_url,
+            geo_timeout=geo_timeout, batch_size=batch_size, batch_offset=offset,
+            **({"feature_group": feature_group} if feature_group != "full" else {}),
+            **({"feature_cache_name": feature_cache_name} if feature_cache_name is not None else {}))
+        if not report.get('valid'):
+            print('Metric computation stopped. Review the returned issues before continuing.')
+            return report
+        batch = report.get('batch', {})
+        if on_batch is not None:
+            on_batch(report)
+        else:
+            print(f"Saved features: {batch.get('next_offset', '?')}/{batch.get('total_links', '?')} links processed", flush=True)
+        if report.get('complete'):
+            return report
+        next_offset = batch.get('next_offset')
+        if type(next_offset) is not int or next_offset <= offset:
+            raise ValueError('Metric batch did not advance. Check saved metrics and project status before retrying.')
+        offset = next_offset
+
+
+def show_cell_solution(project, report, *, edge_threshold=2.0):
+    """Inspect saved parents and link quality locally, without solving or evaluation calls."""
     if not report['valid']:
         print('Could not solve the Cell plan. Finish calculating the candidate link costs first.')
         return
-    return VisNetworkView(project.path / 'result.json', title='LTE selected connections')
+    return VisNetworkView(project.path / 'result.json', title='LTE selected connections',
+                          solution_controls=True, edge_threshold=edge_threshold)
 
 
 def show_cell_evaluation(project, report):
@@ -133,8 +227,10 @@ class CellLinkInspector:
             with self.output:
                 display(FeatureReportView(payload, title=view) if isinstance(payload, (dict, list)) else payload)
             self.status.value = 'Showing the selected link.'
-        except ImportError:
-            self.status.value = 'Features notebook tools are unavailable. Check the environment prepared by the terminal script.'
+        except ImportError as exc:
+            missing = exc.name or 'unknown import'
+            self.status.value = (f'Features inspection dependency is unavailable: {missing}. '
+                                 'Run .devcontainer/install-notebook-tools.sh in the container terminal, then recreate this panel.')
             debug_traceback(False)
         except Exception as exc:
             self.status.value = error_message(exc, 'Could not inspect the link. Check the Features service and try again.')

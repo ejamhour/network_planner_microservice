@@ -28,7 +28,8 @@ pystac-client
 planetary-computer
 
 # --- Storage & Database ---
-duckdb
+# Preserve compatibility with pre-AVX2 CPUs.
+duckdb==1.5.4
 minio>=7.2.7
 
 # --- Other ---

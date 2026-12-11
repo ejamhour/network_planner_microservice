@@ -22,6 +22,9 @@ RUN python3 -m pip install --upgrade pip && \
     python3 -m pip install --no-cache-dir -r requirements/prod.txt && \
     python3 -m pip install -e ./cisei_lib
 
+# Reject a release whose native database binary cannot execute on this host.
+RUN python3 -c "import duckdb; assert duckdb.__version__ == '1.5.4'; assert duckdb.sql('SELECT 42').fetchone() == (42,)"
+
 # 3. Copy application code
 COPY app/ ./app/
 COPY examples/ ./examples/

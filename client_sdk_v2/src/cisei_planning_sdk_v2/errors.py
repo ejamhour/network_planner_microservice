@@ -2,6 +2,10 @@
 import requests
 
 
+class PathEvaluationUnavailable(ValueError):
+    """A read-only path report requires a saved evaluation first."""
+
+
 class SavedArtifactsUnavailable(ValueError):
     """Saved generated outputs are missing or no longer match their inventory."""
 

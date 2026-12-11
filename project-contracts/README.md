@@ -19,16 +19,21 @@ are still needed to cover all planners.
 | [result.json](result.json.md) | Graph, Mesh, and installed topology results and reuse |
 | [features.json and measurements](features.json.md) | Raw cache identity, measurement association, and enriched observations |
 | [Incremental feature checkpoints](feature-checkpoint.md) | SDK v2 raw-cache chunks, automatic delivery and server-side restoration |
+| [Feature extraction paths](feature-extraction.md) | Full/terrain selection, metric dependencies, named cache versions and batching |
+| [Graph execution](graph-execution.md) | Graph metrics, solving, saved results and execution identity |
+| [Cell execution](cell-execution.md) | Cell candidates, tuning, metrics, solving and saved placements |
 | [Ongoing planning checkpoints](planning-checkpoint.md) | Candidate, metric, tuning, Mesh and solution continuation boundaries |
 | [Project restoration](project-restoration.md) | Upload saved generated artifacts into a new server identity, with server validation and rebinding |
 | [Explicit close](project-close.md) | Verify saved artifacts, delete server storage and retry safely |
 | [Project status](project-status.md) | Saved versus active state, available calls and missing prerequisites |
 | [baseline.json](baseline.json.md) | RSSI training recipe and generated artifacts |
 | [Mesh Network](mesh-network.md) | Existing Mesh Network configuration and SDK workflow |
-| [Advanced Mesh operations](mesh-operations.md) | Step 5.1 specification: latest-state batches/retries, public SDK/API calls, separate proposals, decisions and artifact delivery; implementation pending |
+| [Advanced Mesh operations](mesh-operations.md) | Latest-state batches/retries, public SDK/API calls, separate proposals, decisions and artifact delivery |
 | [poles.csv](poles.csv.md) | Candidate infrastructure for Mesh Link and Mesh Network |
 | [attached_equipment.csv](attached-equipment.csv.md) | Equipment served by installed devices |
-| [extension.toml](extension.toml.md) | Recipe for deriving a project from an existing scenario |
+| [extension.toml](extension.toml.md) | Legacy CSV replacement recipe (compatibility); new work uses SQL replacement sets |
+| [Path/network evaluation](path-evaluation.md) | SDK v2 served preferred-path/load scoring and persisted network summary |
+| [Replacement sets](replacement-sets.md) | SDK v2 existing-network redesign: SQLite views, SELECT groups, ordered equipment-instance replacements and derived project preparation |
 | [replanning.toml](replanning.toml.md) | Recipe and prerequisites for installed link replanning |
 | [Saved network selections](reconfiguration.json.md) | Confirmed reconfiguration and redundancy review artifacts |
 
@@ -36,20 +41,26 @@ For each new planner or operation, document its purpose, required and
 conditional inputs, outputs, and SDK and HTTP call sequences. Link to shared
 file references and to a runnable project under `examples/projects/`.
 
-The [TOML reference](scenario.reference.toml) includes the proposed top-level
+The [TOML reference](scenario.reference.toml) uses the implemented top-level
 `[files]` table for project uploads. The table maps input roles to
 project-relative paths. Each declared file must exist, and the service
-determines which roles the selected operation requires. The runnable example
-still uses the current `source` declarations until upload support is available.
+determines which roles the selected operation requires. Compiler roles currently
+are `nodes`, `antenna_placements`, `poles`, `attached_equipment` and `metrics`.
+Custom antenna libraries are embedded under `antenna_library` in the scenario;
+there is no `[files].antenna_library` compiler role. Legacy `source` declarations
+remain supported by the builder, but SDK v2 selects companion uploads from
+`[files]`. Do not declare the same role using both forms.
 
 ## SDK generations
 
 The original client remains under [client_sdk](../client_sdk/) with the
 cisei_planning_sdk import and existing notebook workflows. The independent
 [SDK v2](../client_sdk_v2/README.md), imported as cisei_planning_sdk_v2, implements
-server-managed open_project(), recovery and explicit input sync. Validation,
-compilation and planning wrappers are still being connected there. The Graph
-SDK example below describes the preserved original SDK.
+server-managed open_project(), input sync, validation, compilation, activation,
+Graph/Cell/Mesh execution, automatic output delivery and restoration. See the
+[SDK v2 feature guide](../client_sdk_v2/docs/features.md) for selective extraction.
+The Graph SDK/HTTP examples below describe the preserved original SDK, including
+its legacy single-file feature-cache workflow. SDK v2 uses incremental outputs.
 
 ## Graph planner
 
@@ -77,8 +88,14 @@ candidate graph can combine them with edges generated from
 building candidates. Whether a link is fixed depends on the scenario and
 workflow. Adding a candidate alone offers the link to the solver.
 
-An extension or replacement recipe prepares a derived project before Graph
-runs. For example, [the E07 replacement recipe](../examples/projects/e07_ge_mesh_redundancia/extension_fixed_links.toml)
+New SDK v2 redesign studies use the [SQL replacement contract](replacement-sets.md):
+read a resolved existing network, preview reusable views/sets, then prepare a
+separate project with ordered equipment-instance replacements. The
+[AI authoring guide](../client_sdk_v2/docs/replacement-design.md) explains reusable
+query patterns and evidence checks. Candidate/metric/solve stages remain normal
+server operations; SQL does not become a server scenario section.
+
+The legacy extension flow also prepares a derived project before Graph runs. For example, [the E07 replacement recipe](../examples/projects/e07_ge_mesh_redundancia/extension_fixed_links.toml)
 is read by `ExtendedPlanningProject`. Graph consumes the resulting scenario.
 
 ### Outputs

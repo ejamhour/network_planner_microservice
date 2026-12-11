@@ -26,7 +26,9 @@ RUN python3 -m pip install --upgrade pip && \
 COPY app/ ./app/
 COPY examples/ ./examples/
 COPY client_sdk/ ./client_sdk/
-RUN python3 -m pip wheel --no-deps --wheel-dir dist ./client_sdk
+COPY client_sdk_v2/ ./client_sdk_v2/
+COPY examples_v2/ ./examples_v2/
+RUN python3 -m pip wheel --no-deps --wheel-dir dist ./client_sdk ./client_sdk_v2
 
 EXPOSE 8080
 

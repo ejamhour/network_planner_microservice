@@ -17,7 +17,7 @@ from .output_files import file_identity
 
 def load_planning_result(store, identity, *, parameter_hash=None, planner="graph", include_artifact=False):
     with _locked_inputs(store, identity) as (folder, _, inputs):
-        compilation = OperationOutputs(store, identity).checkpoint("compiled")
+        compilation = OperationOutputs(store, identity).checkpoint_manifest("compiled")
         descriptors = (compilation["outputs"]["files"] + compilation["outputs"].get("requires", [])) if compilation else []
         compiled_hash = next((item["sha256"] for item in descriptors if item["role"] == "compiled_scenario"), None)
         path = folder / "result.json"
@@ -65,7 +65,7 @@ def load_planning_result(store, identity, *, parameter_hash=None, planner="graph
 
 
 def _mesh_result_changed(store, identity, parameters):
-    publication = OperationOutputs(store, identity).checkpoint("planning")
+    publication = OperationOutputs(store, identity).checkpoint_manifest("planning")
     state = publication["outputs"].get("state", {}).get("planning", {}) if publication else {}
     return state.get("planner") == "mesh" and state.get("mesh") is not None and state["mesh"] != parameters.get("mesh")
 

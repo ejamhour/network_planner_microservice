@@ -5,6 +5,7 @@ otherwise a reservation remains running or failed and never silently reruns.
 Publication and execution records share one SQLite journal, so concurrent
 requests cannot both acquire the same operation identity.
 """
+from .activation_timing import activation_stage
 from contextlib import contextmanager
 import json
 import os
@@ -60,9 +61,10 @@ class OperationExecution:
     def _journal(self):
         connection = self.outputs._connection()
         try:
-            connection.execute("CREATE TABLE IF NOT EXISTS executions (operation_id TEXT PRIMARY KEY, request TEXT NOT NULL, state TEXT NOT NULL, report TEXT)")
-            connection.execute("BEGIN IMMEDIATE")
-            self.outputs.store.require_open(self.outputs.project_id)
+            with activation_stage('Initialize and lock execution journal'):
+                connection.execute("CREATE TABLE IF NOT EXISTS executions (operation_id TEXT PRIMARY KEY, request TEXT NOT NULL, state TEXT NOT NULL, report TEXT)")
+                connection.execute("BEGIN IMMEDIATE")
+                self.outputs.store.require_open(self.outputs.project_id)
             yield connection
             connection.commit()
         finally:
@@ -99,7 +101,8 @@ class OperationExecution:
 
     def reconcile_background(self):
         with self._journal() as journal:
-            ids = [row[0] for row in journal.execute("SELECT operation_id FROM executions WHERE state='running' AND json_extract(request, '$.mesh_job')=1")]
+            with activation_stage('Find running Mesh operations in journal'):
+                ids = [row[0] for row in journal.execute("SELECT e.operation_id FROM executions e WHERE e.state='running' AND json_extract(e.request, '$.mesh_job')=1 AND NOT EXISTS (SELECT 1 FROM publications p WHERE p.operation_id=e.operation_id)")]
         for operation_id in ids:
             self.status(operation_id)
 

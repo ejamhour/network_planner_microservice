@@ -108,6 +108,9 @@ separately when available.
 
 auto_tune is an optional antenna-profile boolean in scenario.toml, default false.
 It belongs neither to the radiation-model library nor to placement entries.
+The key is `auto_tune`, not `auto`. Existing placement files and model-library
+formats require no migration. Older profiles that omit the flag remain fixed
+when an automatic tuning operation is requested.
 Two profiles may select the same model with different policies:
 
 ```toml

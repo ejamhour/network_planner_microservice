@@ -18,21 +18,34 @@ It preserves the fixed sectors and custom bidirectional link-margin metric,
 with collapsed argument explanations and automatic metric batches. The [panel version](notebooks/v2_example_2_lte_simulation_panel.ipynb) opens
 the same v2 project and restores calculated features/results without recomputation.
 
-[Example 3 — LTE / Wi-SUN hybrid](notebooks/v2_example_3_lte_hybrid.ipynb)
-is the cell-based two-phase study using `LTE_hybrid_phase1` and
-`LTE_hybrid_phase2`. Solve LTE, close phase 1, prepare equipment replacements,
-then rebuild and solve the complete hybrid Graph. Phase 2 begins recipe-only;
-prepare it once. Matching phase 1 raw features can be transferred without its
-solution/topology. There is no panel version yet.
+[Example 3 — LTE / GE Orbit hybrid](notebooks/v2_example_3_lte_hybrid.ipynb)
+uses two solved projects, `LTE_hybrid_phase1` and `LTE_hybrid_phase2`, and SQL
+replacement sets. Its `_panel` version uses the same projects.
 
-Start with [E06 mesh replanning](notebooks/v2_e06_mesh_replanning.ipynb).
-Its [prepared project](projects/v2_e06_mesh_replanning/README.md) includes a
-saved mesh solution and feature cache. You can inspect the network and try
-a different connection for one radio.
+[Example 4 — Mesh tutorial](notebooks/v2_example_4_mesh_tutorial.ipynb) demonstrates
+direct links, followed by repeater construction. It is intentionally cell-based.
 
-Prepare the workspace and SDK in the terminal, then select that Python
-environment as your notebook kernel. The notebook reports the installed SDK
-version. SDK v2 example distribution through the existing API is pending.
+[E06-01 — Complete AGU-S study](notebooks/v2_e06_01_agu_projeto_completo.ipynb)
+and its `_panel` version cover construction, inspection/replanning, final solve,
+pruning and load-weighted path evaluation using `v2_e06_agu_redesign`.
+
+## Installation and demonstrations
+
+Download `/examples/prepare_workspace.py` from Networking and run it in the
+terminal. It installs SDK v2 `[jupyter]` and the Features notebook SDK, then
+retrieves this collection from `/examples/v2/manifest.json`. Select that Python
+environment as the notebook kernel. The default Features endpoint inside Docker
+is `http://features:8080`; use the preparation script's endpoint options for
+notebooks outside the Docker network. Installed notebook paths are relocated
+to the selected workspace.
+
+Each distinct study includes its solved project, scalar link metrics, saved
+Features, and `restore-inventory.json`. No private session credential or delivery
+database is distributed. Opening a fresh copy restores the supplied checkpoint;
+it does not extract Features or solve. For a demonstration, open the project and
+load saved network/evaluation views. Do not execute construction or metric cells
+unless intentionally changing the study. Panel readiness reflects the actual
+server state. Existing workspace files are preserved during installation.
 
 Notebook actions show a short message when something fails. For troubleshooting,
 start the notebook kernel with `CISEI_NOTEBOOK_DEBUG=1` to see exception details.

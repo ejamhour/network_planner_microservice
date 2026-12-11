@@ -172,6 +172,12 @@ hub_app.include_router(projects_router)
 hub_app.include_router(project_results_router)
 hub_app.mount("/dist", StaticFiles(directory="dist"), name="dist")
 
+@hub_app.get("/status")
+async def service_status():
+    """Read-only readiness probe; does not register sessions or start workers."""
+    return {"status": "running", "service": "networking", "version": __version__}
+
+
 @hub_app.post("/register")
 async def register_user(user_id: str | None = None):
     """Create a new session. The optional user ID is a label."""

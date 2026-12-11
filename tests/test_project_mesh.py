@@ -252,3 +252,37 @@ def test_mesh_server_owns_direction_and_threshold_defaults(mesh_project):
     assert project.mesh.solve(max_edge_metric=10)["parameter_hash"] != solved["parameter_hash"]
     assert project.mesh.compute_metrics(geo_base_url="http://asymmetric.test", bidirectional=False)["valid"]
     assert runtime.planning_runs[project.project_id].metric_requests[-1]["bidirectional"] is False
+
+
+def test_unsuccessful_batch_keeps_solved_checkpoint_and_failed_study(mesh_project, monkeypatch):
+    _, _, runtime, project, _ = mesh_project
+    costs = prepare(project)
+    project.mesh.compute_metrics(edge_metrics=costs)
+    assert project.mesh.solve()['valid']
+    before = json.loads((project.path / 'result.json').read_text())
+    graph = runtime.planning_planners[project.project_id]
+    state = runtime.planning_runs[project.project_id]
+    previous_steps = len(runtime.mesh_planners[project.project_id].steps)
+    async def failed_study(engine, **kwargs):
+        engine.steps.append({'step': len(engine.steps)+1, 'source': 'a:d0:i0',
+            'kind': 'target_search', 'attempts': [], 'base_iteration': len(engine.iterations)-1,
+            'applied_iteration': None, 'settings': {}, 'selected_destination': None})
+        engine.tried.add('a:d0:i0')
+        engine.expansion_status = 'stalled'
+        return engine.to_result_dict()
+    monkeypatch.setattr(MeshPlanner, 'add_repeaters', failed_study)
+    report = project.mesh.add_repeaters(max_rounds=1, corridor_m=999,
+        segment_threshold=2, geo_base_url='http://features.test')
+    assert report['valid'], report
+    assert runtime.planning_planners[project.project_id] is graph
+    assert runtime.planning_runs[project.project_id] is state
+    checkpoint = json.loads((project.path / 'outputs/planning/checkpoint.json').read_text())
+    assert checkpoint['boundary'] == 'solution'
+    assert checkpoint['execution']['solution_hash'] == before['project_run']['parameter_hash']
+    assert len(runtime.mesh_planners[project.project_id].steps) == previous_steps + 1
+    worker_disconnect(runtime)
+    assert project.activate()['valid']
+    assert project.status()['operations']['mesh.evaluate_paths']['ready']
+    assert project.mesh.get_solution()['valid']
+    assert project.mesh.evaluate_paths()['valid']
+    assert len(runtime.mesh_planners[project.project_id].steps) == previous_steps + 1

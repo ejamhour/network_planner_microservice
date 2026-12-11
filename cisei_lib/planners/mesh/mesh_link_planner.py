@@ -1,4 +1,5 @@
 """Adapt the pole-search algorithm to scenario interfaces and raw feature caching."""
+from . import metric_reuse
 from copy import deepcopy
 from math import isfinite
 
@@ -20,6 +21,7 @@ class MeshLinkPlanner(LinkPlanner):
     def __init__(self, scenario, *, src_site, dst_site, geo, pole_sites=None, poles=None,
                  assume_symmetric_features=False, **options):
         self.assume_symmetric_features = assume_symmetric_features
+        self.evaluated_metrics = {}
         if poles is not None:
             # Keep the stored network scenario unchanged. These hypothetical
             # interfaces exist only in this link study and its search snapshot.
@@ -162,6 +164,9 @@ class MeshLinkPlanner(LinkPlanner):
                   float(self.metric(self.input_graph._metric_record(dst, src, reverse)))]
         if any(not isfinite(v) or v < 1 for v in values):
             raise ValueError('Mesh search requires finite edge costs >= 1')
+        evaluated = metric_reuse.record(self.input_graph, src.node_id, dst.node_id, max(values), symmetric=self.assume_symmetric_features, source=getattr(self.geo,'pool_options',{}).get('base_url'))
+        if evaluated is not None:
+            self.evaluated_metrics[metric_reuse.pair(src.node_id,dst.node_id)] = evaluated
         record = deepcopy(raw)
         record['metric'] = max(values)
         record['obs_pos'] = self._top_peak_coordinates(src_pos, dst_pos, raw)
@@ -211,6 +216,8 @@ class MeshLinkPlanner(LinkPlanner):
                 self.context.get('hard_limit') or self.context.get('segment_threshold', 2.0)) for v in metrics.values()),
             'hard_limit': self.context.get('hard_limit'),
             'evaluated_edges': self.G.number_of_edges(),
+            'evaluated_metrics': list(self.evaluated_metrics.values()),
+            'assume_symmetric_features': self.assume_symmetric_features,
             'cost_policy': 'maximum_of_both_directions',
             'path_selection': 'quality_first_then_cost',
             'src_interface': self.resolved[self.src_site].node_id,

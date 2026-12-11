@@ -7,6 +7,9 @@ module contains neither planner algorithms nor another planner inheritance tier.
 """
 
 
+from ..context import context_for
+
+
 class PlanningOperations:
     kind: str  # Bound by each concrete planner interface; no implicit planner.
 
@@ -28,7 +31,7 @@ class PlanningOperations:
 
 def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=0,
                     batch_size=None, bidirectional=None, assume_symmetric_features=None,
-                    geo_user_prefix="planning-api", geo_pool_size=1, geo_timeout=120.0,
+                    geo_user_prefix="planning-api", geo_pool_size=1, geo_timeout=None,
                     feature_cache_name=None, feature_group="full"):
     """Compute one metric batch remotely, or supply explicit candidate costs.
 
@@ -37,6 +40,9 @@ def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=
     updates are automatically saved as output files before return; solving
     is explicit. Recovery retries delivery without computing metrics again.
     """
+    context = context_for(self._project)
+    geo_base_url = context.features_url if geo_base_url is None else geo_base_url
+    geo_timeout = context.features_timeout if geo_timeout is None else geo_timeout
     return self._request("post", f"{self.kind}/metrics/compute", artifact_operation=True, json={
         "edge_metrics": edge_metrics, "geo_base_url": geo_base_url,
         "feature_cache_name": feature_cache_name, "feature_group": feature_group,
@@ -83,3 +89,13 @@ def save_result(self, path=None, *, parameter_hash=None):
             saved = write_json_artifact(path if path is not None else self._project.path / "result.json", report["result"])
         report = {**report, "local_path": str(saved)}
     return report
+
+
+def evaluate_paths(self, *, path_metric="max_load_weighted_path", network_metric="default_network"):
+    """Evaluate saved preferred paths remotely and persist scores with the result.
+
+    Reuses server scoring routines; never reruns search, Features or solve.
+    Attached inventory and its traffic weights come from the project.
+    """
+    return self._request("post", f"{self.kind}/solution/evaluate-paths", artifact_operation=True,
+                         json={"path_metric": path_metric, "network_metric": network_metric})

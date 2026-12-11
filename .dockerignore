@@ -20,3 +20,12 @@ pytest-cache-files-*
 *.docx
 *.tar
 *.tar.gz
+
+# Private project sessions, delivery journals and development backups
+**/.session.json
+**/.outputs
+**/preparation_backups
+**/notebook_backups
+**/views
+client_sdk_v2/build
+examples_v2/projects/v2_example_1_lte_planning_panel

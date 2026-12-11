@@ -1,4 +1,5 @@
 """Worker-owned active project lifecycle; planning adapters live separately."""
+from cisei_lib.project_io.activation_timing import collect_activation_timings, activation_stage
 from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project, authorized_close
@@ -22,6 +23,15 @@ async def active_project(request: Request):
 
 @router.post("/{project_id}/activate")
 async def activate_project(request: Request, authorized=Depends(authorized_project)):
+    debug = request.query_params.get('debug', '').lower() == 'true'
+    with collect_activation_timings(debug) as timings:
+        result = await _activate_project(request, authorized)
+    if debug:
+        result['data']['activation_timings'] = timings
+    return result
+
+
+async def _activate_project(request, authorized):
     store, identity, _ = authorized
     runtime = request.app.state.runtime
     async with runtime.project_lock:
@@ -51,7 +61,8 @@ async def activate_project(request: Request, authorized=Depends(authorized_proje
             return {"status": "OK", "kind": "json", "data": {
                 "valid": True, "stage": "scenario_load", "issues": [], **active, "reused": True}}
         from cisei_lib.project_io.operation_execution import OperationExecution
-        await run_in_threadpool(OperationExecution(OperationOutputs(store, identity)).reconcile_background)
+        with activation_stage('Reconcile interrupted operations'):
+            await run_in_threadpool(OperationExecution(OperationOutputs(store, identity)).reconcile_background)
         report, scenario = await run_in_threadpool(load_project_scenario, store, identity)
         if report["valid"]:
             try:

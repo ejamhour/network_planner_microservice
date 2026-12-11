@@ -1,0 +1,5 @@
+site_id,device_profile,lat,lon,mount_height_m
+demo_tower,tower,-25.4,-49.2,30
+demo_client_a,lte_leaf,-25.4,-49.195,7
+demo_client_b,lte_leaf,-25.4,-49.185,7
+demo_client_c,lte_leaf,-25.4,-49.17,7

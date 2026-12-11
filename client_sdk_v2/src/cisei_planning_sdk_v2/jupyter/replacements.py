@@ -9,6 +9,32 @@ from IPython.display import HTML
 import tomlkit
 
 
+def show_replacement_preview(report):
+    """Display selected original equipment and proposed actions without applying."""
+    if report.get('format') != 'cisei-network-selection-preview':
+        raise ValueError('Use the report returned by preview_replacements().')
+    parts = ['<h3>Replacement selection preview</h3>',
+             '<p>Original equipment selected by each query. This display makes no project changes.</p>']
+    for name, view in report.get('views', {}).items():
+        parts.append('<details><summary>View: ' + escape(str(name)) + '</summary><pre>'
+                     + escape(view['select']) + '</pre></details>')
+    for name, group in report['groups'].items():
+        parts.append('<details><summary>' + escape(str(name)) + f" — {len(group['device_ids'])} devices</summary>")
+        parts.append('<pre>' + escape(group['select']) + '</pre>')
+        parts.append('<table><thead><tr><th>device_id</th><th>site_id</th><th>device_profile</th></tr></thead><tbody>')
+        for device in group['devices']:
+            parts.append('<tr>' + ''.join('<td>' + escape(str(device.get(key, ''))) + '</td>'
+                                         for key in ('device_id', 'site_id', 'device_profile')) + '</tr>')
+        parts.append('</tbody></table></details>')
+    parts.append('<h4>Ordered replacement actions</h4><table><thead><tr><th>Order</th><th>Source set</th><th>Replacement profile</th><th>Devices to change</th></tr></thead><tbody>')
+    for action in report['diagnostics']:
+        if action['stage'] == 'replacement':
+            parts.append('<tr>' + ''.join('<td>' + escape(str(value)) + '</td>' for value in (
+                action['index'] + 1, action['from_set'], action['replace_with'], len(action['selected_ids']))) + '</tr>')
+    parts.append('</tbody></table>')
+    return HTML(''.join(parts))
+
+
 def show_replacement_rules(recipe, report=None):
     """Show ordered TOML rules and optional per-rule device counts.
 

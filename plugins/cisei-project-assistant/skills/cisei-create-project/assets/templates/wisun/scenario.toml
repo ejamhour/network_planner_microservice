@@ -1,0 +1,58 @@
+# Existing-site Graph study; no new repeater placement.
+[files]
+nodes = "nodes.csv"
+[files.metrics]
+wisun = "metrics/wisun_link_margin.toml"
+
+[scenario]
+working_crs = "EPSG:31982"
+
+[antennas.omni]
+kind = "omni"
+gain_dbi = 3.0
+auto_tune = false
+
+[interfaces.wisun_router]
+tech = "wisun"
+freq_mhz = 915.0
+tx_power_dbm = 23.0
+antenna_id = "omni"
+can_relay = true
+
+[interfaces.wisun_leaf]
+tech = "wisun"
+freq_mhz = 915.0
+tx_power_dbm = 23.0
+antenna_id = "omni"
+can_relay = false
+
+[devices.gateway]
+kind = "gateway"
+connected = true
+can_route = true
+rank = 0.0
+interfaces = ["wisun_router"]
+
+[devices.router]
+kind = "router"
+connected = false
+can_route = true
+interfaces = ["wisun_router"]
+
+[devices.leaf]
+kind = "leaf"
+connected = false
+can_route = false
+interfaces = ["wisun_leaf"]
+
+[instances]
+format = "csv"
+profile_column = "device_profile"
+
+[[net.connectivity]]
+kind = "rf"
+tech = "wisun"
+source = "relay"
+destination = "unconnected"
+limit = 2000.0
+degree = 3

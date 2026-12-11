@@ -65,7 +65,7 @@ def main() -> None:
     # user's normal pip index (PyPI by default). The service hosts no dependencies.
     with TemporaryDirectory(prefix="cisei-sdk-install-") as temporary:
         for service_url, service_address, requirement in (
-            (base_url, address, "cisei-planning-sdk>=0.1.68"),
+            (base_url, address, "cisei-planning-sdk-v2>=0.1.0"),
             (features_url, features_address, "cisei-features-sdk>=0.1.1,<0.2.0"),
         ):
             command = pip + [
@@ -75,7 +75,7 @@ def main() -> None:
             if service_address.scheme == "http":
                 command += ["--trusted-host", service_address.hostname]
             subprocess.run(command + [requirement], check=True)
-        wheels = list(Path(temporary).glob("cisei_planning_sdk-*.whl"))
+        wheels = list(Path(temporary).glob("cisei_planning_sdk_v2-*.whl"))
         if len(wheels) != 1:
             raise RuntimeError("Expected exactly one planning SDK wheel")
         features_wheels = list(Path(temporary).glob("cisei_features_sdk-*.whl"))
@@ -83,21 +83,19 @@ def main() -> None:
             raise RuntimeError("Expected exactly one features SDK wheel")
         subprocess.run(pip + [
             "install", "--upgrade", "--no-cache-dir", "--root-user-action=ignore",
-            str(wheels[0]) + "[notebook]",
+            str(wheels[0]) + "[jupyter]",
             str(features_wheels[0]) + "[notebook]",
         ], check=True)
 
-    if args.refresh_notebooks:
-        refresh_notebooks(workspace, base_url)
 
     # A fresh process imports the newly installed SDK, even after an upgrade.
     subprocess.run([
         sys.executable, "-c",
-        "import sys; from cisei_planning_sdk import init_workspace, __version__; "
-        "root = init_workspace(sys.argv[1], base_url=sys.argv[2]); "
+        "import sys; from cisei_planning_sdk_v2 import init_workspace, __version__; "
+        "root = init_workspace(sys.argv[1], base_url=sys.argv[2], features_url=sys.argv[3], refresh_notebooks=sys.argv[4] == 'True'); "
         "print('SDK:', __version__); print('Workspace ready:', root); "
         "print('Notebooks:', root / 'notebooks')",
-        str(workspace), base_url,
+        str(workspace), base_url, features_url, str(args.refresh_notebooks),
     ], check=True)
 
 

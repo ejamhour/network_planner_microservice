@@ -273,6 +273,8 @@ def close_project(project):
             _save_session(session, metadata)
         if project._client.project is project:
             project._client.project = None
+        from .context import _clear_current_project
+        _clear_current_project(project)
         return report
 
 

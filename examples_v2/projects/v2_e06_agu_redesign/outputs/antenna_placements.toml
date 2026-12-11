@@ -1,0 +1,208 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."1104714989:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."563204778:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."585267026:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."589069564:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."592136251:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."592728682:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."594216839:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."599871668:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."600235423:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."601706981:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."917784800:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922433129:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922433387:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922440330:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."923061065:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."923062097:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."923426548:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."923487108:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."924935852:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-003:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-007:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-008:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-012:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-013:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-015:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-016:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-017:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-021:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-026:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-028:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-029:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-030:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-035:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-036:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-037:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-038:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-039:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-040:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-041:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-044:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-046:d0:i0"]
+antenna_id = "ge_radio_3"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-048:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-051:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-053:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-054:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-055:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-056:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-057:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-063:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-064:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-067:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-P7-001:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0

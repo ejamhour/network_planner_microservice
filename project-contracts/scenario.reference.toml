@@ -4,22 +4,24 @@
 # alongside scenario.reference.nodes.csv to use the active settings.
 # Commented blocks show alternatives and optional settings.
 
-# Proposed companion-file table for project upload. Keep all input paths
+# Implemented SDK v2 companion-file table for project upload. Keep input paths
 # here, relative to the directory containing scenario.toml. Each declared
 # file must exist. The service decides which roles the selected operation
 # requires. The SDK uses this list to upload the original files.
 #
-# [files]
-# nodes = "scenario.reference.nodes.csv"  # Omit when sites are embedded.
+[files]
+nodes = "scenario.reference.nodes.csv"  # Omit when sites are embedded.
 # antenna_placements = "antenna_placements.toml"  # Optional installation overrides.
 # poles = "poles.csv"  # Candidate infrastructure for Mesh operations.
 # attached_equipment = "attached_equipment.csv"  # Optional installed-network inventory.
 #
 # With this layout, file paths move out of [instances], [mesh.poles],
 # [antenna_placements], and [attachments]. Parsing options such as
-# profile_column stay in their respective sections. Current loaders still
-# use the existing source declarations, so the proposed block is commented
-# out and the active example uses [instances].source below.
+# profile_column stay in their respective sections. Legacy source declarations
+# remain supported by the builder; do not declare both forms for the same role.
+# SDK v2 selects companion uploads from [files], not legacy source declarations.
+# [files.metrics] can map technologies to custom metric TOML paths. Do not also
+# declare the same technology inline under [metrics].
 
 # Optional build diagnostics configuration. Warnings do not prevent compilation.
 # If both coordinate pairs are supplied, preserve them and report differences
@@ -33,9 +35,10 @@
 working_crs = "EPSG:31982"
 
 # Antenna models with directional gain patterns can come from the global
-# antenna catalog bundled with the planning service or from a user's local
-# workspace. Store local models under the workspace's antennas/ directory
-# and load the library into the scenario with session.upload_configuration().
+# antenna catalog bundled with the network service or from a user's local
+# scenario. SDK v2 accepts embedded [[antenna_library.antennas]] model definitions;
+# see antenna-library.yaml.md. External-library upload_configuration() belongs
+# to the legacy SDK. [files].antenna_library is not a supported compiler role.
 #
 # The interface's antenna_id selects a profile under [antennas]. That
 # profile's model_id selects a model from the global or uploaded catalog.
@@ -118,7 +121,7 @@ interfaces = ["wisun_radio"]
 # whose tech matches the table name. It turns link features into an edge
 # cost. The solver uses edge costs to calculate path ranks.
 #
-# Built-in metrics live in the planning service's metric catalog. Use a
+# Built-in metrics live in the network service's metric catalog. Use a
 # short name in spec, as in the two active entries below.
 #
 # To define a metric directly in this file, set spec to the full metric
@@ -126,11 +129,11 @@ interfaces = ["wisun_radio"]
 # formula supported by the metric compiler.
 #
 # To keep a custom metric in a separate file, put its TOML definition in
-# the workspace's metrics/ directory. After opening the project, call
-# session.upload_configuration(metrics={"lte": "custom_lte.toml"}).
-# The SDK reads the file and sends its contents to the service. A short
-# name in spec resolves against the service catalog. It does not load a
-# workspace file. Upload before building candidates and computing metrics.
+# project and declare, for example, [files.metrics] lte = "metrics/custom_lte.toml"
+# instead of [metrics.lte] below. SDK v2 sync sends its original bytes and the
+# server validates/loads the definition. A short name in spec resolves against
+# the service catalog; it does not load a workspace file. Feature extraction is
+# selected separately by compute_metrics(feature_group=...), not by this TOML.
 [metrics.lte]
 spec = "lte_tower_node"
 
@@ -138,10 +141,8 @@ spec = "lte_tower_node"
 spec = "default"
 
 [instances]
-# Supply this section for CSV-backed sites. source is required when the SDK
-# reads it and is relative to this file. If [[sites]] is nonempty, the SDK uses
-# the embedded sites and does not read this CSV.
-source = "scenario.reference.nodes.csv"
+# Optional CSV parsing settings. The file is declared in [files].nodes above.
+# The server expands profiles and CSV rows; SDK v2 performs no local expansion.
 # Optional. The supported format is CSV. Defaults are shown here.
 # format = "csv"
 # profile_column = "device_profile"

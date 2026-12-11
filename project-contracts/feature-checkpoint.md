@@ -1,8 +1,14 @@
 # Incremental raw-feature checkpoints v1
 
-Implemented for SDK v2 Graph/Cell metric computation and Mesh repeater addition.
+Implemented for SDK v2 Graph/Cell/Mesh metric computation and Mesh repeater addition.
 These are generated outputs, not entries in scenario.toml's input `[files]`.
 The original SDK's single-file [features.json](features.json.md) remains unchanged.
+
+Full and selective extraction, automatic group isolation and optional named
+cache versions use this same index/chunk format. See the
+[feature extraction contract](feature-extraction.md). Group selection changes
+which records are calculated; it does not introduce a new file format or a
+directory per cache name.
 
 ## Files
 
@@ -44,6 +50,7 @@ These calls participate in [operation output delivery](operation-outputs.md):
 
 - `project.graph.compute_metrics(...)`
 - `project.cell.compute_metrics(...)`
+- `project.mesh.compute_metrics(...)`
 - `project.mesh.add_repeaters(...)`
 
 Their HTTP endpoints accept X-Operation-ID. The journal binds the ID to the

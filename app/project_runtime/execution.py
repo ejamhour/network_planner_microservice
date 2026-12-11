@@ -22,6 +22,7 @@ class ExecutionState:
     metric_requests: list = field(default_factory=list)
     metrics_ready: bool = False
     solution_hash: str | None = None
+    metric_reuse_summary: dict | None = None
 
 
 def _fingerprint(value):
@@ -75,14 +76,21 @@ async def compute_metrics(runtime, project_id, body):
             supplied.append({"src": a, "dst": b, "metric": cost})
         body = body.model_copy(update={"edge_metrics": supplied})
         planner.edge_features = {}
-    await _compute_or_assign_metrics(planner, body, runtime=runtime,
-        cache=runtime.feature_caches.setdefault(project_id, FeatureCache()))
+    reuse = None
+    if mesh is not None and body.edge_metrics is None:
+        from cisei_lib.planners.mesh.metric_reuse import reusable
+        reuse = reusable(mesh, planner, body)
+    reuse_summary = await _compute_or_assign_metrics(planner, body, runtime=runtime,
+        cache=runtime.feature_caches.setdefault(project_id, FeatureCache()), reusable_metrics=reuse)
     if body.edge_metrics is not None or body.batch_size is None or body.batch_offset == 0:
         state.metric_requests.clear()
     state.metric_requests.append({**body.model_dump(exclude={"edge_metrics", "include_features"}),
                                   "supplied_metrics": body.edge_metrics is not None})
     state.metrics_ready = all(edge in planner.edge_metrics for edge in planner.candidate_edges)
     data = _metrics_response(planner, include_features=False)["data"]
+    state.metric_reuse_summary = reuse_summary
+    if reuse_summary is not None:
+        data["metric_reuse"] = reuse_summary
     data["complete"] = state.metrics_ready
     if body.batch_size is not None:
         data["batch"] = metric_progress(state, len(planner.candidate_edges))

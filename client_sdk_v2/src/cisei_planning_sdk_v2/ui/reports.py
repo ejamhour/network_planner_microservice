@@ -75,3 +75,27 @@ class FeatureReportView(_ReportView):
 
     def __init__(self, data, *, title):
         self._data = {"title": title, "record": deepcopy(data)}
+
+
+class PathEvaluationView(_ReportView):
+    """Saved load-weighted path scores and network summary; no calculations."""
+    def __init__(self, source=None):
+        from .project_sources import resolve_source
+        source = resolve_source(source, artifact='result.json')
+        report = _read(source)
+        evaluation = report.get('network_evaluation')
+        if not isinstance(evaluation, dict):
+            from ..errors import PathEvaluationUnavailable
+            raise PathEvaluationUnavailable(
+                'No saved path evaluation is available for this solution. '
+                'Run the Evaluate paths cell (project.mesh.evaluate_paths() for Mesh), '
+                'then display PathEvaluationView() again. The viewer does not calculate scores.'
+            )
+        summary = evaluation['summary']
+        self._data = {'title': 'Path and network evaluation', 'summary': {
+            'Path metric': evaluation['path_metric'], 'Network metric': evaluation['network_metric'],
+            'Network score': evaluation['network_score'], 'Served paths scored': summary['path_count'],
+            'Worst path score': summary['worst_path']['score'],
+            **{key.upper(): value for key, value in summary['quantiles'].items()}},
+            'sections': [{'title': 'Preferred path scores', 'columns': {'node_id': 'Origin interface', 'score': 'Score'},
+                          'rows': [{'node_id': key, 'score': value} for key,value in evaluation['path_scores'].items()]}]}

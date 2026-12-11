@@ -14,10 +14,28 @@ def test_widget_propose_discard_apply_and_pending_recovery(mesh_project):
     prepare(project)
     control = LinkReplanningControl(project, geo_base_url='http://features.test')
     control.select('a:d0:i0', 'p:d0:i0')
+    assert 'Confirmed pair: a:d0:i0' in control.selection_status.value
+    control.parent.value = 'p:d0:i0'
+    assert control.inspector.link.value == ('a:d0:i0', 'p:d0:i0')
+    assert not control.buttons['Propose'].disabled
+    control.parent.value = 'not-a-parent'
+    assert 'Parent not accepted' in control.selection_status.value
+    assert control.buttons['Propose'].disabled and control.inspector.inspect.disabled
+    control.source.value = 'a:d0'
+    assert 'Node not accepted' in control.selection_status.value
+    assert control.inspector.link.value is None
+    control.select('a:d0:i0', 'p:d0:i0')
     assert '18 candidate poles' in control.budget.value
     control.change_config(sector_poles=4)
     assert '24 candidate poles' in control.budget.value
     before = (project.path / 'outputs/mesh_preparation.json').read_bytes()
+    assert control.inspector.link.value == ('a:d0:i0', 'p:d0:i0')
+    assert not control.inspector.inspect.disabled
+    geometry = control.inspector.link_resolver(*control.inspector.link.value)
+    assert geometry['valid'] and geometry['link']['freq_mhz'] > 0
+    assert geometry['link']['tx'] != geometry['link']['rx']
+    assert project.mesh.get_proposal()['state'] != 'awaiting_decision'
+    assert (project.path / 'outputs/mesh_preparation.json').read_bytes() == before
     control.propose()
     assert control.proposal_id
     assert (project.path / 'outputs/mesh_preparation.json').read_bytes() == before
@@ -125,3 +143,81 @@ def test_failed_delivery_recovers_without_second_search(mesh_project, monkeypatc
     control._click(control.recover)
     assert control.last_error is None and control.proposal_id
     assert len(calls) == 1
+
+
+def test_selection_starts_empty_and_source_does_not_choose_parent(mesh_project):
+    _, _, _, project, _ = mesh_project
+    prepare(project)
+    control = LinkReplanningControl(project)
+    assert control.source.value == control.parent.value == ''
+    assert control.planned_link.value is None
+    assert control.inspector.link.value is None
+    assert control.buttons['Propose'].disabled and control.inspector.inspect.disabled
+    assert 'No link selected' in control.selection_status.value
+    control.source.value = 'a:d0:i0'
+    assert control.parent.value == ''
+    assert control.inspector.link.value is None
+    assert 'Choose a Parent' in control.selection_status.value
+    assert control.buttons['Propose'].disabled
+
+
+def test_planned_link_selection_and_parent_distance_order(mesh_project):
+    _, _, _, project, _ = mesh_project
+    prepare(project)
+    control = LinkReplanningControl(project)
+    # Saved topology coordinates determine presentation order; the server still
+    # owns eligibility. Deliberately make the higher-rank parent nearer.
+    control._saved_nodes = {
+        'a:d0:i0': {'x': 0., 'y': 0.},
+        'p:d0:i0': {'x': 3., 'y': 4.},
+        'root:d0:i0': {'x': 100., 'y': 0.},
+    }
+    control._saved_planned['a:d0:i0'] = {'parent': 'p:d0:i0', 'alternate_parents': ['root:d0:i0']}
+    control.source.value = 'a:d0:i0'
+    labels = list(control.parent_ids)
+    assert control.parent_ids[labels[0]] == 'p:d0:i0'
+    assert '5 m' in labels[0] and 'preferred parent' in labels[0]
+    assert any('secondary parent' in label for label in labels)
+    control.planned_link.options = [('Choose', None), ('Existing link', ('a:d0:i0', 'p:d0:i0'))]
+    control.planned_link.value = ('a:d0:i0', 'p:d0:i0')
+    assert control.inspector.link.value == ('a:d0:i0', 'p:d0:i0')
+    assert 'Confirmed pair' in control.selection_status.value
+
+
+def test_selection_refreshes_graph_without_inspection_or_search(mesh_project):
+    _, _, _, project, _ = mesh_project
+    prepare(project)
+    control = LinkReplanningControl(project)
+    before = (project.path / 'outputs/mesh_preparation.json').read_bytes()
+    control.select('a:d0:i0', 'p:d0:i0')
+    assert control._displayed_pair == ('a:d0:i0', 'p:d0:i0')
+    assert 'focus_pair' in control.network_view.value
+    selected_graph = control.network_view.value
+    control.select('a:d0:i0', 'root:d0:i0')
+    assert control._displayed_pair == ('a:d0:i0', 'root:d0:i0')
+    assert control.network_view.value != selected_graph
+    control.show_network()
+    assert control._displayed_pair == ('a:d0:i0', 'root:d0:i0')
+    control.parent.value = ''
+    assert control._displayed_pair is None
+    assert 'Select a confirmed' in control.network_view.value
+    assert (project.path / 'outputs/mesh_preparation.json').read_bytes() == before
+    assert project.mesh.get_proposal()['state'] != 'awaiting_decision'
+
+
+def test_old_unsuccessful_proposal_is_not_the_selected_network(mesh_project):
+    _, _, _, project, _ = mesh_project
+    prepare(project)
+    control = LinkReplanningControl(project)
+    control.select('a:d0:i0', 'root:d0:i0')
+    control.change_config(max_repeaters=0, segment_threshold=1, hard_limit=1)
+    control.propose()
+    assert control.proposal_id is None
+    assert control.link_view.value
+    assert control.proposal_view.selected_index is None
+    assert 'Previous unsuccessful search' in control.proposal_view.get_title(0)
+    control.select('a:d0:i0', 'p:d0:i0')
+    assert control._displayed_pair == ('a:d0:i0', 'p:d0:i0')
+    assert control.proposal_view.selected_index is None
+    children = list(control.widget.children)
+    assert children.index(control.network_view) < children.index(control.proposal_view)

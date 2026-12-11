@@ -1,805 +1,1469 @@
 {
-  "format": "cisei-replacement-report",
+  "format": "cisei-replacement-set-project",
   "version": 1,
   "source_project": "/workspaces/network_service/examples_v2/projects/LTE_hybrid_phase1",
   "destination_project": "/workspaces/network_service/examples_v2/projects/LTE_hybrid_phase2",
-  "nodes_file": "nodes.csv",
-  "source_scenario_sha256": "39e55b7ab739915cca0a0ecd2a31af89c3b64fd3eefbd53664ae5c31de7f95f8",
-  "source_nodes_sha256": "35c946a413b6b017e9a0e4ec5fad740242791fe462de12d492c18324a7c74eb2",
-  "recipe_sha256": "f833ac88f7a1fc24daba434b42f5e861227ad7094f0114f55e930f314bec04e3",
-  "source_result_sha256": "9a72be3f206e609919ad7bd3828589e2f8426b7b9998149a724dd2244de70d00",
+  "source_network_sha256": "d6351b9f21649f24824b8d43238e3fcad0c07b5cf2cb29490f099c76a04885d2",
+  "recipe_sha256": "b40615b67957e56ac6969e492f41bc4d244bcc76f1e2a8728cdd949e9817a3f9",
+  "sets": {
+    "poor_preferred_link": [
+      "8831697542:d0",
+      "8831697543:d0",
+      "8187900550:d0",
+      "8187906092:d0",
+      "8187900283:d0",
+      "8187915643:d0",
+      "8187914593:d0",
+      "8187912048:d0"
+    ],
+    "unreachable": [],
+    "needs_new_tech": [
+      "8831697542:d0",
+      "8831697543:d0",
+      "8187900550:d0",
+      "8187906092:d0",
+      "8187900283:d0",
+      "8187915643:d0",
+      "8187914593:d0",
+      "8187912048:d0"
+    ],
+    "gateway_candidates": [
+      "8236202046:d0",
+      "8236201998:d0",
+      "8236203166:d0"
+    ]
+  },
+  "diagnostics": [
+    {
+      "stage": "set",
+      "name": "poor_preferred_link",
+      "selected_ids": [
+        "8831697542:d0",
+        "8831697543:d0",
+        "8187900550:d0",
+        "8187906092:d0",
+        "8187900283:d0",
+        "8187915643:d0",
+        "8187914593:d0",
+        "8187912048:d0"
+      ]
+    },
+    {
+      "stage": "set",
+      "name": "unreachable",
+      "selected_ids": []
+    },
+    {
+      "stage": "set",
+      "name": "needs_new_tech",
+      "selected_ids": [
+        "8831697542:d0",
+        "8831697543:d0",
+        "8187900550:d0",
+        "8187906092:d0",
+        "8187900283:d0",
+        "8187915643:d0",
+        "8187914593:d0",
+        "8187912048:d0"
+      ]
+    },
+    {
+      "stage": "set",
+      "name": "gateway_candidates",
+      "selected_ids": [
+        "8236202046:d0",
+        "8236201998:d0",
+        "8236203166:d0"
+      ]
+    },
+    {
+      "stage": "replacement",
+      "index": 0,
+      "from_set": "needs_new_tech",
+      "replace_with": "ge_orbit_router",
+      "selected_ids": [
+        "8831697542:d0",
+        "8831697543:d0",
+        "8187900550:d0",
+        "8187906092:d0",
+        "8187900283:d0",
+        "8187915643:d0",
+        "8187914593:d0",
+        "8187912048:d0"
+      ],
+      "excluded": []
+    },
+    {
+      "stage": "replacement",
+      "index": 1,
+      "from_set": "gateway_candidates",
+      "replace_with": "lte_ge_orbit_gateway",
+      "selected_ids": [
+        "8236202046:d0",
+        "8236201998:d0",
+        "8236203166:d0"
+      ],
+      "excluded": []
+    }
+  ],
+  "assignments": [
+    {
+      "id": "8831697542:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8831697543:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187900550:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187906092:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187900283:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187915643:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187914593:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8187912048:d0",
+      "original": "lte_leaf",
+      "replace_with": "ge_orbit_router",
+      "replacement_index": 0
+    },
+    {
+      "id": "8236202046:d0",
+      "original": "lte_leaf",
+      "replace_with": "lte_ge_orbit_gateway",
+      "replacement_index": 1
+    },
+    {
+      "id": "8236201998:d0",
+      "original": "lte_leaf",
+      "replace_with": "lte_ge_orbit_gateway",
+      "replacement_index": 1
+    },
+    {
+      "id": "8236203166:d0",
+      "original": "lte_leaf",
+      "replace_with": "lte_ge_orbit_gateway",
+      "replacement_index": 1
+    }
+  ],
+  "changed_count": 11,
+  "selection_preview": {
+    "format": "cisei-network-selection-preview",
+    "version": 1,
+    "sets": {
+      "poor_preferred_link": [
+        "8831697542:d0",
+        "8831697543:d0",
+        "8187900550:d0",
+        "8187906092:d0",
+        "8187900283:d0",
+        "8187915643:d0",
+        "8187914593:d0",
+        "8187912048:d0"
+      ],
+      "unreachable": [],
+      "needs_new_tech": [
+        "8831697542:d0",
+        "8831697543:d0",
+        "8187900550:d0",
+        "8187906092:d0",
+        "8187900283:d0",
+        "8187915643:d0",
+        "8187914593:d0",
+        "8187912048:d0"
+      ],
+      "gateway_candidates": [
+        "8236202046:d0",
+        "8236201998:d0",
+        "8236203166:d0"
+      ]
+    },
+    "groups": {
+      "poor_preferred_link": {
+        "device_ids": [
+          "8831697542:d0",
+          "8831697543:d0",
+          "8187900550:d0",
+          "8187906092:d0",
+          "8187900283:d0",
+          "8187915643:d0",
+          "8187914593:d0",
+          "8187912048:d0"
+        ],
+        "devices": [
+          {
+            "device_id": "8831697542:d0",
+            "site_id": "8831697542",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8831697543:d0",
+            "site_id": "8831697543",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187900550:d0",
+            "site_id": "8187900550",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187906092:d0",
+            "site_id": "8187906092",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187900283:d0",
+            "site_id": "8187900283",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187915643:d0",
+            "site_id": "8187915643",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187914593:d0",
+            "site_id": "8187914593",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187912048:d0",
+            "site_id": "8187912048",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          }
+        ],
+        "count": 8,
+        "select": "SELECT DISTINCT device_id\nFROM preferred_links\nWHERE tech = 'lte' AND metric > 3.5\n"
+      },
+      "unreachable": {
+        "device_ids": [],
+        "devices": [],
+        "count": 0,
+        "select": "SELECT DISTINCT i.device_id\nFROM interfaces AS i\nJOIN rpl_nodes AS r ON r.node_id = i.interface_id\nLEFT JOIN planned_nodes AS n ON n.node_id = i.interface_id\nWHERE :has_calculated_solution\n  AND n.rank IS NULL\n  AND COALESCE(i.enabled, 1)\n  AND i.tech = 'lte'\n"
+      },
+      "needs_new_tech": {
+        "device_ids": [
+          "8831697542:d0",
+          "8831697543:d0",
+          "8187900550:d0",
+          "8187906092:d0",
+          "8187900283:d0",
+          "8187915643:d0",
+          "8187914593:d0",
+          "8187912048:d0"
+        ],
+        "devices": [
+          {
+            "device_id": "8831697542:d0",
+            "site_id": "8831697542",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8831697543:d0",
+            "site_id": "8831697543",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187900550:d0",
+            "site_id": "8187900550",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187906092:d0",
+            "site_id": "8187906092",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187900283:d0",
+            "site_id": "8187900283",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187915643:d0",
+            "site_id": "8187915643",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187914593:d0",
+            "site_id": "8187914593",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8187912048:d0",
+            "site_id": "8187912048",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          }
+        ],
+        "count": 8,
+        "select": "SELECT device_id FROM poor_preferred_link\nUNION\nSELECT device_id FROM unreachable\n"
+      },
+      "gateway_candidates": {
+        "device_ids": [
+          "8236202046:d0",
+          "8236201998:d0",
+          "8236203166:d0"
+        ],
+        "devices": [
+          {
+            "device_id": "8236202046:d0",
+            "site_id": "8236202046",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8236201998:d0",
+            "site_id": "8236201998",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          },
+          {
+            "device_id": "8236203166:d0",
+            "site_id": "8236203166",
+            "connected": false,
+            "can_route": false,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "lte_leaf"
+          }
+        ],
+        "count": 3,
+        "select": "SELECT DISTINCT source.device_id\nFROM strong_lte AS source\nJOIN needs_new_tech_locations AS target\n  ON target.device_id <> source.device_id\nWHERE distance_m(source.lat, source.lon, target.lat, target.lon) <= 10000\n"
+      }
+    },
+    "assignments": [
+      {
+        "id": "8831697542:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8831697543:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187900550:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187906092:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187900283:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187915643:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187914593:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8187912048:d0",
+        "original": "lte_leaf",
+        "replace_with": "ge_orbit_router",
+        "replacement_index": 0
+      },
+      {
+        "id": "8236202046:d0",
+        "original": "lte_leaf",
+        "replace_with": "lte_ge_orbit_gateway",
+        "replacement_index": 1
+      },
+      {
+        "id": "8236201998:d0",
+        "original": "lte_leaf",
+        "replace_with": "lte_ge_orbit_gateway",
+        "replacement_index": 1
+      },
+      {
+        "id": "8236203166:d0",
+        "original": "lte_leaf",
+        "replace_with": "lte_ge_orbit_gateway",
+        "replacement_index": 1
+      }
+    ],
+    "diagnostics": [
+      {
+        "stage": "set",
+        "name": "poor_preferred_link",
+        "selected_ids": [
+          "8831697542:d0",
+          "8831697543:d0",
+          "8187900550:d0",
+          "8187906092:d0",
+          "8187900283:d0",
+          "8187915643:d0",
+          "8187914593:d0",
+          "8187912048:d0"
+        ]
+      },
+      {
+        "stage": "set",
+        "name": "unreachable",
+        "selected_ids": []
+      },
+      {
+        "stage": "set",
+        "name": "needs_new_tech",
+        "selected_ids": [
+          "8831697542:d0",
+          "8831697543:d0",
+          "8187900550:d0",
+          "8187906092:d0",
+          "8187900283:d0",
+          "8187915643:d0",
+          "8187914593:d0",
+          "8187912048:d0"
+        ]
+      },
+      {
+        "stage": "set",
+        "name": "gateway_candidates",
+        "selected_ids": [
+          "8236202046:d0",
+          "8236201998:d0",
+          "8236203166:d0"
+        ]
+      },
+      {
+        "stage": "replacement",
+        "index": 0,
+        "from_set": "needs_new_tech",
+        "replace_with": "ge_orbit_router",
+        "selected_ids": [
+          "8831697542:d0",
+          "8831697543:d0",
+          "8187900550:d0",
+          "8187906092:d0",
+          "8187900283:d0",
+          "8187915643:d0",
+          "8187914593:d0",
+          "8187912048:d0"
+        ],
+        "excluded": []
+      },
+      {
+        "stage": "replacement",
+        "index": 1,
+        "from_set": "gateway_candidates",
+        "replace_with": "lte_ge_orbit_gateway",
+        "selected_ids": [
+          "8236202046:d0",
+          "8236201998:d0",
+          "8236203166:d0"
+        ],
+        "excluded": []
+      }
+    ],
+    "views": {
+      "strong_lte": {
+        "select": "SELECT DISTINCT e.*\nFROM equipment AS e\nJOIN equipment_rank AS r ON r.device_id = e.device_id\nWHERE e.device_profile = 'lte_leaf'\n  AND r.tech = 'lte' AND r.rank < 2.0\n"
+      },
+      "needs_new_tech_locations": {
+        "select": "SELECT e.*\nFROM equipment AS e\nJOIN needs_new_tech AS target ON target.device_id = e.device_id\n"
+      }
+    },
+    "schema": {
+      "sites": [
+        "site_id",
+        "lat",
+        "lon",
+        "x",
+        "y",
+        "kind",
+        "devices",
+        "interfaces"
+      ],
+      "devices": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "interfaces": [
+        "interface_id",
+        "device_id",
+        "site_id",
+        "interface_profile",
+        "tech",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "enabled",
+        "can_relay",
+        "medium",
+        "max_links"
+      ],
+      "rpl_nodes": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "tech",
+        "connected",
+        "rank",
+        "enabled",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "mount_height_m",
+        "max_links",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "interface_inventory": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "tech",
+        "connected",
+        "rank",
+        "enabled",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "mount_height_m",
+        "max_links",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "planned_nodes": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "parent",
+        "rank",
+        "advertised_rank",
+        "alternate_parents",
+        "node_index",
+        "tech",
+        "parent_site_id",
+        "connected",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "planned_edges": [
+        "src",
+        "dst",
+        "metric"
+      ],
+      "metric_edges": [
+        "src",
+        "dst",
+        "metric",
+        "kind",
+        "tech",
+        "src_site",
+        "dst_site",
+        "src_tech",
+        "dst_tech",
+        "src_freq_mhz",
+        "dst_freq_mhz",
+        "src_max_links",
+        "dst_max_links",
+        "src_mount_height_m",
+        "dst_mount_height_m",
+        "rule",
+        "distance_m",
+        "bearing_deg"
+      ],
+      "candidate_edges": [
+        "src",
+        "dst",
+        "metric",
+        "kind",
+        "tech"
+      ],
+      "equipment": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m",
+        "lat",
+        "lon"
+      ],
+      "equipment_rank": [
+        "device_id",
+        "site_id",
+        "interface_id",
+        "tech",
+        "rank",
+        "parent_interface_id"
+      ],
+      "preferred_links": [
+        "device_id",
+        "site_id",
+        "interface_id",
+        "tech",
+        "parent_interface_id",
+        "parent_device_id",
+        "metric"
+      ],
+      "poor_preferred_link": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "unreachable": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "needs_new_tech": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "gateway_candidates": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "strong_lte": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m",
+        "lat",
+        "lon"
+      ],
+      "needs_new_tech_locations": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m",
+        "lat",
+        "lon"
+      ]
+    },
+    "parameters": {
+      "has_calculated_solution": true
+    }
+  },
+  "affected_links": [
+    {
+      "src": "8831697542:d0:i0",
+      "dst": "UD_SJPinhais:d0:i1",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8831697543:d0:i0",
+      "dst": "SE_Uberaba:d0:i2",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187900550:d0:i0",
+      "dst": "SE_Colombo:d0:i0",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187906092:d0:i0",
+      "dst": "SE_Colombo:d0:i0",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187900283:d0:i0",
+      "dst": "SE_Colombo:d0:i2",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187915643:d0:i0",
+      "dst": "SE_Colombo:d0:i2",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187914593:d0:i0",
+      "dst": "SE_Colombo:d0:i2",
+      "reason": "interface_replaced"
+    },
+    {
+      "src": "8187912048:d0:i0",
+      "dst": "Guaraituba:d0:i2",
+      "reason": "interface_replaced"
+    }
+  ],
   "replacements": [
     {
+      "equipment_id": "8187902144:d0",
       "site_id": "8187902144",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187905402:d0",
       "site_id": "8187905402",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187910582:d0",
       "site_id": "8187910582",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187911646:d0",
       "site_id": "8187911646",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187911922:d0",
       "site_id": "8187911922",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.464
+      "rule_index": null
     },
     {
+      "equipment_id": "8187912685:d0",
       "site_id": "8187912685",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0769999999999995
+      "rule_index": null
     },
     {
+      "equipment_id": "8187913267:d0",
       "site_id": "8187913267",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187913625:d0",
       "site_id": "8187913625",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914062:d0",
       "site_id": "8187914062",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914264:d0",
       "site_id": "8187914264",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914360:d0",
       "site_id": "8187914360",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914441:d0",
       "site_id": "8187914441",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914536:d0",
       "site_id": "8187914536",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914889:d0",
       "site_id": "8187914889",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187915243:d0",
       "site_id": "8187915243",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187915270:d0",
       "site_id": "8187915270",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.2230000000000003
+      "rule_index": null
     },
     {
+      "equipment_id": "8187915301:d0",
       "site_id": "8187915301",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187919188:d0",
       "site_id": "8187919188",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187996488:d0",
       "site_id": "8187996488",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8187997940:d0",
       "site_id": "8187997940",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200306:d0",
       "site_id": "8236200306",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200396:d0",
       "site_id": "8236200396",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.7090000000000003
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200404:d0",
       "site_id": "8236200404",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200586:d0",
       "site_id": "8236200586",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200710:d0",
       "site_id": "8236200710",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201037:d0",
       "site_id": "8236201037",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201056:d0",
       "site_id": "8236201056",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201240:d0",
       "site_id": "8236201240",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201603:d0",
       "site_id": "8236201603",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201988:d0",
       "site_id": "8236201988",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202046:d0",
       "site_id": "8236202046",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.3560000000000003
+      "new_profile": "lte_ge_orbit_gateway",
+      "rule_index": 1
     },
     {
+      "equipment_id": "8236202098:d0",
       "site_id": "8236202098",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202129:d0",
       "site_id": "8236202129",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202430:d0",
       "site_id": "8236202430",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236204131:d0",
       "site_id": "8236204131",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.4979999999999989
+      "rule_index": null
     },
     {
+      "equipment_id": "8236205583:d0",
       "site_id": "8236205583",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.1320000000000008
+      "rule_index": null
     },
     {
+      "equipment_id": "8236205943:d0",
       "site_id": "8236205943",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236206284:d0",
       "site_id": "8236206284",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236207116:d0",
       "site_id": "8236207116",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236210103:d0",
       "site_id": "8236210103",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8236210888:d0",
       "site_id": "8236210888",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.1540000000000006
+      "rule_index": null
     },
     {
+      "equipment_id": "8236211101:d0",
       "site_id": "8236211101",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.177000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8831608089:d0",
       "site_id": "8831608089",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8831609360:d0",
       "site_id": "8831609360",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.1030000000000002
+      "rule_index": null
     },
     {
+      "equipment_id": "8831612457:d0",
       "site_id": "8831612457",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "8831697542:d0",
       "site_id": "8831697542",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 6.212000000000001
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8831697543:d0",
       "site_id": "8831697543",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 5.018000000000001
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187915160:d0",
       "site_id": "8187915160",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.402000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8187913385:d0",
       "site_id": "8187913385",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 3.1829999999999985
+      "rule_index": null
     },
     {
+      "equipment_id": "8187905970:d0",
       "site_id": "8187905970",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.914999999999998
+      "rule_index": null
     },
     {
+      "equipment_id": "8187915169:d0",
       "site_id": "8187915169",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 3.316
+      "rule_index": null
     },
     {
+      "equipment_id": "8187912427:d0",
       "site_id": "8187912427",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.8319999999999994
+      "rule_index": null
     },
     {
+      "equipment_id": "8236208712:d0",
       "site_id": "8236208712",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.343000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8236208782:d0",
       "site_id": "8236208782",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.9689999999999999
+      "rule_index": null
     },
     {
+      "equipment_id": "8236206553:d0",
       "site_id": "8236206553",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.1849999999999996
+      "rule_index": null
     },
     {
+      "equipment_id": "8236205086:d0",
       "site_id": "8236205086",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.8409999999999997
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200522:d0",
       "site_id": "8236200522",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.6300000000000012
+      "rule_index": null
     },
     {
+      "equipment_id": "8831696412:d0",
       "site_id": "8831696412",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.2679999999999993
+      "rule_index": null
     },
     {
+      "equipment_id": "8831605121:d0",
       "site_id": "8831605121",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.95
+      "rule_index": null
     },
     {
+      "equipment_id": "8831612565:d0",
       "site_id": "8831612565",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.208000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8187913545:d0",
       "site_id": "8187913545",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 3.128
+      "rule_index": null
     },
     {
+      "equipment_id": "8187900550:d0",
       "site_id": "8187900550",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 4.487
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187906092:d0",
       "site_id": "8187906092",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 4.487
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187906178:d0",
       "site_id": "8187906178",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 3.444999999999999
+      "rule_index": null
     },
     {
+      "equipment_id": "8187900283:d0",
       "site_id": "8187900283",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 5.507
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187915643:d0",
       "site_id": "8187915643",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 5.019
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187914593:d0",
       "site_id": "8187914593",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 3.7379999999999995
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187912048:d0",
       "site_id": "8187912048",
       "old_profile": "lte_leaf",
-      "new_profile": "wisun_leaf",
-      "rule_index": 1,
-      "rule": "Insufficient LTE: Wi-SUN leaf",
-      "source_rank": 3.8400000000000007
+      "new_profile": "ge_orbit_router",
+      "rule_index": 0
     },
     {
+      "equipment_id": "8187915113:d0",
       "site_id": "8187915113",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.5099999999999993
+      "rule_index": null
     },
     {
+      "equipment_id": "8187914346:d0",
       "site_id": "8187914346",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 3.400999999999999
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201998:d0",
       "site_id": "8236201998",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0789999999999993
+      "new_profile": "lte_ge_orbit_gateway",
+      "rule_index": 1
     },
     {
+      "equipment_id": "8236200230:d0",
       "site_id": "8236200230",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.8870000000000005
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200622:d0",
       "site_id": "8236200622",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.626999999999998
+      "rule_index": null
     },
     {
+      "equipment_id": "8236204196:d0",
       "site_id": "8236204196",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.7039999999999993
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201409:d0",
       "site_id": "8236201409",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.816
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202974:d0",
       "site_id": "8236202974",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.7370000000000005
+      "rule_index": null
     },
     {
+      "equipment_id": "8236201416:d0",
       "site_id": "8236201416",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.7610000000000015
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202952:d0",
       "site_id": "8236202952",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.3140000000000014
+      "rule_index": null
     },
     {
+      "equipment_id": "8236211191:d0",
       "site_id": "8236211191",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.152000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8236203317:d0",
       "site_id": "8236203317",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.9320000000000008
+      "rule_index": null
     },
     {
+      "equipment_id": "8236202925:d0",
       "site_id": "8236202925",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 2.428
+      "rule_index": null
     },
     {
+      "equipment_id": "8236203166:d0",
       "site_id": "8236203166",
       "old_profile": "lte_leaf",
-      "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.2989999999999995
+      "new_profile": "lte_ge_orbit_gateway",
+      "rule_index": 1
     },
     {
+      "equipment_id": "8236207716:d0",
       "site_id": "8236207716",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.3780000000000001
+      "rule_index": null
     },
     {
+      "equipment_id": "8236275423:d0",
       "site_id": "8236275423",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.8950000000000002
+      "rule_index": null
     },
     {
+      "equipment_id": "8236203960:d0",
       "site_id": "8236203960",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.7840000000000003
+      "rule_index": null
     },
     {
+      "equipment_id": "8236200311:d0",
       "site_id": "8236200311",
       "old_profile": "lte_leaf",
       "new_profile": "lte_leaf",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": 1.0
+      "rule_index": null
     },
     {
+      "equipment_id": "SE_Colombo:d0",
       "site_id": "SE_Colombo",
       "old_profile": "cell_sector_3x120",
       "new_profile": "cell_sector_3x120",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": null
+      "rule_index": null
     },
     {
+      "equipment_id": "Guaraituba:d0",
       "site_id": "Guaraituba",
       "old_profile": "cell_sector_3x120",
       "new_profile": "cell_sector_3x120",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": null
+      "rule_index": null
     },
     {
+      "equipment_id": "Piraquara:d0",
       "site_id": "Piraquara",
       "old_profile": "cell_sector_3x120",
       "new_profile": "cell_sector_3x120",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": null
+      "rule_index": null
     },
     {
+      "equipment_id": "SE_Uberaba:d0",
       "site_id": "SE_Uberaba",
       "old_profile": "cell_sector_3x120",
       "new_profile": "cell_sector_3x120",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": null
+      "rule_index": null
     },
     {
+      "equipment_id": "UD_SJPinhais:d0",
       "site_id": "UD_SJPinhais",
       "old_profile": "cell_sector_3x120",
       "new_profile": "cell_sector_3x120",
-      "rule_index": null,
-      "rule": null,
-      "source_rank": null
+      "rule_index": null
     }
   ],
-  "changed_count": 8,
-  "gateway_selection": [
-    {
-      "rule_index": 0,
-      "target_profile": "wisun_leaf",
-      "count": 2,
-      "limit_m": 3000.0,
-      "distance_method": "great_circle_lat_lon",
-      "eligible_gateways": 49,
-      "selected_gateways": 0,
-      "target_count": 8,
-      "links": [],
-      "shortages": [
-        {
-          "site_id": "8831697542",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 40376.832875583306
-        },
-        {
-          "site_id": "8831697543",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 27777.2693841284
-        },
-        {
-          "site_id": "8187900550",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 13014.068436046811
-        },
-        {
-          "site_id": "8187906092",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 13014.068436046811
-        },
-        {
-          "site_id": "8187900283",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 24554.520915841425
-        },
-        {
-          "site_id": "8187915643",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 15725.22162577993
-        },
-        {
-          "site_id": "8187914593",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 8568.305946579465
-        },
-        {
-          "site_id": "8187912048",
-          "available": 0,
-          "requested": 2,
-          "nearest_eligible_distance_m": 8551.239836648301
-        }
-      ]
-    }
-  ]
+  "previous_project_backup": ".outputs/replacement-backups/29bcd572ce2447fb954db4921591c526"
 }

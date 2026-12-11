@@ -6,6 +6,7 @@ and execution controls, never the full pole inventory. Restore builds ordinary
 planner objects from records without RF calls, tuning, search or solving. Raw
 features have their separate chunk contract; no Python objects are pickled.
 """
+from cisei_lib.project_io.activation_timing import activation_stage, timed_activation
 from dataclasses import asdict
 from math import isfinite
 import re
@@ -103,7 +104,7 @@ def prepare_planning_artifacts(runtime, outputs, inputs, *, proposal=None, new_c
     if options is None and not (mesh and mesh.iterations):
         return [], [], []
     kind = options.planner if options else "mesh"
-    compiled = outputs.checkpoint("compiled")
+    compiled = outputs.checkpoint_manifest("compiled")
     dependencies, files, keys = [], [], ["planning"]
     if not new_compilation and compiled and {key: compiled["outputs"][key] for key in ("project_id", "input_revision", "input_hash")} == inputs:
         reference = _descriptor(compiled, "compiled_scenario")
@@ -128,12 +129,13 @@ def prepare_planning_artifacts(runtime, outputs, inputs, *, proposal=None, new_c
         "candidate_options": None if options is None else {
             "type": "tune" if isinstance(options, CandidateTuneBody) else "build",
             "values": options.model_dump(mode="json")},
-        "execution": asdict(state) if state is not None else None,
+        "execution": {k:v for k,v in asdict(state).items() if k != "metric_reuse_summary"} if state is not None else None,
+        "metric_reuse": state.metric_reuse_summary if state is not None else None,
         "cell": None, "mesh": None}
     from cisei_lib.project_io.mesh_state import pending_state, PROPOSAL_POINTER
     decision = proposal or pending_state(outputs.store, {"project_id": outputs.project_id})
     document["proposal_state_file"] = PROPOSAL_POINTER if decision["state"] != "none" else None
-    pending = outputs.checkpoint("mesh_proposal")
+    pending = outputs.checkpoint_manifest("mesh_proposal")
     if pending and pending["outputs"]["state"]["proposal"]["state"] == "awaiting_decision":
         dependencies.extend(item for item in pending["outputs"]["files"] + pending["outputs"].get("requires", [])
                             if item["role"] == "mesh_proposal" and item["path"] == pending["outputs"]["state"]["proposal"]["artifact"])
@@ -166,6 +168,7 @@ def prepare_planning_artifacts(runtime, outputs, inputs, *, proposal=None, new_c
     return files, dependencies, keys
 
 
+@timed_activation("Reconstruct saved graph")
 def _restore_graph(document):
     graph = GraphPlanner(PlanningScenario.from_config_dict(document["scenario"]))
     candidates = [(row["src"], row["dst"]) for row in document["candidates"]]
@@ -239,10 +242,13 @@ def restore_cached_solution(outputs, graph, parameter_hash, result):
     graph.last_parent_set_size = restored.last_parent_set_size
 
 
+@timed_activation("Restore Mesh construction")
 def restore_mesh_preparation(store, identity, inputs, base_scenario, options, report):
     """Reconstruct accepted expansion using current pole inputs, without search."""
-    controls = prepare_mesh_inputs(store, identity, base_scenario, inputs, options)
-    mesh = MeshPlanner(base_scenario, geo=None, **controls)
+    with activation_stage('Read and resolve Mesh pole inventory'):
+        controls = prepare_mesh_inputs(store, identity, base_scenario, inputs, options)
+    with activation_stage('Initialize Mesh planner and candidate poles'):
+        mesh = MeshPlanner(base_scenario, geo=None, **controls)
     # Older checkpoints predate public pole-search controls. Their omitted
     # defaults already matched the engine; retain their recorded provenance.
     for name in ('sector_count', 'sector_poles', 'sector_bands', 'sector_exclusions',
@@ -252,21 +258,24 @@ def restore_mesh_preparation(store, identity, inputs, base_scenario, options, re
             mesh.request_options.pop(name, None)
     network = report["mesh_network"]
     if network.get("expansion_status") == "paused":
-        mesh.restore_expansion(network)
+        with activation_stage('Restore paused Mesh expansion'):
+            mesh.restore_expansion(network)
         mesh.expansion_status = "paused"
         mesh.expansion_fingerprint = network.get("expansion_fingerprint")
         mesh.expansion_scenario_fingerprint = network.get("expansion_scenario_fingerprint")
     else:
-        mesh.load_expanded_network(network)
+        with activation_stage('Load expanded Mesh network'):
+            mesh.load_expanded_network(network)
     if not mesh.selected_poles <= mesh.poles.keys():
         raise ValueError("Saved expansion contains infrastructure absent from project inputs")
     return mesh
 
 
+@timed_activation("Restore planning checkpoint")
 def restore_planning(runtime_inputs, outputs, store, identity, base_scenario, compiled_hash):
     """Prepare restored objects privately; publish to runtime only after validation."""
     from .execution import ExecutionState
-    publication = outputs.checkpoint("planning")
+    publication = outputs.checkpoint_manifest("planning")
     if publication is None:
         return None
     header = publication["outputs"]
@@ -294,6 +303,12 @@ def restore_planning(runtime_inputs, outputs, store, identity, base_scenario, co
         raise ValueError("Checkpoint candidate planner mismatch")
     state = ExecutionState(**document["execution"]) if document["execution"] is not None else None
     if state is not None:
+        state.metric_reuse_summary = document.get('metric_reuse')
+        if state.metric_reuse_summary is not None:
+            summary = state.metric_reuse_summary
+            if (not isinstance(summary,dict) or set(summary) != {'reused_construction','evaluated'}
+                    or any(type(v) is not int or v < 0 for v in summary.values())):
+                raise ValueError('Invalid saved metric reuse summary')
         if type(state.metrics_ready) is not bool or not isinstance(state.metric_requests, list) or state.metrics_ready and len(graph.edge_metrics) != len(graph.candidate_edges):
             raise ValueError("Checkpoint metric readiness is invalid")
         if (state.metrics_ready or state.solution_hash is not None) and not state.metric_requests:

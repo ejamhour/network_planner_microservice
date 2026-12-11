@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cisei-project-assistant",
+  "version": "0.1.0",
+  "description": "Help engineers create, validate and review CISEI SDK v2 network-planning projects using documented inputs and workflows.",
+  "repository": "https://github.com/ejamhour/network_planner_microservice",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CISEI Project Assistant",
+        "shortDescription": "Create CISEI network projects",
+        "longDescription": "Guidance, current reference documents and small synthetic project templates for LTE, Wi-SUN and hybrid network planning with SDK v2. Execution uses the host's separately available filesystem, Python SDK and service access.",
+        "capabilities": [],
+        "defaultPrompt": "Help me create a CISEI network-planning project from my site inventory and engineering requirements."
+      }
+    }
+  }
+}

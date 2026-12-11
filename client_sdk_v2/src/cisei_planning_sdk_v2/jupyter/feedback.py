@@ -5,7 +5,7 @@ import traceback
 from IPython import get_ipython
 import requests
 
-from ..errors import ActiveProjectExists, OperationWaitTimeout
+from ..errors import ActiveProjectExists, OperationWaitTimeout, PathEvaluationUnavailable
 from ..output_delivery import OutputDeliveryError
 from ..project import ProjectChoiceRequired, ProjectMetadataSaveError
 
@@ -15,6 +15,8 @@ def debug_enabled():
 
 
 def error_message(error, fallback, *, recovery='recover the operation before retrying'):
+    if isinstance(error, PathEvaluationUnavailable):
+        return str(error)
     if isinstance(error, ActiveProjectExists):
         return 'Close the other active project before opening this one.'
     if isinstance(error, ProjectChoiceRequired):

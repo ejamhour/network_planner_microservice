@@ -2,6 +2,7 @@
 from math import isfinite
 from time import monotonic, sleep
 
+from ..context import context_for
 from . import common
 from ..errors import OperationWaitTimeout
 from ..output_delivery import OutputDeliveryError
@@ -14,6 +15,7 @@ class MeshPlanning(common.PlanningOperations):
     get_metrics = common.get_metrics
     solve = common.solve
     get_solution = common.get_solution
+    evaluate_paths = common.evaluate_paths
     get_result = common.get_result
     save_result = common.save_result
 
@@ -26,9 +28,13 @@ class MeshPlanning(common.PlanningOperations):
         return self._request("get", "mesh/path-options",
                              params={} if node_id is None else {"node_id": node_id})
 
+    def inspect_link(self, src, dst):
+        """Resolve a selected source/parent pair without searching or proposing."""
+        return self._request("get", "mesh/link", params={"src": src, "dst": dst})
+
     def add_repeaters(self, *, max_rounds=None, retry_configs=None, wait=True,
                       on_progress=None, poll_interval=1.0, timeout=None,
-                      geo_base_url=None, **options):
+                      geo_base_url=None, geo_timeout=None, **options):
         """Continue the latest network, optionally bounded by node studies.
 
         Search/validation/retries run on the server. None means run until
@@ -37,14 +43,16 @@ class MeshPlanning(common.PlanningOperations):
         A client timeout or callback exception does not cancel the server job.
         """
         return self._start("expansions", {"max_rounds": max_rounds,
-            "retry_configs": retry_configs, "options": options, "geo_base_url": geo_base_url},
+            "retry_configs": retry_configs, "options": options, "geo_base_url": context_for(self._project).features_url if geo_base_url is None else geo_base_url,
+            "geo_timeout": context_for(self._project).features_timeout if geo_timeout is None else geo_timeout},
             wait=wait, on_progress=on_progress, poll_interval=poll_interval, timeout=timeout)
 
     def propose_link(self, node_id, parent_id, *, wait=True, on_progress=None,
-                     poll_interval=1.0, timeout=None, geo_base_url=None, **options):
+                     poll_interval=1.0, timeout=None, geo_base_url=None, geo_timeout=None, **options):
         """Save a separate redesign proposal; leave the accepted network intact."""
         return self._start("proposals", {"node_id": node_id, "parent_id": parent_id,
-            "options": options, "geo_base_url": geo_base_url}, wait=wait,
+            "options": options, "geo_base_url": context_for(self._project).features_url if geo_base_url is None else geo_base_url,
+            "geo_timeout": context_for(self._project).features_timeout if geo_timeout is None else geo_timeout}, wait=wait,
             on_progress=on_progress, poll_interval=poll_interval, timeout=timeout)
 
     @staticmethod

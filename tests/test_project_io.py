@@ -2,6 +2,7 @@ from pathlib import Path
 from shutil import copyfile
 
 import pytest
+import tomlkit
 
 from cisei_lib.planners import PlanningScenario
 from cisei_lib.project_io import build_scenario, load_compiled_scenario, read_compiled_scenario
@@ -14,14 +15,10 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples/projects/graph_planner
 @pytest.fixture
 def combined_project(tmp_path):
     reference = EXAMPLE.parents[2] / "project-contracts"
-    text = (reference / "scenario.reference.toml").read_text(encoding="utf-8")
-    text = text.replace('source = "scenario.reference.nodes.csv"\n', "")
-    text = (
-        '[files]\nnodes = "nodes.csv"\n'
-        'antenna_placements = "installations.toml"\n'
-        'poles = "poles.csv"\nattached_equipment = "equipment.csv"\n\n' + text
-    )
-    (tmp_path / "scenario.toml").write_text(text, encoding="utf-8")
+    document = tomlkit.parse((reference / "scenario.reference.toml").read_text(encoding="utf-8"))
+    document["files"] = {"nodes": "nodes.csv", "antenna_placements": "installations.toml",
+                         "poles": "poles.csv", "attached_equipment": "equipment.csv"}
+    (tmp_path / "scenario.toml").write_text(tomlkit.dumps(document), encoding="utf-8")
     copyfile(reference / "scenario.reference.nodes.csv", tmp_path / "nodes.csv")
     (tmp_path / "installations.toml").write_text(
         '[placements."dual_radio:d0:i1"]\nmount_height_m = 12.0\nazimuth_deg = 90.0\n',
@@ -163,7 +160,9 @@ def test_bundle_preserves_per_interface_placements(tmp_path, declaration):
     text = source.read_text(encoding="utf-8")
     name = "antenna_placements.toml" if declaration == "convention" else "installations.toml"
     if declaration == "files":
-        text = f'[files]\nantenna_placements = "{name}"\n\n' + text
+        document = tomlkit.parse(text)
+        document["files"]["antenna_placements"] = name
+        text = tomlkit.dumps(document)
     elif declaration == "legacy":
         text += f'\n[antenna_placements]\nsource = "{name}"\n'
     (tmp_path / "scenario.toml").write_text(text, encoding="utf-8")
@@ -432,7 +431,9 @@ def test_toml_section_shape_is_a_syntax_issue(combined_project, section, value):
     source = combined_project / "scenario.toml"
     document = tomlkit.parse(source.read_text(encoding="utf-8"))
     document[section] = value
-    source.write_text(tomlkit.dumps(document), encoding="utf-8")
+    # Rebuild root ordering: preserving table positions can serialize a scalar
+    # replacement under the preceding table instead of at the document root.
+    source.write_text(tomlkit.dumps(document.unwrap()), encoding="utf-8")
     with pytest.raises(ProjectValidationError) as caught:
         validate_inputs(combined_project)
     assert caught.value.stage == "input_validation"

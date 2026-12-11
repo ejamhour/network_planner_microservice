@@ -71,7 +71,7 @@ of paths, or tables of named paths. For example:
 ```toml
 [files]
 nodes = "inputs/nodes.csv"
-antenna_library = "../../antennas/custom.yaml"
+antenna_placements = "inputs/antenna_placements.toml"
 
 [files.metrics]
 lte = "../../metrics/custom.toml"
@@ -82,8 +82,12 @@ workspace. The SDK maps them to canonical workspace-relative archive paths;
 original TOML bytes and relative references are not rewritten. The service's
 global antenna/metric catalogs are unaffected. Legacy scattered source
 references are not inferred: complete `[files]` when adopting this sync path.
-Nested role names are transfer metadata; support for their contents in the
-compiler must be added separately where missing.
+The generic transfer format can select other role names, but the current
+compiler accepts only `nodes`, `antenna_placements`, `poles`, `attached_equipment`
+and `metrics`. `[files.metrics]` maps technologies to metric TOML files and is
+implemented. Do not also define the same technology inline under `[metrics]`.
+External `[files].antenna_library` is not implemented by the compiler; embed
+custom model definitions in the scenario's `antenna_library` table instead.
 
 Only selected inputs are sent: unlisted results, HTML, cache files and other
 workspace contents are not cloned. Session credentials are rejected even when
@@ -125,8 +129,8 @@ Input metadata is retained in private `.sync.sqlite`, outside workspace/. It
 tracks previously uploaded files as well as this batch; omitted files are not
 removed from that registry. Identical retries preserve the hash and revision,
 including after project recovery. File order does not affect the identity.
-Changed-input receipts provide the identity for future result invalidation;
-existing planning/result APIs are not yet bound to this remote-project state.
+Changed-input receipts provide the identity checked by validation, compilation,
+activation and execution. Older saved results become stale when inputs change.
 
 SQLite serializes sync commits. Detected write/commit failures restore replaced
 files and roll back metadata; malformed archives and hash failures publish no

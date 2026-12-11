@@ -181,7 +181,7 @@ def restore_project_archive(store, identity, operation_id, payload):
             return previous
         try:
             with _locked_inputs(store, identity) as (folder, _, inputs):
-                if any(outputs.checkpoint(key) is not None for key in ("compiled", "planning", "features")) or (folder / "compiled_scenario.json").exists():
+                if any(outputs.checkpoint_manifest(key) is not None for key in ("compiled", "planning", "features")) or (folder / "compiled_scenario.json").exists():
                     raise RestoreInputError("restore_target_not_empty", "Restore into a new server project after synchronizing its inputs")
                 if not inputs["input_hash"]:
                     raise RestoreInputError("inputs_not_synced", "Synchronize source inputs before restoring generated artifacts")
@@ -310,7 +310,7 @@ def restore_project_archive(store, identity, operation_id, payload):
             with _locked_inputs(store, identity) as (_, _, inputs):
                 required = []
                 if getattr(exc, "code", None) == "restore_target_not_empty":
-                    current = [outputs.checkpoint(key) for key in ("planning", "compiled", "features")]
+                    current = [outputs.checkpoint_manifest(key) for key in ("planning", "compiled", "features")]
                     current = [saved for saved in current if saved is not None and
                         {key: saved["outputs"][key] for key in ("project_id", "input_revision", "input_hash")} == inputs]
                     if current:

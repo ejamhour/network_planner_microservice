@@ -9,7 +9,7 @@ from copy import copy, deepcopy
 
 from app.feature_cache import CachedGeo, FeatureCache
 from app.planning_support import _geo_base_url
-from cisei_lib.planners import MeshPlanner, PlanningScenario
+from cisei_lib.planners import MeshPlanner, PlanningScenario, GraphPlanner
 from cisei_lib.project_io.mesh_inputs import prepare_mesh_inputs
 from cisei_lib.project_io.operation_outputs import OperationOutputs
 from cisei_lib.project_io.output_files import read_published_json, write_json_output
@@ -19,10 +19,22 @@ from .planning_checkpoints import mesh_report, graph_checkpoint, _restore_graph
 from starlette.concurrency import run_in_threadpool
 
 
+def study_network_key(snapshot):
+    """Accepted equipment and solved connections, excluding presentation/cache metadata."""
+    return _fingerprint(GraphPlanner._json_value([snapshot['scenario']['sites'],
+                         snapshot['result']['planned_nodes'], snapshot['result']['planned_edges']]))
+
+
 def latest_baseline(mesh):
     """Move the legacy panel's latest-solution selection onto the server."""
     report = mesh_report(mesh)
     network = deepcopy(report["mesh_network"])
+    # Backfill older saved steps before latest-solution selection can replace
+    # the last snapshot. New steps carry their immutable study-network key.
+    for step in network.get('steps', []):
+        index = step.get('base_iteration')
+        if 'study_network_key' not in step and type(index) is int and 0 <= index < len(network['iterations']):
+            step['study_network_key'] = study_network_key(network['iterations'][index])
     if mesh.graph.rpl is not None:
         snapshot = {"scenario": mesh.graph.scenario.to_config_dict(include_sites=True),
                     "result": {key: value for key, value in report.items() if key != "mesh_network"}}
@@ -31,12 +43,34 @@ def latest_baseline(mesh):
     return network
 
 
-def new_engine(runtime, store, identity, options, geo_url, *, search=True):
+def new_engine(runtime, store, identity, options, geo_url, *, search=True, geo_timeout=120.0):
     controls = prepare_mesh_inputs(store, identity, runtime.planning_scenarios[identity["project_id"]],
                                    runtime.active_project, options)
     geo = CachedGeo(runtime, runtime.feature_caches.setdefault(identity["project_id"], FeatureCache()),
-        base_url=_geo_base_url(geo_url), user_prefix="mesh-network", pool_size=2, timeout=120.0) if search else None
+        base_url=_geo_base_url(geo_url), user_prefix="mesh-network", pool_size=2, timeout=geo_timeout) if search else None
     return MeshPlanner(runtime.planning_scenarios[identity["project_id"]], geo=geo, **controls)
+
+
+def restore_tested_sources(engine, *, preserve_current=False):
+    """Recover exhausted studies for these settings and this accepted snapshot.
+
+    A new accepted connection changes the snapshot, so it invalidates these
+    exclusions without erasing history. Profiles are compared by their effective
+    values, independently of explicit/default spelling or retry-profile index.
+    """
+    from cisei_lib.planners.mesh.options import MeshNetworkOptions
+    effective = MeshNetworkOptions.model_validate({k: v for k, v in engine.request_options.items()
+                                                   if k != 'poles'}).model_dump()
+    snapshot = study_network_key(engine.iterations[-1]) if engine.iterations else None
+    tried = set(engine.tried) if preserve_current else set()
+    engine.tried = tried | {
+        step['source'] for step in engine.steps
+        if step.get('kind') == 'target_search'
+        and step.get('applied_iteration') is None
+        and step.get('study_network_key') == snapshot
+        and isinstance(step.get('effective_options'), dict)
+        and MeshNetworkOptions.model_validate(step['effective_options']).model_dump() == effective
+    }
 
 
 async def run_batch(runtime, store, identity, body, progress):
@@ -51,12 +85,12 @@ async def run_batch(runtime, store, identity, body, progress):
     profiles = [base, *[{**base, **overrides} for overrides in retries]]
     index = min(index, len(profiles) - 1)
     baseline = latest_baseline(previous) if previous is not None else None
-    engine = await run_in_threadpool(new_engine, runtime, store, identity, profiles[index], body.geo_base_url)
+    engine = await run_in_threadpool(new_engine, runtime, store, identity, profiles[index], body.geo_base_url, geo_timeout=body.geo_timeout)
     final_threshold = engine.hard_limit or base.get("segment_threshold", saved.get("final_threshold", engine.threshold))
     if baseline is not None:
         engine.restore_expansion(baseline)
-        if changed:
-            engine.tried.clear()
+        restore_tested_sources(engine, preserve_current=not changed and previous is not None
+            and study_network_key(previous.iterations[-1]) == study_network_key(engine.iterations[-1]))
     start = len(engine.steps)
     initial = start
     while True:
@@ -72,7 +106,8 @@ async def run_batch(runtime, store, identity, body, progress):
         report = await engine.add_repeaters(progress=update, max_rounds=remaining, defer_fallback=True)
         effective = {key: value for key, value in engine.request_options.items() if key != "poles"}
         for step in engine.steps[first_step:]:
-            step.update(retry_profile=index, effective_options=effective)
+            step.update(retry_profile=index, effective_options=effective,
+                        study_network_key=study_network_key(engine.iterations[step['base_iteration']]))
         report = mesh_report(engine)
         if engine.expansion_status is None:
             served = {row["node_id"] for row in engine.iterations[-1]["result"]["planned_nodes"]}
@@ -85,21 +120,22 @@ async def run_batch(runtime, store, identity, body, progress):
         if engine.expansion_status != "stalled" or index == len(profiles) - 1:
             break
         index += 1
-        next_engine = await run_in_threadpool(new_engine, runtime, store, identity, profiles[index], body.geo_base_url)
+        next_engine = await run_in_threadpool(new_engine, runtime, store, identity, profiles[index], body.geo_base_url, geo_timeout=body.geo_timeout)
         next_engine.restore_expansion(network)
-        next_engine.tried.clear()
+        restore_tested_sources(next_engine)
         engine = next_engine
     if engine.expansion_status != "paused" and engine.hard_limit is not None:
         # Only after all configured target searches: accept saved usable paths.
         # This phase performs no new feature requests and consumes no search rounds.
         searched_steps = len(engine.steps)
         fallback_engine = await run_in_threadpool(new_engine, runtime, store, identity,
-                                                  profiles[index], body.geo_base_url)
+                                                  profiles[index], body.geo_base_url, geo_timeout=body.geo_timeout)
         fallback_engine.restore_expansion(latest_baseline(engine))
         fallback_engine.expansion_fingerprint = engine.expansion_fingerprint
         fallback_engine.expansion_scenario_fingerprint = engine.expansion_scenario_fingerprint
         fallback_engine.tried.clear()
         await fallback_engine.add_repeaters(fallback_only=True)
+        restore_tested_sources(fallback_engine)
         engine = fallback_engine
         engine.expansion_status = ("stalled" if engine.required - {
             row["node_id"] for row in engine.iterations[-1]["result"]["planned_nodes"]} else "complete")
@@ -109,12 +145,22 @@ async def run_batch(runtime, store, identity, body, progress):
                           "final_threshold": final_threshold,
                           "rounds_completed": searched_steps - initial}
     engine.final_threshold = final_threshold
-    # Preserve final accepted state when this call performed no study at all.
-    if previous is not None and len(engine.steps) == initial:
-        batch_state = engine.batch_state
+    # An unsuccessful study (even with different search settings) is evidence,
+    # not an accepted network edit. Keep completed candidates/costs/solution and
+    # their parameter identity; record new attempts separately from those inputs.
+    accepted_change = any(step.get('applied_iteration') is not None
+                          for step in engine.steps[initial:])
+    preserve_execution = (previous is not None and not accepted_change
+                          and getattr(runtime.candidate_options.get(project_id), 'planner', None) == 'mesh')
+    if preserve_execution or (previous is not None and len(engine.steps) == initial
+                              and engine.request_options == previous.request_options):
+        searched = engine
         engine = copy(previous)
-        engine.batch_state = batch_state
-        engine.final_threshold = final_threshold
+        engine.batch_state = {**searched.batch_state, 'search_status': searched.expansion_status}
+        engine.steps = searched.steps
+        engine.iterations = searched.iterations
+        engine.tried = set(searched.tried)
+        engine.construction_metrics = searched.construction_metrics
         runtime.mesh_planners[project_id] = engine
     else:
         runtime.mesh_planners[project_id] = engine
@@ -141,7 +187,7 @@ async def create_proposal(runtime, store, identity, body, proposal_id):
         raise MeshStateConflict("mesh_expansion_required", "Complete a Mesh batch before requesting a link redesign.")
     baseline = latest_baseline(current)
     options = {**{k: v for k, v in current.request_options.items() if k != "poles"}, **body.options}
-    engine = await run_in_threadpool(new_engine, runtime, store, identity, options, body.geo_base_url)
+    engine = await run_in_threadpool(new_engine, runtime, store, identity, options, body.geo_base_url, geo_timeout=body.geo_timeout)
     step, proposed = await engine.improve_path(baseline, body.node_id, body.parent_id)
     state = "awaiting_decision" if proposed is not None else "unavailable"
     artifact = f"outputs/mesh/proposals/{proposal_id}/proposal.json"
@@ -174,7 +220,7 @@ def proposal_artifacts(outputs, publication):
 
 def load_proposal(store, identity):
     outputs = OperationOutputs(store, identity)
-    publication = outputs.checkpoint("mesh_proposal")
+    publication = outputs.checkpoint_manifest("mesh_proposal")
     if publication is None:
         return {"state": "none", "proposal_id": None}, []
     state = pending_state(store, identity)

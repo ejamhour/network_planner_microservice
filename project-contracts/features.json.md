@@ -27,6 +27,13 @@ options. Changing a metric formula leaves those keys intact. Moving an
 antenna or changing its effective mounting height changes the key. Duplicate
 keys are rejected.
 
+SDK v2 also includes extraction-group and optional cache-version identity in
+`request.options`: `_feature_group="terrain_propagation"` for the selective
+path and `_cache_name` for named records. The original full default omits these
+keys. These are networking metadata, not user-supplied Features endpoint
+arguments. Groups and names share the existing version-1 format; see the
+[selection and cache contract](feature-extraction.md).
+
 ## Measurements and enrichment
 
 A measurement input uses `format = "cisei-link-measurements"`, `version = 1`,

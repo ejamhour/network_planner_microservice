@@ -1,0 +1,119 @@
+# GE Orbit demonstration equipment names reuse the existing 915 MHz GE Orbit
+# radio/metric model; these are not validated GE Orbit specifications.
+# SQL replacement recipe used by the cell-based example 3 notebook.
+[antennas.ge_orbit_mesh_omni]
+kind = "omni"
+gain_dbi = 3.0
+height_m = 7.0
+description = "Assumed 3 dBi GE Orbit mesh omni"
+
+[interfaces.ge_orbit_mesh]
+tech = "ge_orbit"
+freq_mhz = 915.0
+tx_power_dbm = 23.0
+antenna_id = "ge_orbit_mesh_omni"
+can_relay = true
+
+[interfaces.ge_orbit_leaf]
+tech = "ge_orbit"
+freq_mhz = 915.0
+tx_power_dbm = 23.0
+antenna_id = "ge_orbit_mesh_omni"
+can_relay = true
+
+[devices.lte_ge_orbit_gateway]
+mount_height_m = 7.0
+kind = "router"
+connected = false
+can_route = true
+interfaces = ["lte_client", "ge_orbit_mesh"]
+
+[devices.ge_orbit_router]
+mount_height_m = 7.0
+kind = "router"
+connected = false
+can_route = true
+interfaces = ["ge_orbit_leaf"]
+
+[sets.poor_preferred_link]
+select = """
+SELECT DISTINCT device_id
+FROM preferred_links
+WHERE tech = 'lte' AND metric > 3.5
+"""
+
+[sets.unreachable]
+select = """
+SELECT DISTINCT i.device_id
+FROM interfaces AS i
+JOIN rpl_nodes AS r ON r.node_id = i.interface_id
+LEFT JOIN planned_nodes AS n ON n.node_id = i.interface_id
+WHERE :has_calculated_solution
+  AND n.rank IS NULL
+  AND COALESCE(i.enabled, 1)
+  AND i.tech = 'lte'
+"""
+
+[sets.needs_new_tech]
+select = """
+SELECT device_id FROM poor_preferred_link
+UNION
+SELECT device_id FROM unreachable
+"""
+
+[views.strong_lte]
+select = """
+SELECT DISTINCT e.*
+FROM equipment AS e
+JOIN equipment_rank AS r ON r.device_id = e.device_id
+WHERE e.device_profile = 'lte_leaf'
+  AND r.tech = 'lte' AND r.rank < 2.0
+"""
+
+[views.needs_new_tech_locations]
+select = """
+SELECT e.*
+FROM equipment AS e
+JOIN needs_new_tech AS target ON target.device_id = e.device_id
+"""
+
+[sets.gateway_candidates]
+select = """
+SELECT DISTINCT source.device_id
+FROM strong_lte AS source
+JOIN needs_new_tech_locations AS target
+  ON target.device_id <> source.device_id
+WHERE distance_m(source.lat, source.lon, target.lat, target.lon) <= 10000
+"""
+
+[[replacement]]
+from_set = "needs_new_tech"
+replace_with = "ge_orbit_router"
+
+[[replacement]]
+from_set = "gateway_candidates"
+replace_with = "lte_ge_orbit_gateway"
+
+[[net.connectivity]]
+kind = "rf"
+tech = "lte"
+source = "connected"
+destination = "unconnected"
+sector_aware = true
+degree = 3
+
+[[net.connectivity]]
+kind = "rf"
+tech = "ge_orbit"
+source = "relay"
+destination = "relay"
+limit = 10000.0
+degree = 3
+
+[[net.connectivity]]
+kind = "internal"
+metric = 0.0
+
+[files.metrics]
+lte = "metrics/lte450_link_margin.toml"
+ge_orbit = "metrics/ge_orbit_link_margin.toml"

@@ -1,0 +1,36 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."copel:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."guaira:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."italia:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 30.0
+
+[placements."saturno:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."synthetic_demo_01:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."synthetic_demo_04:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."synthetic_demo_05:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0
+
+[placements."torre:d0:i0"]
+antenna_id = "mesh_high_gain"
+mount_height_m = 100.0
+
+[placements."west_leaf_synthetic:d0:i0"]
+antenna_id = "mesh_omni"
+mount_height_m = 7.0

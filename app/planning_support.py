@@ -290,7 +290,8 @@ async def _compute_or_assign_metrics(
     *,
     runtime=None,
     cache=None,
-) -> None:
+    reusable_metrics=None,
+) -> dict | None:
     if body.edge_metrics is not None:
         planner._sync_interfaces()
         metrics = _edge_metric_mapping(body.edge_metrics)
@@ -312,6 +313,22 @@ async def _compute_or_assign_metrics(
         pool_size=body.geo_pool_size,
         timeout=body.geo_timeout,
     )
+    if reusable_metrics is not None:
+        if body.batch_size is None or body.batch_offset == 0:
+            planner.edge_metrics = {}
+            planner.edge_features = {}
+        edges = (planner.candidate_edges if body.batch_size is None else
+                 planner.candidate_edges[body.batch_offset:body.batch_offset + body.batch_size])
+        reused = {edge:reusable_metrics[edge] for edge in edges if edge in reusable_metrics}
+        missing = [edge for edge in edges if edge not in reused]
+        await planner.compute_edge_metrics(geo, missing, manage_geo=False, accumulate=True,
+            bidirectional=body.bidirectional, assume_symmetric_features=bool(body.assume_symmetric_features))
+        for edge, saved in reused.items():
+            planner.edge_metrics[edge] = saved['metric']
+            planner.edge_features[edge] = {'metric_origin':'mesh_construction',
+                'construction_metric_identity':saved['identity'],
+                'features_direction':saved.get('features_direction')}
+        return {'reused_construction':len(reused), 'evaluated':len(missing)}
     if body.batch_size is None:
         await planner.compute_edge_metrics(geo, manage_geo=False, bidirectional=body.bidirectional,
                                            assume_symmetric_features=bool(body.assume_symmetric_features))

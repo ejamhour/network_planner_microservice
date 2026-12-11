@@ -1,0 +1,51 @@
+# Synthetic teaching inputs. Review every RF assumption before real use.
+[files]
+nodes = "nodes.csv"
+[files.metrics]
+lte = "metrics/lte450_link_margin.toml"
+
+[scenario]
+working_crs = "EPSG:31982"
+
+[antennas.sector]
+kind = "sector"
+gain_dbi = 11.0
+azimuth_deg = 90.0
+beamwidth_deg = 120.0
+auto_tune = false
+
+[antennas.client]
+kind = "omni"
+gain_dbi = 0.0
+auto_tune = false
+
+[interfaces.lte_sector]
+tech = "lte"
+freq_mhz = 450.0
+tx_power_dbm = 43.0
+antenna_id = "sector"
+can_relay = false
+
+[interfaces.lte_client]
+tech = "lte"
+freq_mhz = 450.0
+tx_power_dbm = 20.0
+antenna_id = "client"
+can_relay = false
+
+[devices.tower]
+kind = "tower"
+connected = true
+can_route = true
+rank = 0.0
+interfaces = ["lte_sector"]
+
+[devices.lte_leaf]
+kind = "field"
+connected = false
+can_route = false
+interfaces = ["lte_client"]
+
+[instances]
+format = "csv"
+profile_column = "device_profile"

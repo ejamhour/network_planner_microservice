@@ -1,0 +1,5 @@
+site_id,device_profile,lat,lon,mount_height_m
+demo_gateway,gateway,-25.4,-49.2,30
+demo_router_a,router,-25.4,-49.19,7
+demo_router_b,router,-25.4,-49.18,7
+demo_leaf,leaf,-25.4,-49.17,7

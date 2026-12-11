@@ -20,6 +20,43 @@ unsuccessful attempt. `max_rounds` bounds these node studies, including failed
 ones; it is not a limit on feature requests, parent trials or inserted repeaters.
 `max_repeaters` remains the per-link search limit.
 
+Within a search profile, an unsuccessful source is marked as tried and excluded
+from further selection until a successful connection updates the network. After
+every successful connection, clear the entire tried-source set: all still-pending
+required interfaces become eligible again because the connected equipment and
+accepted repeaters may provide new upstream opportunities. This reset does not
+advance `retry_profile` or change the search settings.
+
+Select the next eligible source by its distance to its nearest eligible upstream
+destination (with source ID as the tie-breaker), not by whether it has ever been
+studied. Consequently, a failed source can be studied again before another
+pending source receives its first study. The reset does not require that the
+failed source's selected destinations have changed. Each repeated source study
+consumes another round; `max_rounds=5` with five pending interfaces therefore
+does not guarantee five distinct interfaces are studied. For example, failed A,
+successful B, failed A again is three rounds over two distinct sources, all of
+which may use `retry_profile=0`. Previously cached Features remain reusable;
+eligibility for another study does not itself invalidate those measurements.
+
+Completed unsuccessful target studies are remembered by their full effective
+search configuration **and** the accepted-network snapshot they studied. Returning
+to configuration A after trying configuration B restores A's exhausted sources
+when the accepted network is unchanged; it does not repeat them simply because
+A is now a configuration change. Effective defaults and explicit values compare
+equally. Retry-profile numbering, round budgets, service URLs and timeouts do not
+identify a search configuration. Changing to an untried configuration permits new
+studies. A successful connection changes the network snapshot, preserving the
+existing reset behavior across all configurations.
+
+Each saved step carries its effective options, source, outcome, base iteration,
+and `study_network_key`, a fingerprint of accepted equipment and planned
+connections. These records survive batch delivery, worker restoration and kernel
+restart. Older steps with sufficient snapshot/configuration provenance are
+recovered from their saved base iteration. Incomplete/aborted studies are not
+recorded as exhausted; their safely saved Features may still be reused. Missing
+historical provenance must not be interpreted as proof that a source was tested.
+No search ordering, path selection or connection acceptance algorithm changes.
+
 Only one planning operation may run at a time. A viable redesign proposal adds a
 second barrier: after its search finishes, no further planning changes may occur
 until it is applied or discarded. There is no branch/rollback workflow.
@@ -526,3 +563,103 @@ Refreshing does not reset a still-eligible selected parent. Changing a limit
 requires a new explicit proposal search; an old rejected result is not applied.
 The user notebook now recommends a problematic radio (GE-035), not the cached
 perfect-link smoke test retained only in automated kernel testing.
+
+### Independent link inspection in the notebook control
+
+`LinkInspectionAndReplanningControl(project, geo_base_url=...)` combines the
+existing Features notebook inspector with manual Mesh proposals. The old
+`LinkReplanningControl` name remains a compatibility alias. Select complete source
+and upstream interface entries, then expand **Inspect selected link** and click
+**Inspect**. Inspection uses that pair independently of Propose/Apply/Discard;
+selection alone does not contact Features or start a search. Profiles, maps,
+buildings and raw Features reuse the existing inspector and caller-specified
+Features endpoint. Inspect may perform remote geographic processing; it does not
+promise reuse of the Networking metric cache. Release Features closes its session.
+
+`project.mesh.inspect_link(src, dst)` calls `GET P/mesh/link` to resolve the
+eligible pair's coordinates, mount heights and frequency from the latest accepted
+Mesh network. It does not require a candidate edge or create a proposal, compute
+planning metrics, insert repeaters or alter the network. Standard project guards
+and source/parent eligibility apply. The notebook requires Features notebook tools
+and working Jupyter widgets. After updating SDK source, reload the kernel and
+reopen the project before recreating the control; do not rerun construction merely
+to display it.
+
+The source/parent fields show a persistent confirmation of the exact accepted
+interface pair. Parent input accepts either a suggested rank-labelled entry or
+its exact interface ID. Partial/unknown IDs invalidate the pair immediately,
+show an actionable explanation, and disable both Inspect and Propose. Changing
+the source clears stale parent eligibility; inspection and proposing always use
+the same validated pair. Selecting a pair alone performs no Features processing.
+
+### SDK service context
+
+SDK v2 service defaults are described in [the shared context guide](../client_sdk_v2/docs/context.md). Construction and proposal job bodies accept optional `geo_timeout` (positive finite seconds; default 120), alongside `geo_base_url`. These are connection settings, not search options. The SDK fills omitted connection arguments from the project client context. Notebook inspection uses that same context; explicit arguments still override it. No search algorithm or failed-node reset behavior changes.
+
+### Preflight hub status
+
+`GET /status` on the Networking hub returns `{status: "running", service:
+"networking", version: ...}` without authentication, registration or worker
+creation. SDK v2 `service_status()` probes Networking and Features from the
+caller using context defaults. `show_service_status()` renders the report in
+notebooks. These are hub availability checks, not planning/registration tests or
+proof of Networking-to-Features access. Each request defaults to five seconds;
+explicit endpoints and timeout override defaults. e06 displays this check
+immediately after context configuration and before project opening.
+
+### Indexed immutable file descriptors
+
+The server publication journal stores compact inventory and descriptor indexes
+in the same transaction as each publication/checkpoint pointer. Lookups retain
+exact operation/path identity; version searches use indexed path/hash/sequence.
+Prior dependencies must still match an actually published descriptor, and saved
+file bytes retain existing size/hash verification. Legacy journals backfill
+indexes from their immutable publication inventories without rebuilding Features
+or deleting operation reports. Full-response recovery remains available.
+Reconciliation skips reservations that already have a committed publication;
+unpublished running jobs retain existing status/lease recovery. Features storage,
+planning decisions and per-configuration study history do not change.
+
+### Reuse construction link costs in final Mesh metrics
+
+Mesh construction persists `mesh_network.construction_metrics`, containing costs
+for evaluated RF links with endpoint IDs, input identity, original Features
+orientation, bidirectional/symmetry policy, source (when known), and accepted-path
+priority. The identity binds endpoint positions, frequency, power, effective
+antenna inputs and the resolved metric definition. Routing ranks, search corridor,
+round limits and endpoint ordering do not change a physical link's cost identity.
+Newer local link reports also retain evaluated-cost records in `mesh_search`.
+Accepted paths take precedence over speculative trials for the same edge.
+
+Final Mesh `compute_metrics` reuses matching construction costs, independent of
+candidate orientation. Only unmatched candidate links are evaluated from Features.
+Batch offsets still cover the complete original candidate list. Responses expose
+`metric_reuse: {reused_construction, evaluated}` for that batch; saved checkpoints
+and `get_metrics` preserve the latest summary. Explicit supplied edge_metrics
+remain authoritative. Changing radio/antenna/metric inputs, bidirectional policy,
+symmetry policy, a known Features source, feature group or explicit named cache
+can prevent reuse. These rules apply to Mesh; Graph/Cell behavior is unchanged.
+
+Older projects recover selected-path costs from original saved study results and
+matching scenario/radio inputs, not from subsequently recomputed final metrics.
+Multi-iteration snapshots can also preserve initial accepted direct connections.
+Records without sufficient endpoint/configuration evidence are not inferred from
+final costs. Legacy source and raw Features orientation may be unavailable; unknown orientation is reported as null rather than inferred from routing direction. Arbitrary Python metric
+callables have no stable persistent identity and are not reused this way.
+
+The e06 notebook keeps `preserve_existing=True` when building final candidates.
+This retains accepted construction links as eligible options in addition to
+rule-generated candidates; it does not mark them fixed or change the solver or
+degree algorithms. With False, rebuilding candidates can deliberately omit old
+links, so metric reuse alone does not guarantee construction connectivity.
+
+### Unsuccessful searches after final execution
+
+An additional repeater search that accepts no connection must preserve existing
+Mesh candidates, scalar metrics, preferred/secondary parent solution, pruning
+state and result provenance. This applies even when it performs failed studies
+or uses different search settings. Persist the new failed-study history and retry
+position independently; search parameters do not retroactively replace the
+parameters of an unchanged accepted solution. Reopening restores the completed
+execution and its evaluation readiness without repeating final planning. When a
+search actually accepts a connection, final execution is invalidated as before.

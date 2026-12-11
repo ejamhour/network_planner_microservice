@@ -85,3 +85,13 @@ A missing field in an old artifact means the inventory is unavailable, not that
 no equipment exists. Modern empty arrays mean no attached inventory was declared.
 Reusable older results can gain this metadata on the next solve operation without
 repeating the solver; the updated artifact is delivered normally.
+
+
+## Saved path/network scores (SDK v2)
+
+After `project.<planner>.evaluate_paths`, `result.json` also contains
+`path_metric`, `path_scores`, `path_details`, `path_origins` and
+`network_evaluation`. See [path-evaluation.md](path-evaluation.md) for scoring,
+traffic aggregation, persisted summaries and the distinction from optimization.
+These fields evaluate a solved preferred tree; unserved devices do not enter
+the served-path average. They do not change the saved ranks or parent choices.

@@ -1,4 +1,5 @@
 """Progressive mesh construction; no workspace or service-specific file access."""
+from . import metric_reuse
 from copy import deepcopy
 from math import hypot, isfinite
 
@@ -62,6 +63,7 @@ class MeshPlanner:
         self.roots = {n.node_id for n in self.graph.rpl_nodes if n.connected}
         if not self.roots or not any(n.connected and n.rpl_relay for n in self.graph.rpl_nodes):
             raise ValueError('Mesh planning requires an enabled routing-capable external access')
+        self.construction_metrics = {}
         self.metrics = {}
         self.attrs = {}
         self.selected_poles = set()
@@ -217,6 +219,7 @@ class MeshPlanner:
         for edge in config['net']['candidate_edges']:
             self._remember(edge['src'], edge['dst'], edge['metric'],
                            **{k: v for k, v in edge.items() if k not in {'src', 'dst', 'metric'}})
+        self.construction_metrics = metric_reuse.restore(report, symmetric=self.assume_symmetric_features)
         self.steps = deepcopy(report['steps'])
         self.iterations = deepcopy(iterations)
         self.tried = set(report.get('expansion_tried', ()))
@@ -259,6 +262,7 @@ class MeshPlanner:
                                   geo=self.geo, poles=poles, **self.link_options)
         _, result = await planner.plan()
         search = result['mesh_search']
+        metric_reuse.merge_result(self.construction_metrics, result, accepted=search['meets_acceptance_limit'])
         trial = dict(destination=destination_id, destination_rank=served[destination_id]['rank'],
                      total_rank=served[destination_id]['rank'] + search['path_cost'],
                      accepted=search['meets_acceptance_limit'], result=result,
@@ -339,6 +343,10 @@ class MeshPlanner:
             await self.graph.compute_edge_metrics(self.geo, list(self.graph.candidate_edges), bidirectional=True,
                                                   assume_symmetric_features=self.assume_symmetric_features)
             for (a, b), cost in self.graph.edge_metrics.items():
+                if self.graph._edge_attrs(a,b).get('kind') != 'internal':
+                    row = metric_reuse.record(self.graph,a,b,cost,symmetric=self.assume_symmetric_features,accepted=cost<=self.threshold,source=getattr(self.geo,'pool_options',{}).get('base_url'))
+                    if row is not None:
+                        metric_reuse.merge(self.construction_metrics,[row])
                 attrs = self.graph._edge_attrs(a, b)
                 if attrs.get('kind') == 'internal' or cost <= self.threshold:
                     self._remember(a, b, cost, **{k: v for k, v in attrs.items() if k != 'metric'})
@@ -380,6 +388,7 @@ class MeshPlanner:
                                         geo=self.geo, poles=poles, **self.link_options)
                 _, result = await study.plan()
                 search = result['mesh_search']
+                metric_reuse.merge_result(self.construction_metrics, result)
                 trials.append({'destination': destination.node_id,
                                'destination_rank': served[destination.node_id]['rank'],
                                'total_rank': served[destination.node_id]['rank'] + search['path_cost'],
@@ -419,6 +428,7 @@ class MeshPlanner:
                 report('selecting_node', served)
                 continue
             result = winner['result']
+            metric_reuse.merge_result(self.construction_metrics, result, accepted=True)
             for proposed in winner['repeater_sites']:
                 item = deepcopy(proposed)
                 item['candidate'] = False
@@ -463,7 +473,24 @@ class MeshPlanner:
             raise RuntimeError('Expansion is paused; rerun add_repeaters before building final candidates')
         if not self.repeaters_added:
             raise RuntimeError('Call add_repeaters before building mesh candidates')
-        self.graph = GraphPlanner(self.graph.scenario)
+        if preserve_existing:
+            # Execution checkpoints store candidates separately from scenario
+            # inputs. Recover accepted construction offers after cold reopen too.
+            config = self.graph.scenario.to_config_dict(include_sites=True)
+            explicit = config.setdefault('net', {}).setdefault('candidate_edges', [])
+            existing = {self._pair(e['src'],e['dst']) for e in explicit}
+            nodes = {n.node_id:n for n in self.graph.rpl_nodes}
+            for row in self.construction_metrics.values():
+                a,b = row['src'],row['dst']
+                if (row.get('accepted') and a in nodes and b in nodes
+                        and self._pair(a,b) not in existing
+                        and self.graph._compatible(nodes[a],nodes[b])
+                        and metric_reuse.identity(self.graph,a,b) == row['identity']):
+                    explicit.append({'src':a, 'dst':b, 'kind':'rf', 'tech':nodes[a].extra['tech']})
+                    existing.add(self._pair(a,b))
+            self.graph = GraphPlanner(PlanningScenario.from_config_dict(config))
+        else:
+            self.graph = GraphPlanner(self.graph.scenario)
         self.graph.build_candidate_edges_from_rules(preserve_existing=preserve_existing)
         self.result = None
         self.pruned = False
@@ -486,6 +513,7 @@ class MeshPlanner:
         self.expanded_nodes = report.get('expanded_nodes')
         self.graph = graph
         self.selected_poles = set(expanded.site_nodes) - self.original_sites
+        self.construction_metrics = metric_reuse.restore(report, symmetric=self.assume_symmetric_features)
         self.steps = deepcopy(report['steps'])
         self.iterations = deepcopy(report['iterations'])
         self.tried = set(report.get('expansion_tried', ()))
@@ -591,6 +619,7 @@ class MeshPlanner:
             'selected_repeaters': sorted(self.selected_poles), 'used_repeaters': sorted(used) if solved else None,
             'removed_repeaters': sorted(self.selected_poles-present),
             'steps': self.steps, 'iterations': self.iterations,
+            'construction_metrics': list(self.construction_metrics.values()),
             'expanded_scenario': self.expanded_scenario.to_config_dict() if self.expanded_scenario else
                 (None if self.expansion_status == 'paused' else current),
             'expanded_nodes': getattr(self, 'expanded_nodes', None),

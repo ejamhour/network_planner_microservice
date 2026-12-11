@@ -119,6 +119,7 @@ class MeshJobBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     options: dict = Field(default_factory=dict)
     geo_base_url: str | None = None
+    geo_timeout: float = Field(default=120.0, gt=0, allow_inf_nan=False)
 
     @field_validator("options")
     @classmethod
@@ -296,6 +297,36 @@ async def project_path_options(request: Request, node_id: str | None = None, aut
             data = [{"node_id": n.node_id, "rank": served[n.node_id]["rank"]} for n in parents]
             data.sort(key=lambda row: (row['rank'], row['node_id']))
         return {"status": "OK", "kind": "json", "data": data}
+
+
+@router.get("/{project_id}/mesh/link")
+async def inspect_mesh_link(request: Request, src: str, dst: str, authorized=Depends(authorized_project)):
+    """Resolve inspection geometry without searching, proposing or changing the network."""
+    store, identity, _ = authorized
+    runtime = request.app.state.runtime
+    async with runtime.project_lock:
+        issue = await operation_prerequisite(runtime, store, identity, allow_pending=True)
+        if issue:
+            return operation_failure(issue, stage="mesh_link_inspection")
+        current = runtime.mesh_planners.get(identity["project_id"])
+        if current is None:
+            return operation_failure(("mesh_expansion_required", "Run a Mesh batch first."), stage="mesh_link_inspection")
+        engine = await run_in_threadpool(mesh_operations.new_engine, runtime, store, identity,
+            {k: v for k, v in current.request_options.items() if k != "poles"}, None, search=False)
+        try:
+            source, _, parents = engine.path_study_inputs(mesh_operations.latest_baseline(current), src)
+            parent = next((n for n in parents if n.node_id == dst), None)
+            if parent is None:
+                raise ValueError('Select an eligible upstream interface.')
+            tx, rx = source.extra, parent.extra
+            link = dict(tx=engine.graph.nodes[tx['site_id']].site.geo_pos,
+                        rx=engine.graph.nodes[rx['site_id']].site.geo_pos,
+                        tx_ha=tx['mount_height_m'], rx_ha=rx['mount_height_m'], freq_mhz=tx['freq_mhz'])
+            if link['tx_ha'] is None or link['rx_ha'] is None or not link['freq_mhz']:
+                raise ValueError('Set endpoint mount heights and a valid frequency before inspection.')
+        except ValueError as exc:
+            return operation_failure(("invalid_inspection_pair", str(exc)), stage="mesh_link_inspection")
+        return {"status": "OK", "kind": "json", "data": {"valid": True, "link": link}}
 
 
 @router.post("/{project_id}/mesh/proposals/{proposal_id}/apply")

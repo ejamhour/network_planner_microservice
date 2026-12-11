@@ -10,6 +10,7 @@ class CellPlanning(common.PlanningOperations):
     get_metrics = common.get_metrics
     solve = common.solve
     get_solution = common.get_solution
+    evaluate_paths = common.evaluate_paths
     get_result = common.get_result
     save_result = common.save_result
 

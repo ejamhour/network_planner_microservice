@@ -3,6 +3,7 @@
 The sync database lock prevents a committed upload from changing files during
 validation. Reports identify the input revision checked, not later local edits.
 """
+from cisei_lib.project_io.activation_timing import activation_stage, timed_activation
 import sqlite3
 from contextlib import contextmanager
 
@@ -40,6 +41,7 @@ def _report_for_inputs(identity, folder, state, inputs, *, compile_scenario):
     return {**report, **inputs}
 
 
+@timed_activation("Load compiled project")
 def load_project_scenario(store, identity):
     """Return (report, scenario) from the current saved artifact, or (report, None).
 
@@ -54,7 +56,8 @@ def load_project_scenario(store, identity):
             code, message = "invalid_compiled_scenario", "Compiled scenario must be a regular project artifact. Rebuild the project."
         else:
             try:
-                data = read_compiled_scenario(artifact)
+                with activation_stage('Read and validate compiled JSON'):
+                    data = read_compiled_scenario(artifact)
             except FileNotFoundError:
                 code, message = "compiled_scenario_missing", "Build the project before loading its compiled scenario."
             except (ValueError, UnicodeError):
@@ -70,13 +73,15 @@ def load_project_scenario(store, identity):
                             placement = folder / APPLIED_PLACEMENTS
                             if placement.resolve() != placement or file_identity(placement)[1] != digest:
                                 raise ValueError("Applied orientations do not match the compiled artifact.")
-                        scenario = PlanningScenario.from_config_dict(data)
+                        with activation_stage('Construct compiled scenario objects'):
+                            scenario = PlanningScenario.from_config_dict(data)
                     except (OSError, ValueError, TypeError, KeyError):
                         code, message = "invalid_compiled_scenario", "Compiled scenario cannot be loaded. Rebuild the project."
         issues = (ProjectIssue("compiled_scenario.json", code, message),) if code else ()
         report = {**ProjectReport("scenario_load", issues).to_dict(), **inputs}
         if scenario is not None:
-            report["compiled_sha256"] = file_identity(artifact)[1]
+            with activation_stage('Hash compiled artifact'):
+                report["compiled_sha256"] = file_identity(artifact)[1]
         return report, scenario
 
 

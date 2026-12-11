@@ -57,10 +57,10 @@ def sdk_simple_index(package_name: str):
     stored under ``/dist`` while keeping the install command version-free.
     """
     normalized = package_name.replace("_", "-").lower()
-    if normalized != "cisei-planning-sdk":
+    if normalized not in {"cisei-planning-sdk", "cisei-planning-sdk-v2"}:
         raise HTTPException(status_code=404, detail="Unknown SDK package")
 
-    wheels = _sdk_wheels()
+    wheels = _sdk_wheels(v2=normalized == "cisei-planning-sdk-v2")
     links = "\n".join(
         f'<a href="/dist/{escape(wheel.name)}">{escape(wheel.name)}</a><br/>'
         for _, wheel in sorted(wheels, reverse=True)
@@ -76,6 +76,7 @@ def sdk_simple_root():
     return HTMLResponse(
         '<!doctype html><html><body>'
         '<a href="/sdk/simple/cisei-planning-sdk/">cisei-planning-sdk</a>'
+        '<a href="/sdk/simple/cisei-planning-sdk-v2/">cisei-planning-sdk-v2</a>'
         '</body></html>'
     )
 
@@ -96,12 +97,14 @@ def _version_parts(version: str) -> list[int | str]:
     return parts
 
 
-def _sdk_wheels() -> list[tuple[tuple[int | str, ...], Path]]:
+def _sdk_wheels(*, v2=False) -> list[tuple[tuple[int | str, ...], Path]]:
     """Return available planning SDK wheels sorted by parsed version parts."""
     dist_dir = Path("dist")
     wheels = []
-    for wheel in dist_dir.glob("cisei_planning_sdk-*-py3-none-any.whl"):
-        match = _SDK_WHEEL_RE.match(wheel.name)
+    prefix = "cisei_planning_sdk_v2" if v2 else "cisei_planning_sdk"
+    pattern = re.compile(rf"^{prefix}-(?P<version>.+?)-py3-none-any\.whl$")
+    for wheel in dist_dir.glob(f"{prefix}-*-py3-none-any.whl"):
+        match = pattern.match(wheel.name)
         if match:
             wheels.append((tuple(_version_parts(match.group("version"))), wheel))
 

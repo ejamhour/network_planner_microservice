@@ -106,9 +106,14 @@ class Project:
         """
         return self._outputs.request("post", "build", artifact_operation=True)
 
-    def activate(self):
-        """Load compilation and matching saved planning/cache state without replanning."""
-        return self._outputs.request("post", "activate", worker=True)
+    def activate(self, *, debug=None):
+        """Load saved state; optional diagnostics inherit context.debug."""
+        from .context import context_for
+        debug = context_for(self).debug if debug is None else debug
+        options = {'params': {'debug': 'true'}} if debug else {}
+        report = self._outputs.request("post", "activate", worker=True, **options)
+        self.activation_timings = report.get('activation_timings')
+        return report
 
     def close(self):
         """Verify saved local files, release resources and delete server storage."""
@@ -215,6 +220,8 @@ def open_project(client, folder, *, mode=None):
                            metadata["project_path"], metadata["created_at"], mode == "resume",
                            metadata["recovery_token"], client)
     client.project = handle
+    from .context import _set_current_project
+    _set_current_project(handle)
     return handle
 
 

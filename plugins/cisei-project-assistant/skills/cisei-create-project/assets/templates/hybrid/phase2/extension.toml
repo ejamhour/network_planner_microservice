@@ -1,0 +1,59 @@
+# Synthetic fallback model: roots remain the phase-1 tower only.
+[files.metrics]
+wisun = "metrics/wisun_link_margin.toml"
+
+[antennas.wisun_omni]
+kind = "omni"
+gain_dbi = 3.0
+auto_tune = false
+
+[interfaces.wisun_router]
+tech = "wisun"
+freq_mhz = 915.0
+tx_power_dbm = 23.0
+antenna_id = "wisun_omni"
+can_relay = true
+
+[devices.lte_wisun_gateway]
+kind = "router"
+connected = false
+can_route = true
+interfaces = ["lte_client", "wisun_router"]
+
+[devices.wisun_router]
+kind = "router"
+connected = false
+can_route = true
+interfaces = ["wisun_router"]
+
+[[replacement.rules]]
+name = "Good LTE becomes a floating dual-radio gateway"
+profile = "lte_leaf"
+rank_lte = 2.0
+replace_with = "lte_wisun_gateway"
+
+[[replacement.rules]]
+name = "Remaining LTE leaves become Wi-SUN routers"
+profile = "lte_leaf"
+replace_with = "wisun_router"
+
+[[net.connectivity]]
+kind = "rf"
+tech = "lte"
+source = "connected"
+destination = "unconnected"
+sector_aware = true
+limit = 2000.0
+degree = 3
+
+[[net.connectivity]]
+kind = "rf"
+tech = "wisun"
+source = "relay"
+destination = "unconnected"
+limit = 3000.0
+degree = 3
+
+[[net.connectivity]]
+kind = "internal"
+metric = 0.0

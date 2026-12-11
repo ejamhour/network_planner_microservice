@@ -17,8 +17,8 @@ _candidate_views = {}
 
 
 class _CellCandidatesView(VisNetworkView):
-    def __init__(self, report, title="LTE candidate connections"):
-        view = VisNetworkView.from_candidates(report, title=title)
+    def __init__(self, report, title="LTE candidate connections", technology_labels=None):
+        view = VisNetworkView.from_candidates(report, title=title, technology_labels=technology_labels)
         self._payload = view._payload
         self._display_id = 'cell-candidates-' + uuid4().hex
         self._displayed = False
@@ -86,7 +86,7 @@ def show_cell_metrics(report):
 
 
 def compute_cell_metrics(project, *, geo_base_url=None, batch_size=20,
-                         batch_offset=0, geo_timeout=120.0, feature_cache_name=None,
+                         batch_offset=0, geo_timeout=None, feature_cache_name=None,
                          feature_group="full", on_batch=None):
     """Run metric batches through the public SDK, saving every batch before continuing.
 
@@ -99,7 +99,7 @@ def compute_cell_metrics(project, *, geo_base_url=None, batch_size=20,
 
 
 def _compute_metrics_batches(operations, *, geo_base_url=None, batch_size=20,
-                             batch_offset=0, geo_timeout=120.0, feature_cache_name=None,
+                             batch_offset=0, geo_timeout=None, feature_cache_name=None,
                              feature_group="full", on_batch=None):
     if type(batch_size) is not int or batch_size <= 0:
         raise ValueError('batch_size must be a positive integer.')
@@ -118,7 +118,12 @@ def _compute_metrics_batches(operations, *, geo_base_url=None, batch_size=20,
         if on_batch is not None:
             on_batch(report)
         else:
-            print(f"Saved features: {batch.get('next_offset', '?')}/{batch.get('total_links', '?')} links processed", flush=True)
+            reuse = report.get('metric_reuse')
+            if reuse is not None:
+                print(f"Link costs: {batch.get('next_offset', '?')}/{batch.get('total_links', '?')} · "
+                      f"reused from construction: {reuse['reused_construction']} · evaluated: {reuse['evaluated']} (this batch)", flush=True)
+            else:
+                print(f"Saved features: {batch.get('next_offset', '?')}/{batch.get('total_links', '?')} links processed", flush=True)
         if report.get('complete'):
             return report
         next_offset = batch.get('next_offset')
@@ -144,6 +149,9 @@ def show_cell_evaluation(project, report):
     return EvaluationView(project.path / report['file'])
 
 
+from ..context import context_for
+
+
 class CellLinkInspector:
     """Browse candidate or selected links. Only Inspect contacts Features."""
 
@@ -156,9 +164,11 @@ class CellLinkInspector:
     maps = {'Land cover map': 'COVER', 'Terrain map': 'DTM', 'Surface map': 'DSM'}
     buildings = {'Building footprints': 'bldg_fresnel', 'Building heights': 'bldg_profile'}
 
-    def __init__(self, project, candidates, solution=None, *, features_url=None):
+    def __init__(self, project, candidates, solution=None, *, features_url=None, features_timeout=None, link_resolver=None):
         self.project = project
-        self.features_url = features_url or os.environ.get('FEATURES_SERVICE_URL', 'http://features:8080')
+        self.link_resolver = link_resolver or project.cell.inspect_link
+        self.features_url = context_for(project).features_url if features_url is None else features_url
+        self.features_timeout = context_for(project).features_timeout if features_timeout is None else features_timeout
         self.geo = None
         edges = candidates.get('candidate_edges', [])
         internal = {frozenset((e['src'], e['dst'])) for e in edges if e.get('kind') == 'internal'}
@@ -173,6 +183,7 @@ class CellLinkInspector:
         self.view = widgets.Dropdown(description='Show', options=tuple(self.views | self.maps | self.buildings))
         self.inspect = widgets.Button(description='Inspect')
         close = widgets.Button(description='Release Features')
+        self.release = close
         self.status = widgets.Label()
         self.output = widgets.Output()
         self.group.observe(self._filter, names='value')
@@ -204,13 +215,13 @@ class CellLinkInspector:
         self.status.value = 'Loading the selected link…'
         self.output.clear_output()
         try:
-            report = self.project.cell.inspect_link(*self.link.value)
+            report = self.link_resolver(*self.link.value)
             if not report['valid']:
                 self.status.value = 'This link is unavailable. Reopen the inspection panel from the current plan.'
                 return
             if self.geo is None:
                 from cisei_features_sdk.notebook import FeaturesNotebook
-                self.geo = FeaturesNotebook(self.features_url)
+                self.geo = FeaturesNotebook(self.features_url, timeout=self.features_timeout)
             geo = getattr(self.geo, 'client', self.geo)
             link = report['link']
             geo.link(tuple(link['tx']), tuple(link['rx']), tx_ha=link['tx_ha'],

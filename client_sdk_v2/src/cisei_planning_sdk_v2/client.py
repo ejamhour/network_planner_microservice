@@ -3,17 +3,19 @@ from pathlib import Path
 
 import requests
 
+from .context import get_context
 from .project import open_project
 from .errors import ActiveProjectExists
 
 
 class PlanningClient:
-    def __init__(self, base_url: str, *, workspace: str | Path, timeout: float = 120.0):
-        self.base_url = base_url.rstrip("/")
+    def __init__(self, base_url: str | None = None, *, workspace: str | Path, timeout: float | None = None, context=None):
+        self.context = context or get_context()
+        self.base_url = (self.context.network_url if base_url is None else base_url).rstrip("/")
         self.workspace = Path(workspace).expanduser().resolve()
         if not self.workspace.is_dir():
             raise FileNotFoundError("Workspace directory does not exist")
-        self.timeout = timeout
+        self.timeout = self.context.network_timeout if timeout is None else timeout
         self.project = None
         self.user_id = None
         self.token = None

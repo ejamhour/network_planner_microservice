@@ -24,6 +24,7 @@ PLANNER_CALLS = {
     "get_metrics": ("get", "{planner}/metrics", "get_metrics"),
     "solve": ("post", "{planner}/solution/solve", "solve"),
     "get_solution": ("get", "{planner}/solution", "get_solution"),
+    "evaluate_paths": ("post", "{planner}/solution/evaluate-paths", "get_solution"),
     "remove_unused_repeaters": ("post", "mesh/remove_unused_repeaters", "prune"),
 }
 
@@ -38,7 +39,7 @@ def storage_status(store, identity):
     outputs = OperationOutputs(store, identity)
     OperationExecution(outputs).reconcile_background()
     with _locked_inputs(store, identity) as (folder, _, inputs):
-        compiled = outputs.checkpoint("compiled")
+        compiled = outputs.checkpoint_manifest("compiled")
         compiled_issue = ("compiled_scenario_missing", "Build or restore the compiled scenario before activation.")
         compiled_hash = None
         if compiled:
@@ -52,7 +53,7 @@ def storage_status(store, identity):
                     compiled_issue = ("invalid_compiled_scenario", "Compiled file no longer matches its published version.")
             elif not current:
                 compiled_issue = ("compiled_scenario_outdated", "Build or restore compilation matching synchronized inputs.")
-        saved = outputs.checkpoint("planning")
+        saved = outputs.checkpoint_manifest("planning")
         summary = None
         if saved and compiled_hash:
             header = saved["outputs"]
@@ -65,10 +66,10 @@ def storage_status(store, identity):
                         summary = {key: document.get(key) for key in ("planner", "boundary", "batch", "compiled_sha256")}
                 if summary and summary["compiled_sha256"] != compiled_hash:
                     summary = None
-        features = outputs.checkpoint("features") is not None
+        features = outputs.checkpoint_manifest("features") is not None
         result_exists = (folder / "result.json").is_file()
         inputs_issue = None if inputs["input_hash"] else ("inputs_not_synced", "Synchronize project inputs first.")
-        fresh = not any(outputs.checkpoint(key) for key in ("compiled", "planning", "features")) and not (folder / "compiled_scenario.json").exists()
+        fresh = not any(outputs.checkpoint_manifest(key) for key in ("compiled", "planning", "features")) and not (folder / "compiled_scenario.json").exists()
         close_issue = None
         connection = outputs._connection()
         try:

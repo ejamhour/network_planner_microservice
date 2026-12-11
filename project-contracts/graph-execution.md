@@ -27,10 +27,22 @@ does not modify the local file. Local filesystem failures remain exceptions.
 
 compute_metrics accepts the existing metric request options: geo_base_url,
 geo_user_prefix, geo_pool_size, geo_timeout, bidirectional,
-assume_symmetric_features, batch_offset and batch_size. The default computes all
+assume_symmetric_features, batch_offset, batch_size, feature_group and
+feature_cache_name. The default computes all
 candidates in one request, on the server. The features URL may use the existing
 server environment configuration. SDK v2 returns metric tables, not raw feature
-caches; metric calculation and feature-service access remain server-owned.
+caches in the metric table; raw checkpoints are delivered separately as files.
+Metric calculation and feature-service access remain server-owned.
+
+`feature_group="full"` preserves the original extraction sequence.
+`feature_group="terrain_propagation"` selects the separate DTM-only endpoint
+returning `fspl`, `dist_m` and `delta_diffra`. Choose a group satisfying every
+metric dependency; the server does not infer or downgrade the formula.
+`feature_cache_name` optionally versions raw values without deleting prior data.
+Groups are automatically isolated, even when their explicit names are equal.
+Changing group or name requires restarting at `batch_offset=0`. See the
+[extraction/cache contract](feature-extraction.md) for defaults, identity,
+validation, endpoint sequence and recovery.
 
 Alternatively, edge_metrics accepts records with src, dst and metric. These must
 identify unique generated candidates with finite nonnegative costs. Providing
@@ -104,11 +116,15 @@ output; changed inputs make it ineligible. A byte-identical sync keeps it curren
 Failed result publication preserves the prior file and returns HTTP 500 with
 project_storage_error. Concurrent input changes block publishing old-input output.
 
-Saved results survive explicit close and worker reset/timeout. Retrieval does
+Saved server results survive worker reset/timeout. Explicit close deletes
+verified server storage after checking local delivery; continuing after close
+requires a new server project and restoration from local artifacts. Retrieval does
 not reconstruct candidates, metrics or solver objects; get_solution requires a
 current active Graph execution. Raw feature caches are excluded from saved
-results. Durable feature-cache storage, evaluation/viewers, checkpoint restoration
-and multiple-result history remain separate work.
+results. Durable feature-cache storage, viewers and checkpoint restoration are
+implemented; see [feature checkpoints](feature-checkpoint.md) and
+[planning checkpoints](planning-checkpoint.md). Multiple-result history remains
+separate work.
 
 ## Candidate presentation records
 

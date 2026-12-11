@@ -101,7 +101,8 @@ def _nearest_gateways(rows, output, assignments, rules, column):
     return reports
 
 
-def prepare_derived_project(source, destination, *, recipe, result=None, reapply=False):
+def prepare_derived_project(source, destination, *, recipe, result=None, reapply=False,
+                            equipment_evidence=None):
     """Write a new derived input bundle; never call the server or compile a scenario.
 
     source accepts a folder or SDK Project handle. destination must be empty,
@@ -115,6 +116,16 @@ def prepare_derived_project(source, destination, *, recipe, result=None, reapply
     """
     if type(reapply) is not bool:
         raise TypeError('reapply must be a boolean')
+    recipe_path = Path(recipe).expanduser().absolute()
+    if recipe_path.resolve() != recipe_path or not recipe_path.is_file():
+        raise ValueError('Recipe must be an existing non-symlink file.')
+    recipe_bytes = recipe_path.read_bytes()
+    document = tomlkit.parse(recipe_bytes.decode('utf-8')).unwrap()
+    shape = document.get('replacement', {})
+    if 'sets' in document or isinstance(shape, list) or isinstance(shape, dict) and ('transitions' in shape or 'sets' in shape):
+        from .replacement_projects import prepare_replacement_project
+        return prepare_replacement_project(source, destination, recipe=recipe_path,
+            result=result, reapply=reapply, equipment_evidence=equipment_evidence)
     source = Path(getattr(source, 'path', source)).expanduser().absolute()
     destination = Path(destination).expanduser().absolute()
     if source.resolve() != source or destination.resolve() != destination:
@@ -125,6 +136,8 @@ def prepare_derived_project(source, destination, *, recipe, result=None, reapply
     if recipe_path.resolve() != recipe_path or not recipe_path.is_file():
         raise ValueError('Recipe must be an existing non-symlink file.')
     recipe_bytes = recipe_path.read_bytes()
+    if equipment_evidence is not None:
+        raise ValueError('equipment_evidence is supported by the replacement-set path only.')
     prepared = False
     if destination.exists():
         allowed = {destination / 'extension.toml'} if recipe_path == destination / 'extension.toml' else set()

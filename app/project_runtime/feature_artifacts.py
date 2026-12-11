@@ -5,6 +5,7 @@ commits the index publication and recovery pointer together. Old chunks remain
 immutable dependencies; no delta is ever written over a full features.json.
 Restore validates each published file before making a cache visible to runtime.
 """
+from cisei_lib.project_io.activation_timing import activation_stage, timed_activation
 from itertools import islice
 import re
 
@@ -16,7 +17,7 @@ CHUNK_ENTRIES = 256
 
 
 def _previous(outputs):
-    publication = outputs.checkpoint("features")
+    publication = outputs.checkpoint_manifest("features")
     if publication is None:
         return None, []
     inventory = publication["outputs"]
@@ -63,6 +64,7 @@ def prepare_feature_artifacts(outputs, cache):
     return files, dependencies
 
 
+@timed_activation("Restore Features cache")
 def restore_features(outputs):
     """Return a fully verified cache, or None when no checkpoint was published."""
     index, descriptors = _previous(outputs)
@@ -86,7 +88,8 @@ def restore_features(outputs):
         document = read_published_json(outputs, versions[chunk["path"]])
         if document.get("generation") != generation or document.get("start") != expected or document.get("stop") != chunk["stop"]:
             raise ValueError("Feature chunk identity mismatch")
-        partial = FeatureCache.from_document(document)
+        with activation_stage('Validate and index feature records'):
+            partial = FeatureCache.from_document(document)
         if len(partial.records) != chunk["stop"] - expected or cache.records.keys() & partial.records.keys():
             raise ValueError("Duplicate or missing feature records")
         cache.records.update(partial.records)

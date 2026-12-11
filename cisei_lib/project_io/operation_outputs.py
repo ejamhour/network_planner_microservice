@@ -4,6 +4,7 @@ Call publish while the producing operation still owns its project mutation lock.
 Sources are project-relative generated files; snapshots and the publication
 journal stay outside the synchronized workspace. This module never plans.
 """
+from .activation_timing import activation_stage
 from hashlib import sha256
 import json
 import os
@@ -66,7 +67,34 @@ class OperationOutputs:
         connection = sqlite3.connect(self.root / "journal.sqlite", timeout=30)
         connection.execute("CREATE TABLE IF NOT EXISTS publications (sequence INTEGER PRIMARY KEY AUTOINCREMENT, operation_id TEXT UNIQUE NOT NULL, request TEXT NOT NULL, response TEXT NOT NULL)")
         connection.execute("CREATE TABLE IF NOT EXISTS checkpoints (name TEXT PRIMARY KEY, operation_id TEXT NOT NULL)")
+        connection.execute("CREATE TABLE IF NOT EXISTS publication_manifests (operation_id TEXT PRIMARY KEY, inventory TEXT NOT NULL)")
+        connection.execute("CREATE TABLE IF NOT EXISTS publication_files (operation_id TEXT NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL, sequence INTEGER NOT NULL, descriptor TEXT NOT NULL, PRIMARY KEY(operation_id,path))")
+        connection.execute("CREATE INDEX IF NOT EXISTS publication_file_versions ON publication_files(path,sha256,sequence DESC)")
         return connection
+
+    @staticmethod
+    def _write_file_index(connection, inventory):
+        """Commit small manifests/descriptors with their authoritative publication."""
+        operation_id = inventory['operation_id']
+        for descriptor in inventory['files']:
+            connection.execute("INSERT OR IGNORE INTO publication_files VALUES (?,?,?,?,?)",
+                (operation_id, descriptor['path'], descriptor['sha256'], inventory['sequence'],
+                 json.dumps(descriptor, allow_nan=False)))
+        connection.execute("INSERT OR IGNORE INTO publication_manifests VALUES (?,?)",
+                           (operation_id, json.dumps(inventory, allow_nan=False)))
+
+    def _ensure_file_index(self, connection, operation_id):
+        """Backfill one old publication, without decoding its large result in Python."""
+        if connection.execute("SELECT 1 FROM publication_manifests JOIN publications USING(operation_id) WHERE operation_id=?", (operation_id,)).fetchone():
+            return
+        with activation_stage('Upgrade legacy publication manifest index'):
+            row = connection.execute("SELECT json_extract(response,'$.outputs') FROM publications WHERE operation_id=?", (operation_id,)).fetchone()
+            if row is None:
+                raise KeyError('operation_not_found')
+            inventory = json.loads(row[0])
+            if inventory['project_id'] != self.project_id or inventory['operation_id'] != operation_id:
+                raise ValueError('Publication inventory identity mismatch')
+            self._write_file_index(connection, inventory)
 
     @staticmethod
     def _operation_id(value):
@@ -117,8 +145,11 @@ class OperationOutputs:
                 match = re.fullmatch(
                     rf"/projects/{self.project_id}/operations/([0-9a-f]{{32}})/files/{re.escape(quote(item['path'], safe='/'))}",
                     item["download_path"])
-                saved = connection.execute("SELECT response FROM publications WHERE operation_id=?", (match[1],)).fetchone() if match else None
-                if saved is None or item not in json.loads(saved[0])["outputs"]["files"]:
+                saved = None
+                if match and connection.execute("SELECT 1 FROM publications WHERE operation_id=?", (match[1],)).fetchone():
+                    self._ensure_file_index(connection, match[1])
+                    saved = connection.execute("SELECT descriptor FROM publication_files WHERE operation_id=? AND path=?", (match[1], item['path'])).fetchone()
+                if saved is None or item != json.loads(saved[0]):
                     raise ValueError("Required output is not a prior published version")
                 key = item["path"].casefold()
                 if key in dependency_names and dependency_names[key] != item:
@@ -164,6 +195,7 @@ class OperationOutputs:
                     outputs["state"] = checkpoint_state
                 response = dict(status="OK", kind="json", data=report, outputs=outputs)
                 connection.execute("UPDATE publications SET response=? WHERE operation_id=?", (json.dumps(response, allow_nan=False), operation_id))
+                self._write_file_index(connection, outputs)
                 for key in checkpoint_keys:
                     connection.execute("INSERT OR REPLACE INTO checkpoints VALUES(?,?)", (key, operation_id))
                 connection.commit()
@@ -173,14 +205,17 @@ class OperationOutputs:
 
     def recover(self, operation_id):
         self._operation_id(operation_id)
-        connection = self._connection()
+        with activation_stage('Open publication journal'):
+            connection = self._connection()
         try:
-            row = connection.execute("SELECT response FROM publications WHERE operation_id=?", (operation_id,)).fetchone()
+            with activation_stage('Read publication response from SQLite'):
+                row = connection.execute("SELECT response FROM publications WHERE operation_id=?", (operation_id,)).fetchone()
         finally:
             connection.close()
         if row is None:
             raise KeyError("operation_not_found")
-        return json.loads(row[0])
+        with activation_stage('Parse publication response JSON'):
+            return json.loads(row[0])
 
     def checkpoint(self, name):
         """Read the last publication atomically committed for a checkpoint kind."""
@@ -191,22 +226,44 @@ class OperationOutputs:
             connection.close()
         return json.loads(row[0]) if row else None
 
+    def checkpoint_manifest(self, name):
+        """Read only the indexed inventory; full checkpoint() remains compatible."""
+        connection = self._connection()
+        try:
+            row = connection.execute("SELECT operation_id FROM checkpoints WHERE name=?", (name,)).fetchone()
+            if row is None:
+                return None
+            self._ensure_file_index(connection, row[0])
+            inventory = connection.execute("SELECT inventory FROM publication_manifests WHERE operation_id=?", (row[0],)).fetchone()[0]
+            connection.commit()
+            return {'outputs': json.loads(inventory)}
+        finally:
+            connection.close()
+
     def file_version(self, name, digest):
-        """Find an existing immutable download reference for exact saved bytes."""
+        """Find an immutable version using the indexed path/hash pair."""
         output_path(self.folder, name)
         connection = self._connection()
         try:
-            row = connection.execute(
-                "SELECT file.value FROM publications, json_each(response, '$.outputs.files') AS file "
-                "WHERE json_extract(file.value, '$.path')=? AND json_extract(file.value, '$.sha256')=? ORDER BY sequence DESC LIMIT 1",
-                (name, digest)).fetchone()
+            missing = connection.execute("SELECT p.operation_id FROM publications p LEFT JOIN publication_manifests m USING(operation_id) WHERE m.operation_id IS NULL").fetchall()
+            for (operation_id,) in missing:
+                self._ensure_file_index(connection, operation_id)
+            row = connection.execute("SELECT f.descriptor FROM publication_files f JOIN publications p USING(operation_id) WHERE f.path=? AND f.sha256=? ORDER BY f.sequence DESC LIMIT 1", (name, digest)).fetchone()
+            connection.commit()
         finally:
             connection.close()
         return json.loads(row[0]) if row else None
 
     def download(self, operation_id, name):
-        response = self.recover(operation_id)
-        descriptor = next((item for item in response["outputs"]["files"] if item["path"] == name), None)
+        self._operation_id(operation_id)
+        connection = self._connection()
+        try:
+            self._ensure_file_index(connection, operation_id)
+            row = connection.execute("SELECT descriptor FROM publication_files WHERE operation_id=? AND path=?", (operation_id, name)).fetchone()
+            connection.commit()
+        finally:
+            connection.close()
+        descriptor = json.loads(row[0]) if row is not None else None
         if descriptor is None:
             raise KeyError("operation_file_not_found")
         path = output_path(self.root / operation_id, name)

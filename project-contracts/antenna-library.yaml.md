@@ -1,20 +1,47 @@
 # Antenna model library
 
-Use a YAML or JSON library to define reusable antenna models. The planning
-service ships a global catalog. To add a workspace model, put the library
-under `antennas/` and upload it to the open scenario. The interface's
+Use reusable antenna models from the catalog bundled with the network service
+or scenario-local definitions. The interface's
 `antenna_id` selects a scenario antenna profile. That profile's `model_id`
 selects the model.
 
-```python
-session.upload_configuration(
-    antenna_library="custom_omni.yaml",
-    antennas={"lte_terminal": {"model_id": "custom_omni"}},
-)
+## SDK v2: embedded model definitions
+
+SDK v2 uploads raw scenario inputs and the server loads their models. For a
+custom model, embed the library in `scenario.toml`:
+
+```toml
+[[antenna_library.antennas]]
+id = "custom_omni"
+type = "omni"
+
+[[antenna_library.antennas.patterns]]
+frequency_mhz = 450.0
+max_gain_dbi = 3.0
+
+[antennas.lte_terminal]
+model_id = "custom_omni"
+auto_tune = false
 ```
 
-Here `lte_terminal` is an existing scenario antenna profile. Apply the
-configuration before building candidates and computing metrics.
+Then explicitly sync, validate, build and activate the project before generating
+candidates and computing metrics. Built-in model IDs need no embedded copy.
+The server currently does not accept `antenna_library` as a `[files]` compiler
+role. Listing a YAML path there can transfer bytes but validation/build rejects
+the unsupported role; it does not load the library.
+
+`auto_tune` belongs to `[antennas.<profile>]`, defaults to `false`, and is not a
+model-library or placement field. It permits explicit Cell azimuth tuning;
+it does not run a search during sync/build. See the
+[placement and tuning contract](antenna-placements.toml.md#profile-controlled-auto-tuning).
+
+## Legacy SDK: external YAML/JSON
+
+The preserved `cisei_planning_sdk` supports
+`session.upload_configuration(antenna_library="custom_omni.yaml",
+antennas={"lte_terminal": {"model_id": "custom_omni"}})`. This is an old SDK
+operation, unavailable on an SDK v2 `Project`. The library fields below describe
+both the external document and the embedded `antenna_library` table.
 
 ## Library fields
 

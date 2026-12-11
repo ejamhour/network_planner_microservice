@@ -1,0 +1,133 @@
+[scenario]
+working_crs = "EPSG:31982"
+
+[antennas.ge_radio_1]
+kind = "omni"
+gain_dbi = 8.15
+height_m = 7.0
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+original_type = "OMNI"
+
+[antennas.ge_radio_2]
+kind = "omni"
+gain_dbi = 14.0
+height_m = 7.0
+description = "Antena YAGI original; ganho informado, sem diagrama direcional disponível"
+original_type = "YAGI"
+
+[antennas.ge_radio_3]
+kind = "omni"
+gain_dbi = 2.5
+height_m = 7.0
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+original_type = "OMNI"
+
+[interfaces.ge_radio_1]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+
+[interfaces.ge_radio_2]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = true
+
+[interfaces.ge_radio_3]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = true
+
+[interfaces.ge_radio_1_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = false
+
+[interfaces.ge_radio_2_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+
+[interfaces.ge_radio_3_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = false
+
+[devices.ge_radio_1]
+mount_height_m = 7.0
+interfaces = ["ge_radio_1"]
+can_route = true
+connected = false
+
+[devices.ge_radio_2]
+interfaces = ["ge_radio_2"]
+can_route = true
+connected = false
+
+[devices.ge_radio_3]
+interfaces = ["ge_radio_3"]
+can_route = true
+connected = false
+
+[devices.ge_radio_1_leaf]
+interfaces = ["ge_radio_1_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_2_leaf]
+interfaces = ["ge_radio_2_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_3_leaf]
+interfaces = ["ge_radio_3_leaf"]
+can_route = false
+connected = false
+
+[instances]
+format = "csv"
+profile_column = "device_profile"
+
+[net]
+connectivity = []
+
+[attachments]
+format = "csv"
+
+[mesh]
+assume_symmetric_features = true
+max_repeaters = 2
+max_candidates = 5
+segment_threshold = 3.0
+search_heuristic = "sector_band"
+search_midpoint = true
+
+[mesh.poles]
+format = "csv"
+profile_column = "device_profile"
+
+[mesh.network]
+parent_candidates = 2
+corridor_m = 1500.0
+final_degree = 3
+
+# SDK v2 dependencies are project-local, uploaded through the input manifest.
+[files]
+nodes = "nodes.csv"
+poles = "poles.csv"
+attached_equipment = "attached_equipment.csv"
+antenna_placements = "antenna_placements.toml"
+
+[files.metrics]
+ge_mesh = "metrics/e06_ge_rssi_rank.toml"

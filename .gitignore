@@ -40,3 +40,6 @@ dist/
 build/
 *.egg-info/
 tests/jupyter/cisei_workspace/
+
+# Regenerable notebook graph exports; solved data remains in result/checkpoint files.
+examples_v2/projects/*/views/

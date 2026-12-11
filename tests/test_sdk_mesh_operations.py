@@ -157,3 +157,35 @@ def test_sdk_invalid_wait_controls_do_not_dispatch_work(mesh_project, monkeypatc
     for settings in ({"poll_interval": 0}, {"timeout": -1}, {"on_progress": 1}):
         with pytest.raises((TypeError, ValueError)):
             project.mesh.add_repeaters(**settings)
+
+
+def test_exhausted_configuration_is_remembered_across_switch_and_reopen(mesh_project):
+    from test_project_runtime import worker_disconnect
+    _, _, runtime, project, _ = mesh_project
+    settings = dict(max_repeaters=0, parent_candidates=1, corridor_m=10,
+                    segment_threshold=2.0, geo_base_url='http://features.test', poll_interval=.01)
+    first = project.mesh.add_repeaters(**settings)
+    assert first['expansion_status'] == 'stalled' and first['rounds_completed'] > 0
+    other = project.mesh.add_repeaters(**{**settings, 'corridor_m':20})
+    assert other['rounds_completed'] > 0
+    repeated = project.mesh.add_repeaters(**settings)
+    assert repeated['rounds_completed'] == 0 and repeated['expansion_status'] == 'stalled'
+    history = json.loads((project.path / 'outputs/mesh_preparation.json').read_text())['mesh_network']
+    assert history['expansion_tried']
+    assert all('study_network_key' in step for step in history['steps'])
+    worker_disconnect(runtime)
+    assert project.activate()['valid']
+    assert project.mesh.add_repeaters(**{**settings, 'max_rounds':1})['rounds_completed'] == 0
+
+
+def test_successful_connection_still_reenables_failed_sources(mesh_project):
+    _, _, _, project, _ = mesh_project
+    settings = dict(max_repeaters=0, parent_candidates=1, corridor_m=10,
+                    segment_threshold=2.0, geo_base_url='http://features.test', poll_interval=.01)
+    assert project.mesh.add_repeaters(**settings)['expansion_status'] == 'stalled'
+    connected = project.mesh.add_repeaters(**{**settings, 'max_repeaters':2, 'max_rounds':1})
+    assert connected['rounds_completed'] == 1
+    # An accepted connection creates a new network state. Old failures are not
+    # reused against it even when returning to the original configuration.
+    again = project.mesh.add_repeaters(**{**settings, 'max_rounds':1})
+    assert again['rounds_completed'] == 1

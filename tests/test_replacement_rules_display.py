@@ -75,12 +75,16 @@ def test_missing_report_shows_rules_without_stale_counts(recipe):
     assert 'Total devices:' not in html
 
 
-def test_hybrid_notebook_shows_rules_and_summary_through_sdk_calls():
+def test_hybrid_notebook_previews_sql_before_preparation():
     root=Path(__file__).resolve().parents[1]
     notebook=json.loads((root/'examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb').read_text())
     code=[''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
-    preview=next(i for i,s in enumerate(code) if s.startswith('show_replacement_rules('))
+    preview=next(i for i,s in enumerate(code) if s.startswith('replacement_preview = preview_replacements('))
     prepare=next(i for i,s in enumerate(code) if s.startswith('replacement_report = prepare_derived_project('))
     assert preview<prepare
-    assert any(s.startswith('show_replacement_rules(') and 'replacement_report.json' in s for s in code[prepare+1:])
-    assert not code[prepare].rstrip().endswith('\nreplacement_report')
+    assert 'extension_sql.toml' in code[preview] and 'extension_sql.toml' in code[prepare]
+    assert any('show_replacement_preview(replacement_report["selection_preview"])' in s for s in code[prepare+1:])
+    assert not any('show_replacement_rules(' in s for s in code)
+    assert not any('try:' in s or 'def ' in s for s in code)
+    for source in code:
+        compile(source, '<notebook cell>', 'exec')

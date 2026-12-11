@@ -1,26 +1,20 @@
 # Hybrid phase 2
 
-Replacement uses two independent source-LTE rank thresholds:
+The cell-based example uses `extension_sql.toml` and the saved phase 1 network.
+SQLite views and named sets select original equipment; ordered replacement actions
+assign each instance at most once. Preview before preparing the derived inputs.
 
-- Rank < 1.5: eligible for a dual-radio gateway; convert only sites selected among
-  the nearest two eligible gateways within 3 km of a deficient Wi-SUN leaf.
-- Rank from 1.5 through 3.5: retain the original LTE-only leaf.
-- Rank > 3.5, or unreachable: terminal Wi-SUN leaf.
+- Preferred LTE link metric > 3.5 or calculated unreachable LTE: GE Orbit router.
+- LTE leaf with calculated rank < 2.0 and within 10000 m of a selected deficient
+  device: dual-radio LTE/Wi-SUN gateway.
+- Other equipment retains its original profile. There is no nearest-N selection.
 
-Rules are ordered and first-match; there is no unconditional fallback. Gateway
-eligibility is a quality criterion, not an aggregated bandwidth capacity check.
-Unselected eligible sites keep LTE-only equipment. The replacement report lists
-nearest-N selections and leaves without enough eligible neighbors.
+`strong_lte` and `needs_new_tech_locations` are recipe-defined SQLite views,
+not fixed SDK rules. Rank and preferred-link metric are different evidence.
 
-The Wi-SUN topology connects dual-radio LTE/Wi-SUN gateways to terminal
-`wisun_leaf` devices. Leaves have `can_route = false` and their Wi-SUN
-interface has `can_relay = false`.
-
-The Wi-SUN connectivity rule uses `source = "relay"` and
-`destination = "non_relay"`. There are no Wi-SUN RF links between two gateways
-or between two leaves. Gateways keep internal connections between their own
-LTE and Wi-SUN interfaces; the LTE RF rule connects them to the existing towers.
-
-After changing these inputs, reopen/sync/build/activate phase 2 and regenerate
-candidates, metrics and the solution. Saved results from the previous routing
-topology must not be reused as the current solution.
+All GE Orbit field devices and gateways can route and relay. Orbit RF
+connectivity uses relay-to-relay, 10 km limit and degree 3. The solver may
+select multihop routes through existing field devices; no sites are added.
+The technology key is `ge_orbit`. The 915 MHz model retains the original
+numerical demonstration assumptions, not validated GE Orbit specifications.
+Preparation backs up previous phase 2 inputs and outputs. Phase 1 is unchanged.

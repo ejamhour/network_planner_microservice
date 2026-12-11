@@ -28,7 +28,8 @@ def _viewer_html(template, data):
     document = resources.joinpath(template).read_text(encoding="utf-8")
     for placeholder, filename in (("__EQUIPMENT_SCRIPT__", "_equipment.js"),
                                   ("__REPORT_FIELDS__", "_report_fields.js"),
-                                  ("__CELL_SOLUTION__", "_cell_solution.js")):
+                                  ("__CELL_SOLUTION__", "_cell_solution.js"),
+                                  ("__RANK_LAYOUT__", "_rank_layout.js")):
         if placeholder in document:
             document = document.replace(placeholder, resources.joinpath(filename).read_text(encoding="utf-8"))
     return document.replace("__VIEWER_PAYLOAD__", payload)
@@ -64,13 +65,16 @@ def _network(source):
 class NetworkView:
     """Latest locally saved accepted network, independent of server availability.
 
-    Construct from a result/report dictionary or JSON path. from_project() reads
-    the modern Mesh stage report; it does not select files by modification time.
+    Construct from a result/report dictionary, JSON path or Project, or omit the
+    source to use the default project. from_project() resolves the saved planner
+    checkpoint; it does not select files by modification time.
     Reconstruct the viewer explicitly after newer artifacts have been delivered.
     """
     _template_name = "_viewer.html"
 
-    def __init__(self, source, *, title="Latest saved network", attached_equipment=None):
+    def __init__(self, source=None, *, title="Latest saved network", attached_equipment=None):
+        from .project_sources import resolve_source
+        source = resolve_source(source)
         self._payload = {"title": title, "network": _network(source), "proposal": None}
         if attached_equipment is not None:
             if isinstance(attached_equipment, (str, Path)):
@@ -83,12 +87,9 @@ class NetworkView:
             self._payload["network"]["attached_equipment"] = deepcopy(attached_equipment)
 
     @classmethod
-    def from_project(cls, folder, **kwargs):
-        folder = Path(folder).expanduser()
-        checkpoint = _read(folder / "outputs/planning/checkpoint.json")
-        if checkpoint.get("planner") != "mesh":
-            raise ValueError("from_project expects a Mesh checkpoint; supply a Graph/Cell result file directly")
-        return cls(folder / "outputs/mesh_preparation.json", **kwargs)
+    def from_project(cls, folder=None, **kwargs):
+        from .project_sources import project_artifact
+        return cls(project_artifact(folder), **kwargs)
 
     def to_html(self):
         """Render the selected template with safely embedded local snapshot data."""

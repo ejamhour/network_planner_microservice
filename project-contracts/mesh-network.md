@@ -2,8 +2,8 @@
 
 The [advanced Mesh operations contract](mesh-operations.md) specifies step 5.1:
 batches, automatic retries, latest-state inspection and separate redesign
-proposals. Those extensions are not implemented merely by the core workflow
-described below. A two-endpoint link project uses this same Mesh workflow; no
+proposals. Their implemented SDK surface is documented there; the core workflow
+below is only the basic execution sequence. A two-endpoint link project uses this same Mesh workflow; no
 separate SDK link-project API is required.
 
 ## SDK v2: server-managed project workflow
@@ -59,8 +59,8 @@ checkpoint. [Activation and restoration](project-restoration.md) restore partial
 metrics, solved or pruned state without rerunning search, pruning or solve.
 [Explicit close](project-close.md) verifies saved artifacts before deleting server
 storage. These stages have API/SDK regression coverage; full example-notebook
-acceptance is separate. Dedicated link planning, bounded/background expansion
-and path improvement have not been migrated to SDK v2 by this change.
+acceptance is separate. Bounded/background expansion and separate link-improvement proposals are
+implemented; see the advanced operations contract for their SDK methods.
 
 ## Original SDK compatibility reference
 
@@ -196,3 +196,27 @@ concluída. As extrações concluídas ficam no cache para repetição. Os snaps
 são gravados depois da resposta da inclusão; não constituem retomada de job em
 execução. Para comparar configurações, criar uma cópia do projeto antes de
 alterar entradas. As saídas da própria pasta são atualizadas em nova execução.
+
+
+## SDK v2 example 4: two demands with alternative POPs
+
+`examples_v2/notebooks/v2_example_4_mesh_basic.ipynb` connects Copel and a synthetic western leaf toward two connected original POPs,
+Guaíra and Itália, in one project.
+The local terrain metric rejects hops longer than 4000 m during both search
+and final scoring; this is a documented demonstration constraint, not a radio
+range calibration. It uses `mesh.add_repeaters(parent_candidates=2)` rather than two fixed-parent
+`propose_link` calls. Optional equipment is offered through the separate pole
+inventory. The selected path is followed by normal candidate generation, full
+Features metrics, solve and optional pruning. The default terrain-obstruction
+metric requires `terrain_peak.vv_0`; the terrain-propagation-only group is not
+sufficient. Original sites and infrastructure inputs remain intact.
+
+
+Example 4 now explicitly tests the original four-site configuration with the
+Graph planner first. The direct solve is copied to `studies/direct_baseline.json`
+for comparison. Building these direct candidates resets the active Mesh engine
+and uses original inputs; it is not an inspection of the previously expanded
+network. The next Mesh phase uses two `add_repeaters(max_rounds=1)` calls. Each
+continues latest construction state and displays `MeshExpansionView`; one round
+is a required-interface study, not a single inserted repeater. Final Mesh
+candidates are generated only after paused construction has been continued.

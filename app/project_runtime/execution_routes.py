@@ -6,7 +6,7 @@ API. Algorithm selection and planner result enrichment stay in execution.py.
 import sqlite3
 from typing import Literal
 from fastapi import APIRouter, Depends, Request, HTTPException, Header
-from pydantic import ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project
 from app.planning_support import MetricComputeBody, SolveBody, _metrics_response
@@ -27,6 +27,21 @@ class MetricBody(MetricComputeBody):
 
 class NetworkSolveBody(SolveBody):
     model_config = ConfigDict(extra="forbid")
+
+
+class PathEvaluationBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    path_metric: str = Field(default="max_load_weighted_path", min_length=1, max_length=100000)
+    network_metric: str = Field(default="default_network", min_length=1, max_length=100000)
+
+    @field_validator("path_metric", "network_metric")
+    @classmethod
+    def safe_metric_reference(cls, value):
+        import re
+        if not any(token in value for token in ("\n", "=", "{")) and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", value):
+            raise ValueError("Use a metric resource name or an inline metric specification, not a file path.")
+        return value
+
 
 
 def execution_router(planner_kind):
@@ -75,6 +90,8 @@ def execution_router(planner_kind):
             progress = metric_progress(state, len(runtime.planning_planners[identity["project_id"]].candidate_edges))
             if progress is not None:
                 data["data"]["batch"] = progress
+            if state.metric_reuse_summary is not None:
+                data['data']['metric_reuse'] = state.metric_reuse_summary
             return data
 
 
@@ -120,5 +137,28 @@ def execution_router(planner_kind):
             report.update(stage=f"{planner_kind}_solution", **solution_payload(result))
             return {"status": "OK", "kind": "json", "data": report}
 
+
+    @router.post("/solution/evaluate-paths")
+    async def evaluate_paths(request: Request, body: PathEvaluationBody,
+                             x_operation_id: str | None = Header(default=None, pattern=r"^[0-9a-f]{32}$"),
+                             authorized=Depends(authorized_project)):
+        store, identity, _ = authorized
+        runtime = request.app.state.runtime
+        async def action():
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind, stage="get_solution")
+            if issue:
+                return operation_failure(issue, stage=f"{planner_kind}_path_evaluation")
+            from .path_evaluation import evaluate_paths as evaluate
+            try:
+                data = await run_in_threadpool(evaluate, runtime, store, identity,
+                    planner_kind=planner_kind, **body.model_dump())
+            except ProjectValidationError as exc:
+                return {"status": "OK", "kind": "json", "data": exc.to_dict()}
+            except (ValueError, KeyError, TypeError) as exc:
+                return operation_failure(("path_evaluation_failed", str(exc)), stage=f"{planner_kind}_path_evaluation")
+            return {"status": "OK", "kind": "json", "data": data}
+        return await run_project_operation(runtime, store, identity, x_operation_id,
+            {"method": "POST", "path": f"/projects/{identity['project_id']}/{planner_kind}/solution/evaluate-paths",
+             "body": body.model_dump(mode="json")}, action, stage=f"{planner_kind}_path_evaluation")
 
     return router

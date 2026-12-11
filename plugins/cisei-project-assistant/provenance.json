@@ -1,0 +1,419 @@
+{
+  "format": "cisei-project-assistant-provenance",
+  "version": 1,
+  "snapshot_date": "2026-12-03",
+  "plugin_version": "0.1.0",
+  "repository": "https://github.com/ejamhour/network_planner_microservice",
+  "source_commit": "8a65ccbd7ee7533b70cff53d6e1db5d0143b574b",
+  "source_branch": "main",
+  "sdk_version": "0.1.0",
+  "includes_uncommitted_sources": true,
+  "uncommitted_sources": [
+    "client_sdk_v2/README.md",
+    "client_sdk_v2/docs/features.md",
+    "project-contracts/README.md",
+    "project-contracts/antenna-library.yaml.md",
+    "project-contracts/antenna-placements.toml.md",
+    "project-contracts/feature-checkpoint.md",
+    "project-contracts/feature-extraction.md",
+    "project-contracts/features.json.md",
+    "project-contracts/graph-execution.md",
+    "project-contracts/scenario.reference.toml",
+    "project-contracts/upload-manifest.md"
+  ],
+  "scope": "Knowledge and synthetic source templates; no bundled service, SDK wheel or MCP tools",
+  "source_documents": [
+    {
+      "source": "project-contracts/README.md",
+      "sha256": "a3c1e4fd246005a91ba3e704ad093018d6397f1109252f184abf94fde4c810a3",
+      "packaged_path": "skills/cisei-create-project/references/contracts/README.md"
+    },
+    {
+      "source": "project-contracts/project-session.md",
+      "sha256": "1f5a9225ac098e1c5c822db865b3c6a4fa9f8f6cc589bec81a0d0f09e242af42",
+      "packaged_path": "skills/cisei-create-project/references/contracts/project-session.md"
+    },
+    {
+      "source": "project-contracts/upload-manifest.md",
+      "sha256": "eca58fdaa9c19698fa60c3f315541fa27834ab823a337d48633e3509c37bbe61",
+      "packaged_path": "skills/cisei-create-project/references/contracts/upload-manifest.md"
+    },
+    {
+      "source": "project-contracts/operation-outputs.md",
+      "sha256": "8ed09142482e869f220a153eea6fd37896747d7c88e4f17d5aabc2162c11e901",
+      "packaged_path": "skills/cisei-create-project/references/contracts/operation-outputs.md"
+    },
+    {
+      "source": "project-contracts/scenario.reference.toml",
+      "sha256": "faa3624093a7cf0cadfe4ad7f23df236c87f25726e657bcd0750d655a88a7b82",
+      "packaged_path": "skills/cisei-create-project/references/contracts/scenario.reference.toml"
+    },
+    {
+      "source": "project-contracts/scenario.reference.nodes.csv",
+      "sha256": "f1973e5db8ec1e4ec202169fdad9e7d22d66e2b04d8fea0a42af6a9ba5f121b1",
+      "packaged_path": "skills/cisei-create-project/references/contracts/scenario.reference.nodes.csv"
+    },
+    {
+      "source": "project-contracts/nodes.csv.md",
+      "sha256": "01d8e9abe6286ee7b565e977d057076b7a277aed17d08ffa3b1cd63b445e41e4",
+      "packaged_path": "skills/cisei-create-project/references/contracts/nodes.csv.md"
+    },
+    {
+      "source": "project-contracts/antenna-placements.toml.md",
+      "sha256": "8b4f919a3e88b8cba9cba6bb831288a81ab48fbc6ebd6aa1be1d5e9b93e277dd",
+      "packaged_path": "skills/cisei-create-project/references/contracts/antenna-placements.toml.md"
+    },
+    {
+      "source": "project-contracts/antenna-library.yaml.md",
+      "sha256": "f525831f727eeeb737fd4989dc870eb99354fda9315c08ced5ad7e2d7ee11937",
+      "packaged_path": "skills/cisei-create-project/references/contracts/antenna-library.yaml.md"
+    },
+    {
+      "source": "project-contracts/metric.toml.md",
+      "sha256": "f86e385135214955ca259ca0dee15ce5c4dac48144e4461e74dae3ac94cb9efe",
+      "packaged_path": "skills/cisei-create-project/references/contracts/metric.toml.md"
+    },
+    {
+      "source": "project-contracts/features.json.md",
+      "sha256": "b3ebd3601b3658ac07689d9a4699ba746a60d01fcff291071a81af7836ee4d96",
+      "packaged_path": "skills/cisei-create-project/references/contracts/features.json.md"
+    },
+    {
+      "source": "project-contracts/feature-extraction.md",
+      "sha256": "2c58f85beebc54e56077189586d1c9d27dc0cfd991bedec96ca1557a76b4585f",
+      "packaged_path": "skills/cisei-create-project/references/contracts/feature-extraction.md"
+    },
+    {
+      "source": "project-contracts/feature-checkpoint.md",
+      "sha256": "f34bcd421c9aed565dea8e5b8b079cd0c886309a458c39691977cef49ac42926",
+      "packaged_path": "skills/cisei-create-project/references/contracts/feature-checkpoint.md"
+    },
+    {
+      "source": "project-contracts/planning-checkpoint.md",
+      "sha256": "85720cf5c83bd153140809b29ea61e30505422be5d4c93c8b5ed1897c889cd09",
+      "packaged_path": "skills/cisei-create-project/references/contracts/planning-checkpoint.md"
+    },
+    {
+      "source": "project-contracts/project-restoration.md",
+      "sha256": "c4e21736e0efcbf47e6ec4948f5f8bb271bd71807cf58e1aa2f3030f2a7e23b8",
+      "packaged_path": "skills/cisei-create-project/references/contracts/project-restoration.md"
+    },
+    {
+      "source": "project-contracts/project-close.md",
+      "sha256": "e57ab5f51fc2a672633d2d3af996b61e3ea375760359db05d284d573980c0e22",
+      "packaged_path": "skills/cisei-create-project/references/contracts/project-close.md"
+    },
+    {
+      "source": "project-contracts/project-status.md",
+      "sha256": "b480557ce72528065fb955328dfe83e6ad479e398fdd2999c954c08c0a722858",
+      "packaged_path": "skills/cisei-create-project/references/contracts/project-status.md"
+    },
+    {
+      "source": "project-contracts/graph-execution.md",
+      "sha256": "cfd0cb383dce9e1e539f4884445e4cd49aa68618e5b22a655b62345c801c7638",
+      "packaged_path": "skills/cisei-create-project/references/contracts/graph-execution.md"
+    },
+    {
+      "source": "project-contracts/cell-execution.md",
+      "sha256": "6a154d1a3d9d7d053dde7f1fca57382e97a2a9af5087eaf88e9969a52a98d4db",
+      "packaged_path": "skills/cisei-create-project/references/contracts/cell-execution.md"
+    },
+    {
+      "source": "project-contracts/mesh-network.md",
+      "sha256": "f9e416a5faec386a2fb972f30cd3edf328abfe9c1e9899c4612d639ce1757012",
+      "packaged_path": "skills/cisei-create-project/references/contracts/mesh-network.md"
+    },
+    {
+      "source": "project-contracts/mesh-operations.md",
+      "sha256": "c3c91bb63cede1f548c2cc34dd406953d5bafd3b12dd0ab9fde18b1128cf5bb3",
+      "packaged_path": "skills/cisei-create-project/references/contracts/mesh-operations.md"
+    },
+    {
+      "source": "project-contracts/poles.csv.md",
+      "sha256": "8f4c6d54bd120148ccad926c8f4a16aaa364994d631d31b822c3461151fa0ee2",
+      "packaged_path": "skills/cisei-create-project/references/contracts/poles.csv.md"
+    },
+    {
+      "source": "project-contracts/attached-equipment.csv.md",
+      "sha256": "1d8cb4bc4a1ec5f725a3d5380373a618736518a47880966a7dfcacf9ba8bca0e",
+      "packaged_path": "skills/cisei-create-project/references/contracts/attached-equipment.csv.md"
+    },
+    {
+      "source": "project-contracts/extension.toml.md",
+      "sha256": "38c8d0a7ed918b0dc47a8ef42dd318766fa9a85c4774c7601c67b3840a7f2d70",
+      "packaged_path": "skills/cisei-create-project/references/contracts/extension.toml.md"
+    },
+    {
+      "source": "project-contracts/result.json.md",
+      "sha256": "2288f298851588dbd6fb23770583914df98a3162412a87fb63a5978680eec07c",
+      "packaged_path": "skills/cisei-create-project/references/contracts/result.json.md"
+    },
+    {
+      "source": "project-contracts/local-viewers.md",
+      "sha256": "6d6e1f51fe7db9808ff848c9c483ba79405e08dda6ddbb9c5c3f923b0bf226ca",
+      "packaged_path": "skills/cisei-create-project/references/contracts/local-viewers.md"
+    },
+    {
+      "source": "client_sdk_v2/README.md",
+      "sha256": "219b02dade8ec43d09b803eb5ee7273e0e3eaecc05a4b27868bb3cbbfeaff485",
+      "packaged_path": "skills/cisei-create-project/references/sdk/README.md"
+    },
+    {
+      "source": "client_sdk_v2/docs/features.md",
+      "sha256": "e20ccba2c7acbe81d67dca2dde857557b8228771a79d7058a3da885ffa1c3dd2",
+      "packaged_path": "skills/cisei-create-project/references/sdk/docs/features.md"
+    },
+    {
+      "source": "examples_v2/metrics/lte450_link_margin.toml",
+      "sha256": "90f071d9818061def95bfbdb725f2260af0f105dac318bf68a964cfe7e2c7f6b",
+      "packaged_path": "skills/cisei-create-project/assets/templates/lte/metrics/lte450_link_margin.toml"
+    },
+    {
+      "source": "examples_v2/projects/LTE_hybrid_phase2/metrics/wisun_link_margin.toml",
+      "sha256": "1c82f66e3dd6ec6c4ebd24396a70301be51b5728adf20b538cb20ed5c0a03f14",
+      "packaged_path": "skills/cisei-create-project/assets/templates/wisun/metrics/wisun_link_margin.toml"
+    },
+    {
+      "source": "examples_v2/projects/LTE_hybrid_phase2/metrics/wisun_link_margin.toml",
+      "sha256": "1c82f66e3dd6ec6c4ebd24396a70301be51b5728adf20b538cb20ed5c0a03f14",
+      "packaged_path": "skills/cisei-create-project/assets/templates/hybrid/phase2/metrics/wisun_link_margin.toml"
+    }
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "size": 2886,
+      "sha256": "227be2be62d3098b7ea0d8e242d5df20e810659680b034f814f1b5c631715b3c"
+    },
+    {
+      "path": "VALIDATION.md",
+      "size": 2364,
+      "sha256": "42d87dc0be8b65c1acb1aa26bb8e410aec6ece7cad4ad22d042c9b62d55a3e37"
+    },
+    {
+      "path": "plugin.json",
+      "size": 952,
+      "sha256": "02b08ee71095c0dca0fced1516884d396c32d5cd56ba06908ea1871e68eb2630"
+    },
+    {
+      "path": "skills/cisei-create-project/SKILL.md",
+      "size": 5683,
+      "sha256": "260239fa19b44126e09f4389e8a2041990973f98b7b8ee4295b32ab647e8b995"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/README.md",
+      "size": 2517,
+      "sha256": "3ecc806257303ae33b6f2c90712b19689d7db7590cdf049ca57725abc43e6194"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/hybrid/phase1/metrics/lte450_link_margin.toml",
+      "size": 1536,
+      "sha256": "90f071d9818061def95bfbdb725f2260af0f105dac318bf68a964cfe7e2c7f6b"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/hybrid/phase1/nodes.csv",
+      "size": 194,
+      "sha256": "cba8bebc21ce02597821536c4683c969015cc03902b9ba669ea16559c1597b38"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/hybrid/phase1/scenario.toml",
+      "size": 868,
+      "sha256": "56122c5fdec4cf753d94c9ce7f0a74b7e07ba3c58ff598b236850821f768af21"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/hybrid/phase2/extension.toml",
+      "size": 1134,
+      "sha256": "6252f04a01f65ea35be36131b0c56087b793e4028b80104c8c684292e1d8d8cf"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/hybrid/phase2/metrics/wisun_link_margin.toml",
+      "size": 502,
+      "sha256": "1c82f66e3dd6ec6c4ebd24396a70301be51b5728adf20b538cb20ed5c0a03f14"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/lte/metrics/lte450_link_margin.toml",
+      "size": 1536,
+      "sha256": "90f071d9818061def95bfbdb725f2260af0f105dac318bf68a964cfe7e2c7f6b"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/lte/nodes.csv",
+      "size": 194,
+      "sha256": "cba8bebc21ce02597821536c4683c969015cc03902b9ba669ea16559c1597b38"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/lte/scenario.toml",
+      "size": 868,
+      "sha256": "56122c5fdec4cf753d94c9ce7f0a74b7e07ba3c58ff598b236850821f768af21"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/wisun/metrics/wisun_link_margin.toml",
+      "size": 502,
+      "sha256": "1c82f66e3dd6ec6c4ebd24396a70301be51b5728adf20b538cb20ed5c0a03f14"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/wisun/nodes.csv",
+      "size": 184,
+      "sha256": "0daf35ac81295abaca2d728dd5e091492c52a96d1ac2d41ba4ae97acb04b8cdb"
+    },
+    {
+      "path": "skills/cisei-create-project/assets/templates/wisun/scenario.toml",
+      "size": 961,
+      "sha256": "ae526d89436629f119714a6f8577ee9761dfa6bb5f82bb688c6e9f14b05f90df"
+    },
+    {
+      "path": "skills/cisei-create-project/references/concepts.md",
+      "size": 3233,
+      "sha256": "0df458eb4d6c8718f0815a3bd7f5930a1fe75725c22cd884b4f919feb11219ff"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/README.md",
+      "size": 9734,
+      "sha256": "0d28c36c98e86cbfd4e543c35703c85f21242185fa39793fa27d3e3c289c6f13"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/antenna-library.yaml.md",
+      "size": 3227,
+      "sha256": "f1137a252c3347e20f09a64fb481890e25a58e48e12f15de7ab8332dd657dcf6"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/antenna-placements.toml.md",
+      "size": 9918,
+      "sha256": "8b4f919a3e88b8cba9cba6bb831288a81ab48fbc6ebd6aa1be1d5e9b93e277dd"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/attached-equipment.csv.md",
+      "size": 2144,
+      "sha256": "4f4ee7cff25433e00599f64e879956f1a59e94e7fea8ce33eee5902d890a90d2"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/cell-execution.md",
+      "size": 6413,
+      "sha256": "6a154d1a3d9d7d053dde7f1fca57382e97a2a9af5087eaf88e9969a52a98d4db"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/extension.toml.md",
+      "size": 8195,
+      "sha256": "38c8d0a7ed918b0dc47a8ef42dd318766fa9a85c4774c7601c67b3840a7f2d70"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/feature-checkpoint.md",
+      "size": 5628,
+      "sha256": "f34bcd421c9aed565dea8e5b8b079cd0c886309a458c39691977cef49ac42926"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/feature-extraction.md",
+      "size": 6769,
+      "sha256": "2c58f85beebc54e56077189586d1c9d27dc0cfd991bedec96ca1557a76b4585f"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/features.json.md",
+      "size": 3314,
+      "sha256": "44746920d92a3005682dc055f39a2bb3537a9452eb1d7b804a5aea073ee78964"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/graph-execution.md",
+      "size": 7536,
+      "sha256": "cfd0cb383dce9e1e539f4884445e4cd49aa68618e5b22a655b62345c801c7638"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/local-viewers.md",
+      "size": 9152,
+      "sha256": "6d6e1f51fe7db9808ff848c9c483ba79405e08dda6ddbb9c5c3f923b0bf226ca"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/mesh-network.md",
+      "size": 11050,
+      "sha256": "f9e416a5faec386a2fb972f30cd3edf328abfe9c1e9899c4612d639ce1757012"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/mesh-operations.md",
+      "size": 32121,
+      "sha256": "c3c91bb63cede1f548c2cc34dd406953d5bafd3b12dd0ab9fde18b1128cf5bb3"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/metric.toml.md",
+      "size": 2308,
+      "sha256": "b8b1cbb554e10cf1b051713f95b4539bc416c40790a8c685abfda3fb7c40023e"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/nodes.csv.md",
+      "size": 3856,
+      "sha256": "2ee4b9f2ee3e741e5511f0cc81d6503589697068de7690af3896a1de964ee84a"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/operation-outputs.md",
+      "size": 14767,
+      "sha256": "8ed09142482e869f220a153eea6fd37896747d7c88e4f17d5aabc2162c11e901"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/planning-checkpoint.md",
+      "size": 8522,
+      "sha256": "85720cf5c83bd153140809b29ea61e30505422be5d4c93c8b5ed1897c889cd09"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/poles.csv.md",
+      "size": 2417,
+      "sha256": "ad3d19347462d8ccf1ab877e1f431b8e07c4bc5414a1a5bb5ffa4067e12e769c"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/project-close.md",
+      "size": 4660,
+      "sha256": "e57ab5f51fc2a672633d2d3af996b61e3ea375760359db05d284d573980c0e22"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/project-restoration.md",
+      "size": 8367,
+      "sha256": "c4e21736e0efcbf47e6ec4948f5f8bb271bd71807cf58e1aa2f3030f2a7e23b8"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/project-session.md",
+      "size": 20672,
+      "sha256": "1f5a9225ac098e1c5c822db865b3c6a4fa9f8f6cc589bec81a0d0f09e242af42"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/project-status.md",
+      "size": 4113,
+      "sha256": "b480557ce72528065fb955328dfe83e6ad479e398fdd2999c954c08c0a722858"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/result.json.md",
+      "size": 5598,
+      "sha256": "cdd72fd6d5e8dd0f387d1399ab5b4b64ea69c4e3293e24b57c42005114c10f4d"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/scenario.reference.nodes.csv",
+      "size": 204,
+      "sha256": "f1973e5db8ec1e4ec202169fdad9e7d22d66e2b04d8fea0a42af6a9ba5f121b1"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/scenario.reference.toml",
+      "size": 8451,
+      "sha256": "faa3624093a7cf0cadfe4ad7f23df236c87f25726e657bcd0750d655a88a7b82"
+    },
+    {
+      "path": "skills/cisei-create-project/references/contracts/upload-manifest.md",
+      "size": 6920,
+      "sha256": "eca58fdaa9c19698fa60c3f315541fa27834ab823a337d48633e3509c37bbe61"
+    },
+    {
+      "path": "skills/cisei-create-project/references/sdk/README.md",
+      "size": 42912,
+      "sha256": "db6c920f9af18e41ddb1a9fecd18e93453f1e7d7937f6e703c864f055d16399a"
+    },
+    {
+      "path": "skills/cisei-create-project/references/sdk/docs/features.md",
+      "size": 8243,
+      "sha256": "ef336763925aeee2401743e2af17551e5803725391199011133615d0107c6e7a"
+    },
+    {
+      "path": "skills/cisei-create-project/references/troubleshooting.md",
+      "size": 3465,
+      "sha256": "120865f44ee13b7a762e7d70332f0a105f1c8562021fabb5d5027a70721cb098"
+    },
+    {
+      "path": "skills/cisei-create-project/references/workflow.md",
+      "size": 5376,
+      "sha256": "b1a270f11efd25218dc4e8f405a8cf22106a84a58746ca83c8801c09436b33c7"
+    }
+  ]
+}

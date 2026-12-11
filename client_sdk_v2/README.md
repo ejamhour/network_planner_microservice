@@ -16,6 +16,29 @@ Install the new source package for development:
 pip install -e ./client_sdk_v2
 ```
 
+## Documentation map
+
+- [Activation profiling](docs/activation-performance.md): debug stage breakdown and measured e06 restoration bottlenecks.
+
+- [Shared SDK context](docs/context.md): configure service endpoints/timeouts once; explicit arguments override defaults for planning and inspection.
+
+- [Working replacement-set TOML example](examples/replacement_sets.toml): named
+  original SQL sets, reusable views and ordered equipment-instance transitions.
+- [Feature extraction guide](docs/features.md): full/terrain paths, core
+  `compute_metrics` arguments, notebook batches, named caches and recovery.
+- [Project contracts](../project-contracts/README.md): input files, execution,
+  generated outputs and restoration.
+- [Antenna profiles and tuning](../project-contracts/antenna-placements.toml.md#profile-controlled-auto-tuning):
+  `auto_tune`, placement precedence, apply/remove and exported installations.
+- [SQL replacement contract](../project-contracts/replacement-sets.md): SDK-only
+  existing-network redesign and derived project preparation.
+- [AI-assisted replacement design](docs/replacement-design.md): query patterns,
+  preview review and technology-design workflow.
+
+For notebook helpers and panels, install `pip install -e './client_sdk_v2[jupyter]'`
+from the repository root. Use the same Python environment as the notebook kernel;
+restart an already running kernel after installing/upgrading dependencies.
+
 ## Implemented workflow
 
 ```python
@@ -47,8 +70,9 @@ not delete server files or invoke validation/planning. See the
 
 Dependencies are requests and tomlkit only. There are no imports from the old
 SDK or cisei_lib, and no local profile expansion, scenario compilation, metric
-evaluation or planner implementation. Future viewers should reuse presentation
-source deliberately; this package does not copy the old viewer/compiler tree.
+evaluation or planner implementation. Optional local viewers and Jupyter tools
+are implemented in `ui` and `jupyter`; they read delivered artifacts. Optional
+`authoring` helpers prepare derived inputs locally without compiling or solving.
 
 Validation checks uploaded files on the server without syncing or compiling.
 Its report contains valid, stage, issues, project_id, input_revision and input_hash.
@@ -214,8 +238,10 @@ combination. Failed publication preserves the previous saved artifact.
 get_result(parameter_hash=None) retrieves the latest successful server output
 without activating or even registering a worker. An optional parameter_hash
 requires an exact execution match. Input changes make the prior artifact stale
-without deleting it. Closing a project or replacing its worker preserves saved
-results. Retrieval does not restore candidates, metrics or solver objects.
+without deleting it. Worker timeout/reset preserves server results. Explicit
+close deletes verified server storage after checking local delivery; reopen and
+restore local artifacts into a new server project to continue after close.
+Retrieval does not restore candidates, metrics or solver objects.
 
 save_result(path=None, parameter_hash=None) retrieves that output and atomically
 writes it locally (default: project folder/result.json). It returns the retrieval
@@ -224,7 +250,9 @@ a file. Solve already saves result.json automatically; this helper is useful for
 an additional copy or explicit retrieval. Raw features are separate incremental
 cache files and are not duplicated inside result.json.
 
-Graph/Cell evaluation and optional Mesh planning controls remain pending. Headless advanced Mesh operations are implemented.
+Cell evaluation and headless advanced Mesh operations are implemented. The
+solution viewer's threshold/evaluation panel reads saved artifacts locally;
+it is separate from the server evaluation operation.
 Two-endpoint link projects use the existing ordinary Mesh sequence. Verified explicit project deletion is implemented.
 
 ## Cell metrics, solve and results
@@ -476,7 +504,8 @@ Select a node and parent, Propose, inspect the link, then Apply or Discard.
 The accepted network changes only on Apply. A new control restores a pending
 decision. Refresh/recover does not repeat the search. HTML views remain read-only;
 all planning runs through ordinary SDK/server calls. The complete saved-project
-example is `examples_v2/notebooks/v2_e06_mesh_replanning.ipynb`.
+example is `examples_v2/notebooks/v2_e06_01_agu_projeto_completo.ipynb`
+(or its `_panel` version).
 
 ### Cell candidate link metrics in notebooks
 
@@ -520,6 +549,10 @@ assessment through the existing evaluation API remains available separately.
 
 ### Named feature-cache versions
 
+For complete examples, defaults and the endpoint sequence, see the
+[feature extraction guide](docs/features.md) and
+[extraction/cache contract](../project-contracts/feature-extraction.md).
+
 Metric computation accepts `feature_cache_name` on Graph, Cell and Mesh:
 
 ```python
@@ -529,7 +562,8 @@ metrics = project.cell.compute_metrics(
 )
 ```
 
-Omitting the name (or using `"default"`) reuses the original cache unchanged.
+For the default full group, omitting the name (or using `"default"`) reuses the
+original cache unchanged. Terrain has a separate default identity automatically.
 A new name starts a separate logical cache for the same links; returning to an
 old name reuses its saved values. Names are case-sensitive, 1–64 letters, digits,
 underscores, hyphens or dots, starting with a letter or digit. Use a new version
@@ -629,15 +663,116 @@ kernel event loop. All planning and physical feature extraction remain remote.
 
 ### Optional equipment replacement input authoring
 
+The replacement-set workflow is now connected to project preparation. Use
+`prepare_derived_project(source, destination, recipe=...)` with the working
+`[sets.<name>] select="..."` / `[[replacement]] from_set, replace_with` TOML
+example, or call `authoring.prepare_replacement_project` explicitly.
+`authoring.select_network_groups` evaluates read-only SQL against an original
+snapshot. `authoring.preview_replacements` reads the recipe and returns group
+members and proposed assignments without creating or changing project files.
+The old recipe path remains temporarily for the existing notebooks during review;
+it will be removed when the example is migrated to this model.
+
+The current source reader is `authoring.read_existing_network(source,
+result=None)`. It accepts resolved configuration, a `{scenario, result}` bundle,
+a JSON snapshot or a folder containing `compiled_scenario.json`. An embedded
+`scenario.toml` also works. CSV-only inputs must first be compiled by the service;
+the SDK does not reconstruct resolved instances from CSV. A prior CISEI solve
+is not mandatory. Imported topology, ranks and metrics are optional evidence.
+
+`network.scenario` and `network.result` return defensive copies of canonical
+records. `network.tables()` exposes actual `sites[].devices[]` and
+`sites[].interfaces[]` instances alongside the existing topology tables. Top-level
+scenario `devices`/`interfaces` remain profile catalogs. Multiple devices per
+site, arbitrary IDs and disabled interfaces are preserved.
+
+Each named SELECT must return one column called `device_id` containing existing
+equipment IDs. Duplicate rows become one membership. Queries run in declaration
+order; each prior group becomes a relation of selected original device records.
+They can join `sites`, `devices`, `interfaces`, `rpl_nodes`, `interface_inventory`,
+`planned_nodes`, `planned_edges`, `metric_edges` and `candidate_edges`.
+`devices` contains `sites[].devices[]`, not the profile catalog. Arbitrary scalar
+attributes retain their names/types; structured attributes are JSON text usable
+with `json_extract`. Standard optional columns exist as SQL NULL when absent.
+Unknown custom columns produce explicit query feedback; `preview["schema"]`
+lists available columns.
+
+Three standard SQLite views hide common joins:
+
+- `equipment`: original device attributes plus site `lat`/`lon` (including devices without coordinates).
+- `equipment_rank`: calculated rank per interface, with `device_id`, `site_id`, `interface_id`, `tech`, `rank` and `parent_interface_id`.
+- `preferred_links`: preferred child-to-parent relations with `device_id` (child), `site_id`, `interface_id`, `tech`, `parent_interface_id`, `parent_device_id` and `metric`.
+
+For example, `SELECT DISTINCT device_id FROM preferred_links WHERE metric > 3.5`
+selects equipment with a poor preferred link. Missing metrics remain NULL;
+secondary/candidate edges are never substituted. Multiple interfaces remain
+separate rows: filter `tech` explicitly or use `DISTINCT` as appropriate.
+No device-level rank is inferred. The views are read-only and their columns also
+appear in `preview["schema"]`. Named sets can reuse these views and earlier sets.
+Recipes may define `[views.<name>] select = "..."` using standard SQLite SELECTs.
+Unlike sets, views can expose multiple columns and do not materialize equipment
+membership. For example, `strong_lte` can join equipment to calculated ranks,
+and `needs_new_tech_locations` can join an earlier named set to equipment
+coordinates. The final gateway set then only joins these two views and filters
+`distance_m(...) <= 3000`; see `examples/replacement_sets.toml`.
+Views are registered before set evaluation; any set they depend on must already
+be evaluated when the view is used. Sets still run in declaration order.
+All views, including unused definitions, are validated under the read-only
+restrictions. Names cannot shadow source tables, standard views or sets.
+View definitions and columns appear in `preview["views"]` and `preview["schema"]`.
+They exist only in the in-memory selection database and are excluded from the
+derived scenario. The Python API accepts `select_network_groups(..., views=...)`.
+
+SQLite views do not take arguments; thresholds and distance conditions remain
+ordinary SQL in the recipe. There is no stored-procedure or custom query language.
+
+SQLite executes one read-only SELECT/CTE per group in memory, with restricted
+functions and a bounded instruction budget. It cannot change source tables,
+attach databases, run PRAGMA commands or load extensions. `distance_m(lat1,
+lon1,lat2,lon2)` returns great-circle metres (NULL for missing/invalid positions).
+Counting/nearest-N have no special replacement behavior. The engine binds
+`:infinity` and `:has_calculated_solution`; the latter is true only for a
+non-installed result carrying planning provenance. Imported unknown ranks stay
+unknown, not unreachable. See the example's explicit unreachable query.
+
+Preparation now writes resolved embedded instances, not a reconstructed node CSV.
+It preserves the original configuration/topology in `source_network.json` as
+selection evidence. Eligible existing links remain candidate offers, not fixed
+routes; removed/incompatible interface links are reported. Old calculated RF
+costs are not promoted into a fresh solve. Changed equipment takes profile
+defaults; identity, coordinates and descriptive metadata survive. Supply its
+mounting height when needed. Repeats use the original snapshot; identical inputs
+preserve results, and explicit `reapply=True` backs up prior state.
+
+Missing calculation excludes only conditions using it. Initial `devices.rank`
+and calculated `planned_nodes.rank` remain different columns. Preferred-link
+conditions explicitly join `planned_nodes.parent` to the relevant link; candidate
+or secondary links are not substituted. There is no inferred equipment-rank
+aggregation or `equipment_evidence` overlay. Replacement actions run in order
+and consume selected equipment once, including no-op assignments to its existing
+profile. All queries keep seeing the unchanged original snapshot.
+The authoritative format is the [SQL replacement contract](../project-contracts/replacement-sets.md);
+see the [AI-assisted design guide](docs/replacement-design.md) for reusable query patterns.
+
 ```python
-from cisei_planning_sdk_v2.authoring import prepare_derived_project
+from cisei_planning_sdk_v2.authoring import (
+    read_existing_network, preview_replacements, prepare_derived_project,
+)
+
+network = read_existing_network(source_project)
+preview = preview_replacements(network, recipe=extension_path)
+# In Jupyter, inspect the selected IDs and SQL before preparing the copy:
+# from cisei_planning_sdk_v2.jupyter import show_replacement_preview
+# show_replacement_preview(preview)
 
 report = prepare_derived_project(
-    source_project, new_project_folder, recipe=extension_path,
+    network, new_project_folder, recipe=extension_path,
 )
 ```
 
-This offline helper applies ordered, first-match `profile`/`tags`/`rank_lte`
+#### Legacy recipe path, pending migration
+
+The old offline helper applies ordered, first-match `profile`/`tags`/`rank_lte`
 predicates to original CSV rows and assigns `replace_with` device profiles.
 Rank predicates read the source's saved result (or explicit `result=`); they do
 not assign that solved rank to the new equipment. Matched nodes use the replacement
@@ -658,23 +793,21 @@ The optional authoring module is separate from core API and Jupyter imports.
 
 ### Two-phase hybrid study and cache-only transfer
 
-The cell-based `examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb` uses
-`LTE_hybrid_phase1` (pure LTE) and `LTE_hybrid_phase2` (complete LTE/Wi-SUN Graph).
-Only the original towers are roots; replacement gateways are initially floating
-and routing-capable. No installed/fixed topology or copied ranks are used.
+The cell-based `examples_v2/notebooks/v2_example_3_lte_hybrid.ipynb` and its
+`_panel` variant share `LTE_hybrid_phase1` (pure LTE) and `LTE_hybrid_phase2`
+(LTE/GE Orbit Graph). Only original towers are roots. `extension_sql.toml`
+selects poor preferred LTE metrics > 3.5 or calculated unreachable interfaces;
+gateway candidates are LTE leaves with rank < 2.0 within 10 km of that group.
+All thresholds are editable SQL, not engine policy. There is no nearest-N rule.
 
-Wi-SUN connectivity is gateway-to-terminal-leaf only. The `wisun_leaf` device
-has `can_route = false` and a Wi-SUN interface with `can_relay = false`. Its RF
-rule selects `source = "relay"`, `destination = "non_relay"`, excluding gateway
-peering and leaf-to-leaf forwarding. Internal LTE/Wi-SUN links remain inside
-each dual-radio gateway.
-
-The gateway replacement rule can include
-`nearest = { target_profile = "wisun_leaf", count = 2, limit_m = 3000.0 }`.
-Preparation selects up to two eligible gateways per deficient leaf and converts
-their union. Unselected eligible sites remain LTE-only. Distances are calculated
-locally from CSV latitude/longitude; the report includes selected pairs and
-uncovered/undercovered leaves. No feature extraction is performed by selection.
+GE Orbit replacement field devices route and relay; RF connectivity allows
+relay-to-relay links within 10 km, degree 3. Existing field devices can forward
+multihop traffic without adding new sites. The internal technology key is
+`ge_orbit`; 915 MHz radio/metric values remain demonstration assumptions, not
+validated GE product specifications. Candidate quality and unserved equipment
+must be reviewed after solving. No installed/fixed topology or copied ranks
+are assumed. The replacement and live Graph workflow has been exercised;
+that is not an assertion of complete coverage or engineering acceptance.
 
 `destination.restore_features_from(source_project)` packages only completed,
 hash-verified raw-cache output receipts and files from the source Project handle
@@ -715,9 +848,8 @@ sessions and planning outputs. Changed derived inputs require a new empty
 destination or explicit `reapply=True`. This option preserves previous inputs
 and outputs in `.outputs/replacement-backups/` and regenerates inputs for the
 same project. Then reopen/sync/build/activate and regenerate planning outputs.
-Increase both the nearest-selection `limit_m` and Wi-SUN connectivity `limit`
-when changing the allowed gateway distance. The two-phase notebook's
-full live geographic calculation has not been run as part of migration checks.
+Review both the SQL proximity radius and radio connectivity `limit` when
+changing the allowed distance; geometric selection is not RF feasibility.
 
 Hybrid metric formulas live in project-local files, declared in the scenario and
 preparation recipe as:
@@ -725,7 +857,7 @@ preparation recipe as:
 ```toml
 [files.metrics]
 lte = "metrics/lte450_link_margin.toml"
-wisun = "metrics/wisun_link_margin.toml"
+ge_orbit = "metrics/ge_orbit_link_margin.toml"
 ```
 
 The SDK uploads these declared dependencies unchanged. The server validates and
@@ -734,15 +866,11 @@ definition. Recipe metric files are copied from beside the recipe when preparing
 the derived project. After editing a metric file, sync/build/activate the project
 and rerun the affected planning steps.
 
-`show_replacement_rules(recipe, report=None)` in the optional Jupyter module
-shows the actual ordered TOML rule definitions and a condition/replacement table.
-Before preparation, counts are marked Not applied. Passing the preparation
-report (dictionary or JSON path) adds per-rule device counts and unchanged/total
-counts, after checking that its recipe hash matches (LF/CRLF differences are
-accepted). A missing report shows rules without counts and directs the user to
-rerun preparation. Actual recipe edits still invalidate saved counts. A dual-radio device counts
-once. The example 3 notebook uses this before and after preparation; the full
-replacement_report.json is retained as provenance rather than dumped into output.
+`show_replacement_preview(preview)` displays collapsed view definitions,
+set SQL, original equipment membership and ordered action counts. After preparing,
+use `show_replacement_preview(report["selection_preview"])` to inspect the exact
+selection used. This is the helper used by both migrated example 3 notebooks.
+`show_replacement_rules` remains only for the legacy CSV recipe shape.
 
 For phase-2-only sessions, `features_from` and `restore_features_from` also accept
 an existing phase 1 folder path. Source metadata and delivery receipts are read
@@ -758,3 +886,121 @@ immediately, including phase-2-only sessions that start with offline authoring.
 Expected SDK failures show actionable messages without Python tracebacks by
 default. Script callers retain ordinary exceptions; `CISEI_NOTEBOOK_DEBUG=1`
 restores diagnostic tracebacks. Unrelated notebook Python errors are unaffected.
+
+
+### Notebook panel modules
+
+`cisei_planning_sdk_v2.jupyter.panels` organizes controls by planning workflow:
+
+- `base.py`: `BasePlanningPanel` shares notebook display, safe widget rendering,
+  asynchronous button scheduling and report validation.
+- `cell.py`: `CellPlanningPanel` manages Cell candidates, optional antenna tuning,
+  metrics, solve, inspection and output recovery.
+- `hybrid.py`: `HybridPlanningPanel` manages original-network replacement preview,
+  backed-up preparation, phase 2 open/resume and Graph candidates/metrics/solve.
+
+Radio technology is input data and display configuration, not a panel subclass.
+Panels call the public SDK and reuse `VisNetworkView`; they contain no planning
+algorithms. Legacy `jupyter.cell_panel` imports remain supported. New notebooks
+may import classes from `jupyter` or `jupyter.panels`.
+
+`examples_v2/notebooks/v2_example_3_lte_hybrid_panel.ipynb` shares the two projects
+with the cell-based example. Phase 1 opens in a normal cell; panel buttons drive
+subsequent operations. Phase 2 can be opened directly from saved state without
+rerunning phase 1. Preview does not apply replacements; preparation is explicit,
+and replacing existing phase 2 inputs requires enabling the backup option.
+
+
+### Rank layout for solved networks
+
+The shared `VisNetworkView` offers **Rank** alongside Topology and Geographic
+when the saved planned-node records contain calculated ranks. Candidate views
+never offer Rank. This applies across Cell, Graph and Mesh result viewers,
+independently of radio technology or notebook/panel presentation.
+`VisNetworkView(result_path, layout="rank")` selects it initially; using Rank
+without saved calculated ranks raises a clear error.
+
+Vertical position is proportional to saved calculated interface rank (zero at
+the top). Initial inventory rank is not substituted. Unknown/unreachable records
+are placed in a separate bottom band. Horizontal placement follows preferred
+parents and reserves label footprints across nearby ranks to reduce overlap;
+positions are fixed in this mode. Layout and filters do not change solved data.
+Alternative-parent display does not recalculate the saved ranks. Very large
+rank outliers can compress the visible range: zoom and filter as needed.
+
+
+### E06-01 complete network redesign
+
+`examples_v2/notebooks/v2_e06_01_agu_projeto_completo.ipynb` preserves the AGU-S
+construction, optional manual proposal, wider retry, final scoring/solve/pruning
+and load-weighted evaluation phases. Both cell and panel notebooks use
+`v2_e06_agu_redesign`. Inventory and trained metric
+are preserved; dependencies are project-local and declared in `[files]`.
+
+Optional Jupyter adapters `add_mesh_repeaters` and `compute_mesh_metrics` provide
+progress and durable metric batches through ordinary `project.mesh` methods.
+They do not define a second planning algorithm. Construction stays bounded and
+user-driven; opening the notebook does not automatically plan all 32 demands.
+
+`project.mesh.evaluate_paths(path_metric="max_load_weighted_path",
+network_metric="default_network")` reuses server scoring, saves evaluation in
+`result.json` and does not replan. Graph and Cell expose the same evaluation call.
+`PathEvaluationView(report_or_result_path)` presents scores and summary. See the
+[path evaluation contract](../project-contracts/path-evaluation.md). Parent
+optimization and distinct congested-link counting remain separate operations.
+
+### Mesh workflow panel
+
+`MeshPlanningPanel(project)` (from `cisei_planning_sdk_v2.jupyter`) specializes
+`BasePlanningPanel` for Mesh construction, link inspection/replanning and final
+network evaluation. Implementation: `jupyter/panels/mesh.py`. It requires notebook
+widget support. Open the project in a normal cell first; constructing the panel
+or changing tabs makes no service requests.
+
+The panel provides construction and wider-search settings, independent link
+inspection, candidate generation with `preserve_existing=True`, full-feature
+metric batches, solve, pruning and load-weighted path evaluation. Connections
+and timeouts use the project's SDK context. The hard solve limit, construction
+segment target and viewer color threshold remain separate controls. Saved-view
+buttons only read existing local outputs. Other actions explicitly invoke the
+ordinary SDK methods and replace their tab's output; earlier tabs are snapshots.
+Recovery uses the operation ID returned by SDK errors. Apply/discard/recover a
+link proposal before starting another planning action. Do not run concurrent
+planning from another notebook. Close with `close_project_control(project)`
+after actions finish.
+
+Example: `examples_v2/notebooks/v2_e06_01_agu_projeto_completo_panel.ipynb`.
+It shares `v2_e06_agu_redesign` with the cell-based notebook; it does not create a
+second study or automatically launch construction.
+
+The link inspection/replanning control starts with no selected pair. Choose an
+entry in **Planned link** to populate Node and Parent from the saved accepted
+network (preferred or secondary parent), or choose a Node and explicitly select
+its Parent. Eligible parents are displayed in increasing projected distance
+from that node, with preferred/secondary markers and saved rank as additional
+guidance. Missing coordinates are labeled and sorted last. Changing Node clears
+Parent; no parent is chosen automatically. The confirmed pair is shown above
+the actions, and Inspect/Propose remain disabled until it is valid. Refresh
+reloads delivered topology and eligibility without running a search. The graph
+automatically highlights and frames the confirmed pair. A pair without an
+accepted link is shown as a dashed, explicitly labeled selection preview; it
+does not create a candidate, proposal or saved link. Show current network
+reloads the delivered topology while retaining this focus. Graph click selection
+is not implemented by this control.
+
+The selected-network graph is displayed before the proposal output. Historical
+unsuccessful search results are kept in a collapsed section labeled with their
+own source/parent pair, so they cannot be mistaken for the current selection.
+A pending applicable proposal opens its own section for review; it remains a
+separate result until Apply.
+
+Mesh panels check worker readiness when displayed, before planning actions and
+after completion/recovery. This reads status and starts no planning. Until the
+check completes, planning buttons are disabled. **Refresh readiness** repeats
+the check; disabled buttons expose their prerequisites in tooltips and an
+expandable explanation. Button rows only wrap for available screen width; they
+are not workflow stages. An enabled planning action does not require repeating
+previous actions, although its submitted parameters still undergo validation.
+An old local `result.json` does not establish that the current restored checkpoint
+is solved: construction or candidate edits may have invalidated final execution.
+Saved-view buttons remain separate from server planning readiness.

@@ -1,4 +1,10 @@
-# Project equipment replacement recipe (SDK v2)
+# Legacy CSV equipment replacement recipe (SDK v2 compatibility)
+
+For **new studies**, use [Existing-network SQL replacement](replacement-sets.md).
+It selects canonical equipment instances through SQLite views/sets and uses
+`[[replacement]] from_set, replace_with`. The legacy `[[replacement.rules]]`
+shape below remains implemented for compatibility with earlier CSV workflows;
+it is not the model used by the migrated example 3. Do not mix these shapes.
 
 Replacement is optional **local input authoring**, not server planning. Import
 `prepare_derived_project` from `cisei_planning_sdk_v2.authoring`. It reads a source

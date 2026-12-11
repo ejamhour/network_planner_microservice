@@ -1,57 +1,98 @@
-[antennas.wisun_mesh_omni]
+# GE Orbit demonstration equipment names reuse the existing 915 MHz GE Orbit
+# radio/metric model; these are not validated GE Orbit specifications.
+# SQL replacement recipe used by the cell-based example 3 notebook.
+[antennas.ge_orbit_mesh_omni]
 kind = "omni"
 gain_dbi = 3.0
 height_m = 7.0
-description = "Assumed 3 dBi Wi-SUN mesh omni"
+description = "Assumed 3 dBi GE Orbit mesh omni"
 
-[interfaces.wisun_mesh]
-tech = "wisun"
+[interfaces.ge_orbit_mesh]
+tech = "ge_orbit"
 freq_mhz = 915.0
 tx_power_dbm = 23.0
-antenna_id = "wisun_mesh_omni"
+antenna_id = "ge_orbit_mesh_omni"
 can_relay = true
 
-[interfaces.wisun_leaf]
-tech = "wisun"
+[interfaces.ge_orbit_leaf]
+tech = "ge_orbit"
 freq_mhz = 915.0
 tx_power_dbm = 23.0
-antenna_id = "wisun_mesh_omni"
-can_relay = false
+antenna_id = "ge_orbit_mesh_omni"
+can_relay = true
 
-[devices.lte_wisun_gateway]
+[devices.lte_ge_orbit_gateway]
+mount_height_m = 7.0
 kind = "router"
 connected = false
 can_route = true
-interfaces = ["lte_client", "wisun_mesh"]
+interfaces = ["lte_client", "ge_orbit_mesh"]
 
-[devices.wisun_leaf]
-kind = "field"
+[devices.ge_orbit_router]
+mount_height_m = 7.0
+kind = "router"
 connected = false
-can_route = false
-interfaces = ["wisun_leaf"]
+can_route = true
+interfaces = ["ge_orbit_leaf"]
 
-[[replacement.rules]]
-name = "Strong LTE: gateway eligible"
-profile = "lte_leaf"
-rank_lt = 1.5
-replace_with = "lte_wisun_gateway"
+[sets.poor_preferred_link]
+select = """
+SELECT DISTINCT device_id
+FROM preferred_links
+WHERE tech = 'lte' AND metric > 3.5
+"""
 
-[replacement.rules.nearest]
-target_profile = "wisun_leaf"
-count = 2
-limit_m = 3000.0
+[sets.unreachable]
+select = """
+SELECT DISTINCT i.device_id
+FROM interfaces AS i
+JOIN rpl_nodes AS r ON r.node_id = i.interface_id
+LEFT JOIN planned_nodes AS n ON n.node_id = i.interface_id
+WHERE :has_calculated_solution
+  AND n.rank IS NULL
+  AND COALESCE(i.enabled, 1)
+  AND i.tech = 'lte'
+"""
 
-[[replacement.rules]]
-name = "Insufficient LTE: Wi-SUN leaf"
-profile = "lte_leaf"
-rank_gt = 3.5
-replace_with = "wisun_leaf"
+[sets.needs_new_tech]
+select = """
+SELECT device_id FROM poor_preferred_link
+UNION
+SELECT device_id FROM unreachable
+"""
 
-[[replacement.rules]]
-name = "Unreachable LTE: Wi-SUN leaf"
-profile = "lte_leaf"
-rank_unreachable = true
-replace_with = "wisun_leaf"
+[views.strong_lte]
+select = """
+SELECT DISTINCT e.*
+FROM equipment AS e
+JOIN equipment_rank AS r ON r.device_id = e.device_id
+WHERE e.device_profile = 'lte_leaf'
+  AND r.tech = 'lte' AND r.rank < 2.0
+"""
+
+[views.needs_new_tech_locations]
+select = """
+SELECT e.*
+FROM equipment AS e
+JOIN needs_new_tech AS target ON target.device_id = e.device_id
+"""
+
+[sets.gateway_candidates]
+select = """
+SELECT DISTINCT source.device_id
+FROM strong_lte AS source
+JOIN needs_new_tech_locations AS target
+  ON target.device_id <> source.device_id
+WHERE distance_m(source.lat, source.lon, target.lat, target.lon) <= 10000
+"""
+
+[[replacement]]
+from_set = "needs_new_tech"
+replace_with = "ge_orbit_router"
+
+[[replacement]]
+from_set = "gateway_candidates"
+replace_with = "lte_ge_orbit_gateway"
 
 [[net.connectivity]]
 kind = "rf"
@@ -63,11 +104,11 @@ degree = 3
 
 [[net.connectivity]]
 kind = "rf"
-tech = "wisun"
+tech = "ge_orbit"
 source = "relay"
-destination = "non_relay"
+destination = "relay"
 limit = 10000.0
-degree = 2
+degree = 3
 
 [[net.connectivity]]
 kind = "internal"
@@ -75,4 +116,4 @@ metric = 0.0
 
 [files.metrics]
 lte = "metrics/lte450_link_margin.toml"
-wisun = "metrics/wisun_link_margin.toml"
+ge_orbit = "metrics/ge_orbit_link_margin.toml"

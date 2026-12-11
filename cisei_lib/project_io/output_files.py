@@ -1,4 +1,5 @@
 """Atomic server output writers and streamed content identity checks."""
+from .activation_timing import activation_stage
 from hashlib import sha256
 import json
 import os
@@ -39,17 +40,22 @@ def verified_published_file(outputs, descriptor):
     if not reference.startswith(prefix):
         raise ValueError("Published file belongs to another project")
     operation_id = reference[len(prefix):].split("/", 1)[0]
-    path, actual = outputs.download(operation_id, descriptor["path"])
-    if actual != descriptor or file_identity(path) != (descriptor["size"], descriptor["sha256"]):
+    with activation_stage('Resolve published file version'):
+        path, actual = outputs.download(operation_id, descriptor["path"])
+    with activation_stage('Verify published file bytes'):
+        matches = actual == descriptor and file_identity(path) == (descriptor["size"], descriptor["sha256"])
+    if not matches:
         raise ValueError("Published file version/size/hash mismatch")
     return path
 
 
 def read_published_json(outputs, descriptor):
     """Read one exact published JSON version, independently of mutable filenames."""
-    path = verified_published_file(outputs, descriptor)
-    with path.open(encoding="utf-8") as stream:
-        return json.load(stream)
+    with activation_stage('Read published JSON: ' + descriptor['role']):
+        path = verified_published_file(outputs, descriptor)
+        with activation_stage('Parse JSON'):
+            with path.open(encoding="utf-8") as stream:
+                return json.load(stream)
 
 
 def restore_published_file(outputs, descriptor):

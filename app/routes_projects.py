@@ -200,7 +200,7 @@ def get_project_proposal(authorized=Depends(authorized_project)):
     from app.project_runtime.mesh_operations import load_proposal
     store, identity, _ = authorized
     state, artifacts = load_proposal(store, identity)
-    publication = OperationOutputs(store, identity).checkpoint("mesh_proposal")
+    publication = OperationOutputs(store, identity).checkpoint_manifest("mesh_proposal")
     return {"status": "OK", "kind": "json", "data": {**state, "artifacts": artifacts,
         "publication_operation_id": publication["outputs"]["operation_id"] if publication else None}}
 

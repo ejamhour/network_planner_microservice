@@ -20,3 +20,8 @@ examples_v2/projects/v2_e07_*/** -text
 examples_v2/projects/v2_e08_*/** -text
 examples_v2/projects/v2_e09_*/** -text
 examples_v2/projects/v2_e13_*/** -text
+
+# Match the LF files verified by the distributed restore inventories.
+examples_v2/projects/v2_example_*/**/*.toml text eol=lf
+examples_v2/projects/v2_example_*/**/*.csv text eol=lf
+examples_v2/projects/LTE_hybrid_phase2/**/*.toml text eol=lf

@@ -1,0 +1,362 @@
+{
+  "format": "cisei-replacement-set-project",
+  "version": 1,
+  "source_project": "/home/jovyan/work/examples_v2/projects/v2_e07_agu_resilience",
+  "destination_project": "/home/jovyan/work/examples_v2/projects/v2_e07_agu_replacement",
+  "source_network_sha256": "af15197dce1913f66c648ff93a365d3d585da239da4175bab34726e88d9a44e7",
+  "recipe_sha256": "5b48c52a0509285a3a9f7bd71e3e54fc6d13a3bb65f051cd8255d5da7648698a",
+  "sets": {
+    "relay": [
+      "922440330:d0"
+    ]
+  },
+  "diagnostics": [
+    {
+      "stage": "set",
+      "name": "relay",
+      "selected_ids": [
+        "922440330:d0"
+      ]
+    },
+    {
+      "stage": "replacement",
+      "index": 0,
+      "from_set": "relay",
+      "replace_with": "ge_public_lte",
+      "selected_ids": [
+        "922440330:d0"
+      ],
+      "excluded": []
+    }
+  ],
+  "assignments": [
+    {
+      "id": "922440330:d0",
+      "original": "ge_radio_1",
+      "replace_with": "ge_public_lte",
+      "replacement_index": 0
+    }
+  ],
+  "changed_count": 1,
+  "selection_preview": {
+    "format": "cisei-network-selection-preview",
+    "version": 1,
+    "sets": {
+      "relay": [
+        "922440330:d0"
+      ]
+    },
+    "groups": {
+      "relay": {
+        "device_ids": [
+          "922440330:d0"
+        ],
+        "devices": [
+          {
+            "device_id": "922440330:d0",
+            "site_id": "922440330",
+            "connected": false,
+            "can_route": true,
+            "rank": null,
+            "mount_height_m": 7.0,
+            "device_profile": "ge_radio_1"
+          }
+        ],
+        "count": 1,
+        "select": "SELECT device_id FROM equipment WHERE site_id = '922440330'"
+      }
+    },
+    "assignments": [
+      {
+        "id": "922440330:d0",
+        "original": "ge_radio_1",
+        "replace_with": "ge_public_lte",
+        "replacement_index": 0
+      }
+    ],
+    "diagnostics": [
+      {
+        "stage": "set",
+        "name": "relay",
+        "selected_ids": [
+          "922440330:d0"
+        ]
+      },
+      {
+        "stage": "replacement",
+        "index": 0,
+        "from_set": "relay",
+        "replace_with": "ge_public_lte",
+        "selected_ids": [
+          "922440330:d0"
+        ],
+        "excluded": []
+      }
+    ],
+    "views": {},
+    "schema": {
+      "sites": [
+        "site_id",
+        "lat",
+        "lon",
+        "x",
+        "y",
+        "kind",
+        "devices",
+        "interfaces"
+      ],
+      "devices": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ],
+      "interfaces": [
+        "interface_id",
+        "device_id",
+        "site_id",
+        "interface_profile",
+        "tech",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "enabled",
+        "can_relay",
+        "medium",
+        "max_links"
+      ],
+      "rpl_nodes": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "tech",
+        "connected",
+        "rank",
+        "enabled",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "mount_height_m",
+        "max_links",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "interface_inventory": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "tech",
+        "connected",
+        "rank",
+        "enabled",
+        "freq_mhz",
+        "tx_power_dbm",
+        "antenna_id",
+        "mount_height_m",
+        "max_links",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "planned_nodes": [
+        "node_id",
+        "device_id",
+        "site_id",
+        "parent",
+        "rank",
+        "advertised_rank",
+        "alternate_parents",
+        "node_index",
+        "tech",
+        "parent_site_id",
+        "connected",
+        "rpl_relay",
+        "x",
+        "y"
+      ],
+      "planned_edges": [
+        "src",
+        "dst",
+        "metric"
+      ],
+      "metric_edges": [
+        "src",
+        "dst",
+        "metric",
+        "kind",
+        "tech",
+        "src_site",
+        "dst_site",
+        "src_tech",
+        "dst_tech",
+        "src_freq_mhz",
+        "dst_freq_mhz",
+        "src_max_links",
+        "dst_max_links",
+        "src_mount_height_m",
+        "dst_mount_height_m",
+        "origin"
+      ],
+      "candidate_edges": [
+        "src",
+        "dst",
+        "metric",
+        "kind",
+        "tech",
+        "origin"
+      ],
+      "equipment": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m",
+        "lat",
+        "lon"
+      ],
+      "equipment_rank": [
+        "device_id",
+        "site_id",
+        "interface_id",
+        "tech",
+        "rank",
+        "parent_interface_id"
+      ],
+      "preferred_links": [
+        "device_id",
+        "site_id",
+        "interface_id",
+        "tech",
+        "parent_interface_id",
+        "parent_device_id",
+        "metric"
+      ],
+      "relay": [
+        "device_id",
+        "site_id",
+        "device_profile",
+        "connected",
+        "can_route",
+        "rank",
+        "mount_height_m"
+      ]
+    },
+    "parameters": {
+      "has_calculated_solution": true
+    }
+  },
+  "affected_links": [],
+  "replacements": [
+    {
+      "equipment_id": "AGU-S-P7-001:d0",
+      "site_id": "AGU-S-P7-001",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-041:d0",
+      "site_id": "AGU-S-GE-041",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-048:d0",
+      "site_id": "AGU-S-GE-048",
+      "old_profile": "ge_radio_2_leaf",
+      "new_profile": "ge_radio_2_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-051:d0",
+      "site_id": "AGU-S-GE-051",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-053:d0",
+      "site_id": "AGU-S-GE-053",
+      "old_profile": "ge_radio_1_leaf",
+      "new_profile": "ge_radio_1_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-054:d0",
+      "site_id": "AGU-S-GE-054",
+      "old_profile": "ge_radio_2_leaf",
+      "new_profile": "ge_radio_2_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-055:d0",
+      "site_id": "AGU-S-GE-055",
+      "old_profile": "ge_radio_2_leaf",
+      "new_profile": "ge_radio_2_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-056:d0",
+      "site_id": "AGU-S-GE-056",
+      "old_profile": "ge_radio_2_leaf",
+      "new_profile": "ge_radio_2_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "AGU-S-GE-057:d0",
+      "site_id": "AGU-S-GE-057",
+      "old_profile": "ge_radio_1_leaf",
+      "new_profile": "ge_radio_1_leaf",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "924935852:d0",
+      "site_id": "924935852",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "594216839:d0",
+      "site_id": "594216839",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "922440330:d0",
+      "site_id": "922440330",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_public_lte",
+      "rule_index": 0
+    },
+    {
+      "equipment_id": "923487108:d0",
+      "site_id": "923487108",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "922433129:d0",
+      "site_id": "922433129",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    },
+    {
+      "equipment_id": "922433387:d0",
+      "site_id": "922433387",
+      "old_profile": "ge_radio_1",
+      "new_profile": "ge_radio_1",
+      "rule_index": null
+    }
+  ]
+}

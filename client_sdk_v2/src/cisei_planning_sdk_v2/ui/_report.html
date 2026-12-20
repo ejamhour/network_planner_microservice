@@ -38,6 +38,7 @@ dd dl, dd ol { margin: 4px 0; padding-inline-start: 12px; }
 <main>
   <section id="browser" hidden>
     <nav id="sections" aria-label="Report sections"></nav>
+    <div id="description" hidden></div>
     <div class="controls">
       <label>Search <input id="search" type="search" placeholder="Filter records"></label>
       <label id="internal-filter" hidden><input id="internal" type="checkbox"> Include internal links</label>
@@ -79,12 +80,67 @@ function resetDetails() {
     byId('record').replaceChildren();
 }
 
+function setupStudy(study) {
+    const cases = [study.baseline, ...study.simulations];
+    const links = new Map(study.links.map(link => [link.link_id, link]));
+    const names = ids => ids.map(id => {
+        const link = links.get(id);
+        return link.src + ' → ' + link.dst;
+    }).join(', ') || '—';
+    const baseline = new Map(study.baseline.equipment_paths.map(row => [row.equipment_id, row]));
+    const loads = new Map(study.baseline.link_loads.map(row => [row.link_id, row.weighted_load]));
+    const equipment = new Map(study.equipment.map(row => [row.equipment_id, row]));
+    const route = row => row.origin_interface == null ? 'Unserved' :
+        [row.origin_interface, ...row.path.map(id => links.get(id).dst)].join(' → ');
+    report.sections[0].rows = cases.map(item => ({
+        id: item.scenario_id,
+        failures: item.scenario_id ? (item.name || names(item.failed_links)) : 'Baseline',
+        by_type: Object.entries(item.disconnected_by_type || {}).map(([type, count]) => count + ' ' + type).join(', ') || '—',
+        lost_traffic_pct: item.lost_traffic_pct ?? '—', score_change_pct: item.score_change_pct ?? '—',
+        disconnected_equipment: item.network.disconnected_equipment, rerouted_equipment: item.network.rerouted_equipment,
+        ...(!study.failure_metric ? {lost_traffic: item.network.lost_traffic, network_score: item.network.network_score} : {})
+    }));
+    const picker = element('select', '');
+    picker.setAttribute('aria-label', 'Failure scenario');
+    for (const item of cases) {
+        const option = element('option', item.scenario_id ? 'Scenario ' + item.scenario_id : 'Baseline');
+        option.value = item.scenario_id;
+        picker.append(option);
+    }
+    const label = element('div', '');
+    label.style.overflowWrap = 'anywhere';
+    byId('sections').before(picker, label);
+    function select() {
+        const item = cases[picker.selectedIndex];
+        label.textContent = [item.name, item.description,
+            item.failed_devices?.length && 'Devices: ' + item.failed_devices.join(', '),
+            item.failed_interfaces?.length && 'Interfaces: ' + item.failed_interfaces.join(', '),
+            'Failed links: ' + names(item.failed_links)].filter(Boolean).join(' · ');
+        report.sections[1].rows = item.equipment_paths.map(row => ({
+            ...equipment.get(row.equipment_id), ...row, before: route(baseline.get(row.equipment_id)),
+            after: route(row), limits: names(row.bottleneck_links)
+        }));
+        report.sections[2].rows = item.link_loads.map(row => ({
+            ...links.get(row.link_id), ...row, link: names([row.link_id]), before: loads.get(row.link_id)
+        }));
+    }
+    picker.onchange = () => {
+        select();
+        byId('sections').children[sectionIndex || 1].click();
+    };
+    select();
+    return id => { picker.value = id; picker.onchange(); };
+}
+const inspectCase = report.study ? setupStudy(report.study) : null;
+
 function render() {
     const section = report.sections[sectionIndex];
+    byId('description').hidden = !section.description;
+    byId('description').textContent = section.description || '';
     const columns = Object.entries(section.columns);
     const search = byId('search').value.trim().toLowerCase();
     byId('internal-filter').hidden = !('src' in section.columns);
-    const rows = section.rows.filter(row => (byId('internal').checked || row.kind !== 'internal') &&
+    const rows = section.rows.filter(row => (report.study || byId('internal').checked || row.kind !== 'internal') &&
         (!search || Object.values(row).some(value => String(value ?? '').toLowerCase().includes(search))));
     if (sortKey) rows.sort((a, b) => {
         const left = a[sortKey], right = b[sortKey];
@@ -114,11 +170,17 @@ function render() {
         const tr = body.insertRow();
         columns.forEach(([key], index) => {
             const cell = tr.insertCell();
-            const value = reportValue(row[key]);
+            const value = section.description && typeof row[key] === 'number'
+                ? String(Number(row[key].toFixed(4))) : reportValue(row[key]);
+            if (inspectCase && sectionIndex === 0 && index === 0) {
+                cell.append(button(value, () => inspectCase(row.id)));
+                return;
+            }
             cell.append(index === 0 && typeof value === 'string' ? button(value, () => {
                 byId('record').replaceChildren(reportValue(row));
                 byId('inspection').hidden = false;
                 byId('inspection').open = true;
+                byId('inspection').scrollIntoView({block: 'nearest'});
             }) : value);
         });
     }
@@ -134,7 +196,9 @@ if (report.sections) {
     summary.hidden = false;
     for (const [label, value] of Object.entries(report.summary)) {
         const item = element('div', '');
-        item.append(element('dt', label), element('dd', reportValue(value)));
+        const shown = report.sections[0]?.description && typeof value === 'number'
+            ? Number(value.toFixed(4)) : value;
+        item.append(element('dt', label), element('dd', reportValue(shown)));
         summary.append(item);
     }
     const sections = byId('sections');

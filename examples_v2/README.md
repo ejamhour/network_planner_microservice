@@ -1,5 +1,28 @@
 # SDK v2 examples
 
+## Shared service context
+
+Call `configure_context` once before opening a project or creating a panel.
+The SDK reads Network from `NETWORK_SERVICE_URL` and Features from
+`PLANNING_FEATURES_BASE_URL` or `FEATURES_SERVICE_URL`. To override either
+address, set `network_url` or `features_url` in that opening call.
+
+```python
+from cisei_planning_sdk_v2 import configure_context
+
+context = configure_context(network_timeout=1900.0, features_timeout=300.0, debug=False)
+```
+
+Choose timeouts for the study. Planning calls and panels inherit the client
+context, so omit `geo_base_url` and `geo_timeout`. In E08 and E09 call `inspect_divergent_links` without a Features client.
+Planning SDK v2 opens a worker on first inspection and reuses it until
+`inspector.close()` or **Liberar sessão**. A caller-supplied client stays caller-owned.
+Existing clients retain their settings. Reopen the project after changing the context.
+
+## Notebooks
+
+[E13.01 — AGU-S diagnosis and review](notebooks/v2_e13_01_diagnostico_agu.ipynb) uses the original installed network. Confirm an engineering decision in step 8 to save it.
+
 [Example 1 — LTE planning](notebooks/v2_example_1_lte_planning.ipynb) starts
 from site and sector inputs, builds and solves an LTE plan, and lets you
 inspect candidate and selected links through the Features service.

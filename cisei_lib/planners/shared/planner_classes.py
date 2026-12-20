@@ -350,16 +350,25 @@ class RadioInterface:
     device_id: str
     site_id: str
     tech: str
-    freq_mhz: float
-    tx_power_dbm: float
-    antenna_id: str
+    freq_mhz: float | None = None
+    tx_power_dbm: float | None = None
+    antenna_id: str | None = None
     can_relay: bool = True
     medium: str = "rf"
     max_links: float = inf
     extra: dict[str, Any] = field(default_factory=dict)
     enabled: bool = True
 
+    connected: bool | None = None
+    rank: float | None = None
+
     def __post_init__(self) -> None:
+        if self.connected is not None and type(self.connected) is not bool:
+            raise ValueError("Interface connected must be a boolean")
+        if self.rank is not None and (type(self.rank) not in (int, float) or not isfinite(self.rank) or self.rank < 0):
+            raise ValueError("Interface rank must be finite and nonnegative")
+        if self.medium != "external" and None in (self.freq_mhz, self.tx_power_dbm, self.antenna_id):
+            raise ValueError("Radio interfaces require frequency, power and antenna")
         if not isinstance(self.enabled, bool):
             raise ValueError("Interface enabled must be a boolean")
 
@@ -408,14 +417,18 @@ class RadioInterface:
         extra.update(self.extra)
         extra["enabled"] = self.enabled
 
+        connected = self.connected if self.connected is not None else bool(device and device.connected)
+        rank = self.rank if self.rank is not None else (device.rank if device else inf)
+        if connected and self.connected is True and self.rank is None and not isfinite(rank):
+            rank = 0.0
         return RPLNode(
             node_id=self.interface_id,
-            connected=bool(device.connected) if device is not None else False,
+            connected=connected,
             rpl_relay=(
                 self.can_relay
                 or (bool(device.can_route) if device is not None else False)
             ),
-            rank=device.rank if device is not None else inf,
+            rank=rank,
             pos_utm=site.projected_pos,
             extra=extra,
         )
@@ -433,6 +446,14 @@ class RadioInterface:
             "medium": self.medium,
             "max_links": self.max_links if isfinite(self.max_links) else None,
         }
+        if self.medium == "external":
+            for key in ("freq_mhz", "tx_power_dbm", "antenna_id"):
+                if data[key] is None:
+                    del data[key]
+        if self.connected is not None:
+            data["connected"] = self.connected
+        if self.rank is not None:
+            data["rank"] = self.rank
         data.update(self.extra)
         data["enabled"] = self.enabled
         return data

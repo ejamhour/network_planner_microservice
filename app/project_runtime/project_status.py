@@ -24,7 +24,12 @@ PLANNER_CALLS = {
     "get_metrics": ("get", "{planner}/metrics", "get_metrics"),
     "solve": ("post", "{planner}/solution/solve", "solve"),
     "get_solution": ("get", "{planner}/solution", "get_solution"),
+    "load_failure_scenarios": ("post", "{planner}/solution/load-failure-scenarios", "get_solution"),
+    "build_failure_scenarios": ("post", "{planner}/solution/build-failure-scenarios", "get_solution"),
+    "simulate_failures": ("post", "{planner}/solution/simulate-failures", "get_solution"),
+    "paths_with_failures": ("post", "{planner}/solution/paths-with-failures", "get_solution"),
     "evaluate_paths": ("post", "{planner}/solution/evaluate-paths", "get_solution"),
+    "optimize_parents": ("post", "mesh/solution/optimize-parents", "get_solution"),
     "remove_unused_repeaters": ("post", "mesh/remove_unused_repeaters", "prune"),
 }
 
@@ -94,7 +99,7 @@ def storage_status(store, identity):
     operations["close"]["checks_on_call"] = ["no unfinished operations", "current input/output inventory acknowledgement", "local saved files and completed receipts (SDK)", "resource cleanup"]
     for planner in ("graph", "cell", "mesh"):
         for name, (method, path, _) in PLANNER_CALLS.items():
-            if name == "remove_unused_repeaters" and planner != "mesh":
+            if name in {"remove_unused_repeaters", "optimize_parents"} and planner != "mesh":
                 continue
             card = _card(project_id, method, path.format(planner=planner), "worker", unknown)
             if "candidate_edges" in path:

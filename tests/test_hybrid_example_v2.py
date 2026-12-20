@@ -151,9 +151,11 @@ def test_phase2_can_open_from_saved_folder_without_phase1_handle(tmp_path,monkey
     def stage(name):
         def perform(*a,**kw):calls.append((name,a));return {'valid':True}
         return perform
+    from cisei_planning_sdk_v2.project import Project
     project=SimpleNamespace(path=folder,sync=stage('sync'),validate=stage('validate'),
         restore_features_from=stage('features'),build=stage('build'),activate=stage('activate'),
         status=lambda **kw:{'operations':{'restore':{'ready':True},'activate':{'ready':False}}})
+    project.restore = lambda **kw: Project.restore(project, **kw)
     monkeypatch.setattr(replanning,'_example_client',lambda *a,**kw:(object(),folder))
     monkeypatch.setattr(replanning,'_open_local_project',lambda *a:project)
     assert replanning.open_source_example('phase2',features_from=saved) is project
@@ -175,9 +177,12 @@ def test_source_setup_does_not_rebuild_on_connection_or_permission_failure(tmp_p
     (tmp_path / 'compiled_scenario.json').write_text('saved compilation')
     calls = []
     for error in (requests.ConnectionError('offline'), PermissionError('denied')):
-        def restore():
+        from cisei_planning_sdk_v2.project import Project
+        def restore(**kwargs):
+            if kwargs.get("if_available"):
+                return Project.restore(project, **kwargs)
             raise error
-        project = SimpleNamespace(restore=restore,
+        project = SimpleNamespace(path=tmp_path, restore=restore,
             status=lambda **kw: {'operations': {'restore': {'ready': True}, 'activate': {'ready': False}}},
             build=lambda: calls.append('build'), activate=lambda: calls.append('activate'))
         with pytest.raises(type(error)):

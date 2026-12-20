@@ -45,20 +45,30 @@ restart an already running kernel after installing/upgrading dependencies.
 from cisei_planning_sdk_v2 import PlanningClient
 
 client = PlanningClient("http://planning-hub:8080", workspace="/path/to/workspace")
-project = client.open_project(client.workspace / "projects/example", mode="new")
-report = project.sync()
-validation = project.validate()
-if not validation["valid"]:
-    print(validation["issues"])
-
-# Later, including after worker/session timeout:
-project = client.open_project(client.workspace / "projects/example", mode="resume")
+project = client.open_project(client.workspace / "projects/example")
+sync = project.sync()
+validation = project.validate(raise_on_error=True)
+restoration = project.restore(if_available=True)
+build = project.build(if_needed=True, raise_on_error=True)
+activation = project.activate(raise_on_error=True)
+# Run planning operations here.
+project.close()
 ```
 
 The workspace directory must exist; its project subdirectory can be empty and
 is created when opened. `Project.path` is the local folder. Server credentials
-are saved privately in `.session.json`; without an explicit resume/new choice,
-existing metadata raises `ProjectChoiceRequired` for a caller/UI/agent to handle.
+are saved privately in `.session.json`. Opening resumes an open session by
+default. A closed session or a new folder gets fresh server storage. An
+unsuccessful resume raises an error. Use explicit `mode="new"` or
+`mode="resume"` only to override this behavior.
+
+When continuing a solved study, use `project.restore(require_planning=True)`
+and omit the build call. This prevents starting over without the required
+checkpoint. For ordinary inputs, optional restoration can recover saved
+work or leave compilation to `build(if_needed=True)`. Before a fresh build
+this option backs up existing generated files under `.outputs/rebuild-backups`.
+On resume with an undecided Mesh proposal, default sync reports a skipped
+upload and retrieves the proposal. Decide it before syncing local edits.
 
 Opening does not upload files or compile. Explicit sync transfers raw inputs
 selected by scenario.toml's `[files]` list, preserving relative paths. It does
@@ -102,7 +112,7 @@ and completed receipts, release planner/features resources and delete the server
 project directory. Close downloads nothing. Missing files or pending operations
 block deletion; recover the producing operation first. Cleanup failures are
 retryable, including after a lost reply. Local files remain and `.session.json`
-is marked closed. Reopen explicitly with mode="new", sync, restore and activate.
+is marked closed. Reopen normally, sync, restore and activate.
 The same user worker can then serve another project. Timeout/reset preserves
 server storage and permits ordinary resume/activation. See the
 [close contract](../project-contracts/project-close.md).
@@ -509,7 +519,7 @@ example is `examples_v2/notebooks/v2_e06_01_agu_projeto_completo.ipynb`
 
 ### Cell candidate link metrics in notebooks
 
-`open_source_example(..., timeout=120)` accepts a per-request HTTP timeout in
+`PlanningClient(workspace="..", timeout=120)` accepts a per-request HTTP timeout in
 seconds. The LTE 450 example uses 1900; Features and hub timeouts remain separate.
 
 `compute_cell_metrics(project, *, geo_base_url=None, batch_size=20,
@@ -820,7 +830,7 @@ transfer. Normal build and activate are still required. Matching geometry,
 heights, frequency, service URL and feature group reuse those records; new
 technology/frequency requests remain cache misses.
 
-`open_source_example(..., features_from=source_project)` performs that cache-only
+`project.restore(if_available=True, features_from=source_project)` performs that cache-only
 transfer on a fresh destination before build/activate. Existing destination
 state or restoration of its own saved planning checkpoint takes precedence.
 It does not merge over an already-generated project cache.
@@ -966,7 +976,7 @@ buttons only read existing local outputs. Other actions explicitly invoke the
 ordinary SDK methods and replace their tab's output; earlier tabs are snapshots.
 Recovery uses the operation ID returned by SDK errors. Apply/discard/recover a
 link proposal before starting another planning action. Do not run concurrent
-planning from another notebook. Close with `close_project_control(project)`
+planning from another notebook. Close with `project.close()`
 after actions finish.
 
 Example: `examples_v2/notebooks/v2_e06_01_agu_projeto_completo_panel.ipynb`.
@@ -1004,3 +1014,144 @@ previous actions, although its submitted parameters still undergo validation.
 An old local `result.json` does not establish that the current restored checkpoint
 is solved: construction or candidate edits may have invalidated final execution.
 Saved-view buttons remain separate from server planning readiness.
+
+### Preview preferred parent changes (Mesh)
+
+After solving with `parent_set_size=3`, use the saved tree to compare objectives.
+Each preview starts from the same saved solution. It does not commit changes,
+request Features, or modify the checkpoint. The parent limit includes the
+preferred parent. An empty list of changes is a valid outcome.
+
+```python
+preview = project.mesh.optimize_parents(
+    path_metric="hop_count_path", network_metric="default_network"
+)
+if not preview["valid"]:
+    raise RuntimeError(preview["issues"])
+print(preview["baseline"]["network_score"], preview["optimized"]["network_score"])
+print(preview["changes"])
+from cisei_planning_sdk_v2.ui import VisNetworkView
+VisNetworkView(preview["network"], solution_controls=True)
+```
+
+See [E06_02](../examples_v2/notebooks/v2_e06_02_agu_selecao_de_pais.ipynb)
+for independent hop-count and peak-load experiments on the E06_01 project.
+Use `max_load_weighted_path` with `max_path_network` for both the reference
+evaluation and the parent preview to minimize the maximum weighted link load.
+
+`PathEvaluationView(report)` accepts the response from either evaluation or
+optimization. Paths shows one scored origin per row. Select its ID to inspect
+the route. Links counts routes crossing each directed link and routes for
+which that link has the largest load times cost. Tied maxima count on every
+tied link, with the first shown in Paths. Older evaluations without these
+tables retain their score list until evaluated again.
+
+### Read-only link failure evaluation
+
+After solving, call the same method on Graph, Mesh or Cell. For example, with
+the E06 mesh solution and its retained alternate parents:
+
+```python
+from cisei_planning_sdk_v2.ui import PathEvaluationView
+failure = project.mesh.paths_with_failures(
+    failed_links=[("599871668:d0:i0", "AGU-S-P7-001:d0:i0")],
+    path_metric="max_load_weighted_path", network_metric="max_path_network",
+)
+PathEvaluationView(failure)
+```
+
+The worker accepts retained interface pairs in either direction. An empty list
+evaluates normal operation without saving. An unknown or unretained pair returns
+a validation error. Each call starts from the saved tree, checks reachability
+to connected roots and chooses the preferred surviving parent or the first
+surviving saved alternate. Internal hops must also be retained. The origin uses
+the surviving interface with the lowest saved rank. No ranks are recalculated.
+
+Impact rows compare the complete original and surviving routes per attached
+equipment item, or per communication device if there is no inventory. Previously
+unserved endpoints are separate from new disconnections. Only surviving paths
+contribute to loads and scores. With no surviving scored paths the network score
+is null. This operation does not solve, contact Features or write artifacts.
+
+
+## Named failure scenarios
+
+Declare `failures = "failures.toml"` under `[files]` in scenario.toml before
+project synchronization. The SDK sends the file with the project inputs.
+After solving, call `cases = project.graph.load_failure_scenarios("failures.toml")`
+and `project.graph.simulate_failures(scenarios=cases)`. Mesh and Cell use
+the same methods. The load-failure-scenarios endpoint reads the declared
+server copy by filename. Synchronize again after editing.
+
+```toml
+[[scenarios]]
+name = "Combined outage"
+description = "Two independent radios and one retained link fail together"
+links = [["a:d0:i0", "b:d0:i0"]]
+interfaces = ["c:d0:i0"]
+devices = ["d:d0"]
+```
+
+Use unique names and at least one resource per table. Description is optional.
+Each table starts from the baseline. Links fail in both directions. An
+interface loses every incident link and external access. A device loses
+all its interfaces. Reports include name, description, failed_interfaces
+and failed_devices alongside the affected links and equipment paths.
+
+For generated cases use `build_link_failure_scenarios()`,
+`build_interface_failure_scenarios()` or `build_device_failure_scenarios()`.
+Each accepts `simultaneous_failures` (default 1). The server accepts scopes
+`links`, `interfaces` and `devices` on build-failure-scenarios.
+Omitting scope preserves the legacy list of link combinations.
+
+### Relative scenario weights
+
+Each TOML scenario accepts an optional finite, nonnegative numeric `weight`
+(default 1). At least one weight must be positive for a nonempty study.
+Network divides each weight by the sum across the submitted scenarios,
+excluding the baseline. Each simulation returns `weight`, `normalized_weight`
+(fraction), `weight_percent`, `weighted_disconnected_equipment` and
+`weighted_lost_traffic`. The last two are contributions to the report's
+`weighted_averages.disconnected_equipment` and `weighted_averages.lost_traffic`.
+Zero-weight scenarios still run. These weights never change routing or link load.
+Use the same scenarios and weights for before/after comparisons.
+
+### Failure score
+
+Pass `failure_metric="weighted_traffic_loss"` to `simulate_failures` for the
+weighted mean percentage of baseline served traffic lost. The default
+`weighted_disconnection` measures the weighted mean percentage of baseline
+served equipment disconnected. Smaller values indicate less disruption.
+The score is null for an empty study or a zero denominator in either built-in.
+The JSON retains the raw loads and weight fields for compatibility.
+
+Network accepts named resources or inline TOML using the metric compiler.
+For example, a custom metric can give equal importance to two losses.
+
+```toml
+version = 1
+result = "metric"
+[expressions]
+metric = "0.5 * weighted_mean(lost_traffic_pct, weights) + 0.5 * weighted_mean(disconnected_pct, weights)"
+```
+
+The aligned vectors exclude the baseline. Available names are `weights`
+(normalized), `disconnected`, `rerouted`, `lost_traffic`, `network_scores`,
+`disconnected_pct`, `rerouted_pct`, `lost_traffic_pct` and `score_change_pct`.
+Scalars are `baseline_served`, `baseline_traffic` and `baseline_score`.
+Score change is 100 times the difference divided by the absolute baseline score.
+Custom expressions requiring an undefined series fail validation, including
+score changes when a route is unavailable for every device in any scenario.
+The report shows a dash for undefined comparisons. The server returns
+`failure_score` once per study and `disconnected_by_type` per scenario.
+
+### External access in a replacement profile
+
+E07_02 keeps the original GE interface and adds a second interface at the
+selected relay. Set `medium = "external"`, `connected = true` and `rank = 6.0`
+on the public LTE interface. Frequency, transmit power and antenna are optional
+for external access. Interfaces inherit device connectivity and rank when
+overrides are absent. An internal connectivity rule with zero cost connects the
+two interfaces. The initial rank is a routing preference, not an RF link metric.
+The operator infrastructure is outside the modeled network. The 17 failure
+scenarios cover GE links only and assume service at the external interface.

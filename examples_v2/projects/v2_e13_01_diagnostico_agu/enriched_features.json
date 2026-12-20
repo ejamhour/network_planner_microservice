@@ -1,0 +1,4083 @@
+{
+  "format": "cisei-feature-cache",
+  "version": 1,
+  "entries": [
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.988,
+          -49.3342
+        ],
+        "rx": [
+          -25.99107,
+          -49.34219
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 94.58,
+        "dist_m": 869.31,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 3.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 44.53,
+          "boundary": 134.19
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 14.26,
+        "rx_near_terminal_clearance_m": 10.38
+      },
+      "observations": [
+        {
+          "id": "AGU-S-P7-001__AGU-S-GE-001",
+          "link_id": "AGU-S-P7-001__AGU-S-GE-001",
+          "tx": {
+            "name": "AGU-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-001:d0:i0"
+          },
+          "measures": {
+            "rssi": -62.3,
+            "lqi": 9.2,
+            "snr": 46.4
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.988,
+          -49.3342
+        ],
+        "rx": [
+          -25.998342,
+          -49.347979
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.02,
+        "dist_m": 1793.34,
+        "delta_diffra": 11.86,
+        "terrain": {
+          "core": 0,
+          "fresnel": 131.25,
+          "boundary": 203.12
+        },
+        "vegetation": {
+          "core": 190,
+          "fresnel": 137.5,
+          "boundary": 142.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 44.3
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.01,
+            "d_norm": 0.68
+          },
+          {
+            "v_v": 0.03,
+            "d_norm": 0.28
+          }
+        ],
+        "max_obstruction_angle_rad": 0.0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 11.73,
+        "rx_near_terminal_clearance_m": 8.43
+      },
+      "observations": [
+        {
+          "id": "AGU-S-P7-001__AGU-S-GE-002",
+          "link_id": "AGU-S-P7-001__AGU-S-GE-002",
+          "tx": {
+            "name": "AGU-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-002",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-002:d0:i0"
+          },
+          "measures": {
+            "rssi": -77.0,
+            "lqi": 9.7,
+            "snr": 20.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.998342,
+          -49.347979
+        ],
+        "rx": [
+          -26.00097,
+          -49.35716
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.29,
+        "dist_m": 964.19,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 9.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 7.83,
+        "rx_near_terminal_clearance_m": 9.63
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-002__AGU-S-GE-003",
+          "link_id": "AGU-S-GE-002__AGU-S-GE-003",
+          "tx": {
+            "name": "AGU-S-GE-002",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-002:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-003",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-003:d0:i0"
+          },
+          "measures": {
+            "rssi": -80.8,
+            "lqi": 15.4,
+            "snr": 28.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00097,
+          -49.35716
+        ],
+        "rx": [
+          -26.0041,
+          -49.35394
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 90.04,
+        "dist_m": 473.47,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 22.5,
+          "boundary": 63.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 14.47
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.43,
+            "d_norm": 0.47
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 9.52,
+        "rx_near_terminal_clearance_m": 7.48
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-003__AGU-S-GE-004",
+          "link_id": "AGU-S-GE-003__AGU-S-GE-004",
+          "tx": {
+            "name": "AGU-S-GE-003",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-003:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-004",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-004:d0:i0"
+          },
+          "measures": {
+            "rssi": -60.8,
+            "lqi": 10.2,
+            "snr": 32.4
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0041,
+          -49.35394
+        ],
+        "rx": [
+          -26.01727,
+          -49.36691
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.44,
+        "dist_m": 1953.15,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 12.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 11.92,
+        "rx_near_terminal_clearance_m": 7.11
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-004__AGU-S-GE-005",
+          "link_id": "AGU-S-GE-004__AGU-S-GE-005",
+          "tx": {
+            "name": "AGU-S-GE-004",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-004:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-005",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-005:d0:i0"
+          },
+          "measures": {
+            "rssi": -96.9,
+            "lqi": 19.0,
+            "snr": 12.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01727,
+          -49.36691
+        ],
+        "rx": [
+          -26.03036,
+          -49.38388
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.05,
+        "dist_m": 2233.51,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 3.12
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 25.15,
+          "boundary": 25.54
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.1,
+            "d_norm": 0.62
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 7.27,
+        "rx_near_terminal_clearance_m": 7.12
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-005__AGU-S-GE-006",
+          "link_id": "AGU-S-GE-005__AGU-S-GE-006",
+          "tx": {
+            "name": "AGU-S-GE-005",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-005:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-006",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-006:d0:i0"
+          },
+          "measures": {
+            "rssi": -79.9,
+            "lqi": 11.4,
+            "snr": 19.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.03036,
+          -49.38388
+        ],
+        "rx": [
+          -26.03351,
+          -49.37447
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.56,
+        "dist_m": 1004.43,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 1.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.08,
+            "d_norm": 0.97
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 8.44,
+        "rx_near_terminal_clearance_m": 2.77
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-006__AGU-S-GE-007",
+          "link_id": "AGU-S-GE-006__AGU-S-GE-007",
+          "tx": {
+            "name": "AGU-S-GE-006",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-006:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-007",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-007:d0:i0"
+          },
+          "measures": {
+            "rssi": -59.0,
+            "lqi": 10.2,
+            "snr": 50.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.998342,
+          -49.347979
+        ],
+        "rx": [
+          -25.99936,
+          -49.35734
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.14,
+        "dist_m": 943.97,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 34.38
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 2.5,
+          "boundary": 27.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 60.6,
+          "boundary": 107.78
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.27,
+            "d_norm": 0.85
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.03,
+        "tx_near_terminal_clearance_m": 7.92,
+        "rx_near_terminal_clearance_m": 5.44
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-002__AGU-S-GE-008",
+          "link_id": "AGU-S-GE-002__AGU-S-GE-008",
+          "tx": {
+            "name": "AGU-S-GE-002",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-002:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-008",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-008:d0:i0"
+          },
+          "measures": {
+            "rssi": -84.3,
+            "lqi": 10.2,
+            "snr": 25.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00097,
+          -49.35716
+        ],
+        "rx": [
+          -26.00313,
+          -49.3787
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.92,
+        "dist_m": 2169.73,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.0,
+            "d_norm": 0.38
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 12.27,
+        "rx_near_terminal_clearance_m": 6.77
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-003__AGU-S-GE-009",
+          "link_id": "AGU-S-GE-003__AGU-S-GE-009",
+          "tx": {
+            "name": "AGU-S-GE-003",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-003:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-009",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-009:d0:i0"
+          },
+          "measures": {
+            "rssi": -78.7,
+            "lqi": 11.1,
+            "snr": 26.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00313,
+          -49.3787
+        ],
+        "rx": [
+          -25.99426,
+          -49.38689
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 97.12,
+        "dist_m": 1279.86,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 50,
+          "fresnel": 58.75,
+          "boundary": 82.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 7.74,
+        "rx_near_terminal_clearance_m": 6.89
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-010__AGU-S-GE-011",
+          "link_id": "AGU-S-GE-010__AGU-S-GE-011",
+          "tx": {
+            "name": "AGU-S-GE-010",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-010:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-011",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-011:d0:i0"
+          },
+          "measures": {
+            "rssi": -68.5,
+            "lqi": 16.8,
+            "snr": 35.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00655,
+          -49.406845
+        ],
+        "rx": [
+          -26.00575,
+          -49.40511
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 82.33,
+        "dist_m": 195.0,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.1,
+        "tx_near_terminal_clearance_m": 6.97,
+        "rx_near_terminal_clearance_m": 11.86
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-065__AGU-S-GE-012",
+          "link_id": "AGU-S-GE-065__AGU-S-GE-012",
+          "tx": {
+            "name": "AGU-S-GE-065",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-065:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-012",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-012:d0:i0"
+          },
+          "measures": {
+            "rssi": -37.8,
+            "lqi": 16.0,
+            "snr": 59.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00655,
+          -49.406845
+        ],
+        "rx": [
+          -26.00722,
+          -49.40288
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 88.66,
+        "dist_m": 403.82,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.08,
+        "tx_near_terminal_clearance_m": 7.33,
+        "rx_near_terminal_clearance_m": 9.4
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-065__AGU-S-GE-013",
+          "link_id": "AGU-S-GE-065__AGU-S-GE-013",
+          "tx": {
+            "name": "AGU-S-GE-065",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-065:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-013",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-013:d0:i0"
+          },
+          "measures": {
+            "rssi": -43.0,
+            "lqi": 16.3,
+            "snr": 61.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.99426,
+          -49.38689
+        ],
+        "rx": [
+          -25.99714,
+          -49.40509
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.18,
+        "dist_m": 1849.93,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 10.46,
+        "rx_near_terminal_clearance_m": 12.56
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-011__AGU-S-GE-014",
+          "link_id": "AGU-S-GE-011__AGU-S-GE-014",
+          "tx": {
+            "name": "AGU-S-GE-011",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-011:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-014",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-014:d0:i0"
+          },
+          "measures": {
+            "rssi": -63.6,
+            "lqi": 16.4,
+            "snr": 48.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.99714,
+          -49.40509
+        ],
+        "rx": [
+          -26.0157,
+          -49.46534
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 107.62,
+        "dist_m": 6372.62,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 23.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 2.5,
+          "boundary": 23.75
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.13,
+            "d_norm": 0.99
+          },
+          {
+            "v_v": 0.06,
+            "d_norm": 0.97
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.03,
+        "tx_near_terminal_clearance_m": 8.83,
+        "rx_near_terminal_clearance_m": 6.0
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-014__AGU-S-GE-015",
+          "link_id": "AGU-S-GE-014__AGU-S-GE-015",
+          "tx": {
+            "name": "AGU-S-GE-014",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-014:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-015",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-015:d0:i0"
+          },
+          "measures": {
+            "rssi": -82.8,
+            "lqi": 16.3,
+            "snr": 26.7
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0157,
+          -49.46534
+        ],
+        "rx": [
+          -26.04368,
+          -49.5186
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 107.33,
+        "dist_m": 6166.68,
+        "delta_diffra": 1.87,
+        "terrain": {
+          "core": 0,
+          "fresnel": 17.5,
+          "boundary": 73.12
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 70
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 30.64
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.49,
+            "d_norm": 0.03
+          },
+          {
+            "v_v": 0.0,
+            "d_norm": 0.05
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 5.65,
+        "rx_near_terminal_clearance_m": 9.46
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-015__AGU-S-GE-016",
+          "link_id": "AGU-S-GE-015__AGU-S-GE-016",
+          "tx": {
+            "name": "AGU-S-GE-015",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-015:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-016",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-016:d0:i0"
+          },
+          "measures": {
+            "rssi": -79.3,
+            "lqi": 16.5,
+            "snr": 32.7
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01692,
+          -49.44515
+        ],
+        "rx": [
+          -26.03798,
+          -49.44047
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.3,
+        "dist_m": 2379.76,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 12.39,
+        "rx_near_terminal_clearance_m": 9.93
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-066__AGU-S-GE-017",
+          "link_id": "AGU-S-GE-066__AGU-S-GE-017",
+          "tx": {
+            "name": "AGU-S-GE-066",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-066:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-017",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-017:d0:i0"
+          },
+          "measures": {
+            "rssi": -61.1,
+            "lqi": 16.3,
+            "snr": 44.3
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.988,
+          -49.3342
+        ],
+        "rx": [
+          -26.00089,
+          -49.33383
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 97.77,
+        "dist_m": 1428.54,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 26.25,
+          "boundary": 33.75
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 89.11
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 10.03,
+        "rx_near_terminal_clearance_m": 5.73
+      },
+      "observations": [
+        {
+          "id": "AGU-S-P7-001__AGU-S-GE-018",
+          "link_id": "AGU-S-P7-001__AGU-S-GE-018",
+          "tx": {
+            "name": "AGU-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-018",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-018:d0:i0"
+          },
+          "measures": {
+            "rssi": -77.4,
+            "lqi": 11.2,
+            "snr": 29.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00089,
+          -49.33383
+        ],
+        "rx": [
+          -26.00751,
+          -49.32283
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 97.32,
+        "dist_m": 1323.13,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 7.5
+        },
+        "vegetation": {
+          "core": 10,
+          "fresnel": 20,
+          "boundary": 23.75
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.27,
+            "d_norm": 0.04
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.05,
+        "tx_near_terminal_clearance_m": 3.09,
+        "rx_near_terminal_clearance_m": 14.56
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-018__AGU-S-GE-019",
+          "link_id": "AGU-S-GE-018__AGU-S-GE-019",
+          "tx": {
+            "name": "AGU-S-GE-018",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-018:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-019",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-019:d0:i0"
+          },
+          "measures": {
+            "rssi": -80.0,
+            "lqi": 7.9,
+            "snr": 25.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00089,
+          -49.33383
+        ],
+        "rx": [
+          -26.0032,
+          -49.32553
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 94.58,
+        "dist_m": 869.48,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 1.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 18.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 8.3,
+        "rx_near_terminal_clearance_m": 6.42
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-018__AGU-S-GE-021",
+          "link_id": "AGU-S-GE-018__AGU-S-GE-021",
+          "tx": {
+            "name": "AGU-S-GE-018",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-018:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-021",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-021:d0:i0"
+          },
+          "measures": {
+            "rssi": -76.1,
+            "lqi": 7.9,
+            "snr": 32.7
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00751,
+          -49.32283
+        ],
+        "rx": [
+          -26.01439,
+          -49.29656
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.81,
+        "dist_m": 2738.08,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 10,
+          "fresnel": 10,
+          "boundary": 20
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 23.54,
+        "rx_near_terminal_clearance_m": 10.72
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-020__AGU-S-GE-022",
+          "link_id": "AGU-S-GE-020__AGU-S-GE-022",
+          "tx": {
+            "name": "AGU-S-GE-020",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-020:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-022",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-022:d0:i0"
+          },
+          "measures": {
+            "rssi": -84.3,
+            "lqi": 18.2,
+            "snr": 18.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01439,
+          -49.29656
+        ],
+        "rx": [
+          -26.01249,
+          -49.29545
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 84.07,
+        "dist_m": 238.03,
+        "delta_diffra": 1.7,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 3.12
+        },
+        "vegetation": {
+          "core": 10,
+          "fresnel": 10,
+          "boundary": 10
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 5.6,
+        "rx_near_terminal_clearance_m": 8.36
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-022__AGU-S-GE-023",
+          "link_id": "AGU-S-GE-022__AGU-S-GE-023",
+          "tx": {
+            "name": "AGU-S-GE-022",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-022:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-023",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-023:d0:i0"
+          },
+          "measures": {
+            "rssi": -41.1,
+            "lqi": 16.3,
+            "snr": 55.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01249,
+          -49.29545
+        ],
+        "rx": [
+          -26.02105,
+          -49.32922
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 102.44,
+        "dist_m": 3511.0,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 10.83,
+        "rx_near_terminal_clearance_m": 10.37
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-023__AGU-S-GE-024",
+          "link_id": "AGU-S-GE-023__AGU-S-GE-024",
+          "tx": {
+            "name": "AGU-S-GE-023",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-023:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-024",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-024:d0:i0"
+          },
+          "measures": {
+            "rssi": -77.9,
+            "lqi": 16.7,
+            "snr": 32.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02105,
+          -49.32922
+        ],
+        "rx": [
+          -26.0605083,
+          -49.3309616
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 104.35,
+        "dist_m": 4375.0,
+        "delta_diffra": 12.67,
+        "terrain": {
+          "core": 70,
+          "fresnel": 85,
+          "boundary": 100.62
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 21.25,
+          "boundary": 60
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.38,
+            "d_norm": 0.08
+          },
+          {
+            "v_v": 0.08,
+            "d_norm": 0.84
+          },
+          {
+            "v_v": 0.05,
+            "d_norm": 0.86
+          }
+        ],
+        "max_obstruction_angle_rad": 0.01,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 16.25,
+        "rx_near_terminal_clearance_m": 7.12
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-024__AGU-S-GE-025",
+          "link_id": "AGU-S-GE-024__AGU-S-GE-025",
+          "tx": {
+            "name": "AGU-S-GE-024",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-024:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-025",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-025:d0:i0"
+          },
+          "measures": {
+            "rssi": -84.5,
+            "lqi": 17.8,
+            "snr": 25.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0605083,
+          -49.3309616
+        ],
+        "rx": [
+          -26.07756,
+          -49.30647
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 101.34,
+        "dist_m": 3094.24,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 26.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 26.25,
+          "boundary": 31.25
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.14,
+            "d_norm": 0.18
+          },
+          {
+            "v_v": 0.1,
+            "d_norm": 0.99
+          },
+          {
+            "v_v": 0.04,
+            "d_norm": 0.55
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 12.1,
+        "rx_near_terminal_clearance_m": 2.74
+      }
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01439,
+          -49.29656
+        ],
+        "rx": [
+          -26.02064,
+          -49.298503
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 93.23,
+        "dist_m": 719.23,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 11.25
+        },
+        "vegetation": {
+          "core": 20,
+          "fresnel": 53.75,
+          "boundary": 69.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 8.4
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.07,
+            "d_norm": 0.12
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 4.85,
+        "rx_near_terminal_clearance_m": 8.26
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-022__AGU-S-GE-027",
+          "link_id": "AGU-S-GE-022__AGU-S-GE-027",
+          "tx": {
+            "name": "AGU-S-GE-022",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-022:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-027:d0:i0"
+          },
+          "measures": {
+            "rssi": -73.3,
+            "lqi": 17.5,
+            "snr": 35.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02064,
+          -49.298503
+        ],
+        "rx": [
+          -26.02049,
+          -49.30186
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 87.07,
+        "dist_m": 336.45,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 12.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 8.75,
+          "boundary": 28.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 18.74,
+          "boundary": 36.34
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.22,
+            "d_norm": 0.58
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 7.9,
+        "rx_near_terminal_clearance_m": 7.13
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-027__AGU-S-GE-028",
+          "link_id": "AGU-S-GE-027__AGU-S-GE-028",
+          "tx": {
+            "name": "AGU-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-027:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-028",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-028:d0:i0"
+          },
+          "measures": {
+            "rssi": -59.4,
+            "lqi": 16.3,
+            "snr": 53.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02064,
+          -49.298503
+        ],
+        "rx": [
+          -26.02052,
+          -49.30025
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 81.41,
+        "dist_m": 175.38,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 2.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 40.59
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.02,
+        "tx_near_terminal_clearance_m": 9.03,
+        "rx_near_terminal_clearance_m": 6.41
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-027__AGU-S-GE-029",
+          "link_id": "AGU-S-GE-027__AGU-S-GE-029",
+          "tx": {
+            "name": "AGU-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-027:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-029",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-029:d0:i0"
+          },
+          "measures": {
+            "rssi": -41.8,
+            "lqi": 16.4,
+            "snr": 57.1
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02064,
+          -49.298503
+        ],
+        "rx": [
+          -26.01951,
+          -49.29756
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 80.44,
+        "dist_m": 156.79,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 6.16,
+        "rx_near_terminal_clearance_m": 6.77
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-027__AGU-S-GE-030",
+          "link_id": "AGU-S-GE-027__AGU-S-GE-030",
+          "tx": {
+            "name": "AGU-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-027:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-030",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-030:d0:i0"
+          },
+          "measures": {
+            "rssi": -42.6,
+            "lqi": 16.6,
+            "snr": 50.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01439,
+          -49.29656
+        ],
+        "rx": [
+          -26.02231,
+          -49.28583
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 97.6,
+        "dist_m": 1386.94,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 21.25,
+          "boundary": 45
+        },
+        "vegetation": {
+          "core": 130,
+          "fresnel": 81.25,
+          "boundary": 73.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 18.54,
+          "boundary": 40.88
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.93,
+            "d_norm": 0.32
+          },
+          {
+            "v_v": 0.38,
+            "d_norm": 0.26
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 8.2,
+        "rx_near_terminal_clearance_m": 8.55
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-022__AGU-S-GE-031",
+          "link_id": "AGU-S-GE-022__AGU-S-GE-031",
+          "tx": {
+            "name": "AGU-S-GE-022",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-022:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-031",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-031:d0:i0"
+          },
+          "measures": {
+            "rssi": -89.6,
+            "lqi": 17.3,
+            "snr": 21.1
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02231,
+          -49.28583
+        ],
+        "rx": [
+          -26.021628,
+          -49.268104
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.97,
+        "dist_m": 1775.96,
+        "delta_diffra": 3.84,
+        "terrain": {
+          "core": 0,
+          "fresnel": 77.5,
+          "boundary": 101.88
+        },
+        "vegetation": {
+          "core": 150,
+          "fresnel": 182.5,
+          "boundary": 243.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.0,
+            "d_norm": 0.03
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 0.02,
+        "rx_near_terminal_clearance_m": 7.21
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-031__AGU-S-GE-032",
+          "link_id": "AGU-S-GE-031__AGU-S-GE-032",
+          "tx": {
+            "name": "AGU-S-GE-031",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-031:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-032",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-032:d0:i0"
+          },
+          "measures": {
+            "rssi": -74.4,
+            "lqi": 16.8,
+            "snr": 35.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.021628,
+          -49.268104
+        ],
+        "rx": [
+          -26.02071,
+          -49.26503
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 86.75,
+        "dist_m": 324.08,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 12.22,
+        "rx_near_terminal_clearance_m": 9.6
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-033__AGU-S-GE-034",
+          "link_id": "AGU-S-GE-033__AGU-S-GE-034",
+          "tx": {
+            "name": "AGU-S-GE-033",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-033:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-034",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-034:d0:i0"
+          },
+          "measures": {
+            "rssi": -48.2,
+            "lqi": 16.0,
+            "snr": 57.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02071,
+          -49.26503
+        ],
+        "rx": [
+          -26.01978,
+          -49.26344
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 82.09,
+        "dist_m": 189.6,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 20,
+          "fresnel": 20,
+          "boundary": 18.75
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.05,
+            "d_norm": 0.29
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.09,
+        "tx_near_terminal_clearance_m": 3.32,
+        "rx_near_terminal_clearance_m": 8.32
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-034__AGU-S-GE-035",
+          "link_id": "AGU-S-GE-034__AGU-S-GE-035",
+          "tx": {
+            "name": "AGU-S-GE-034",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-034:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-035",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-035:d0:i0"
+          },
+          "measures": {
+            "rssi": -69.4,
+            "lqi": 15.9,
+            "snr": 40.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.988,
+          -49.3342
+        ],
+        "rx": [
+          -25.98132,
+          -49.33782
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 94.2,
+        "dist_m": 824.06,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 44.38
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 33.07,
+          "boundary": 98.12
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.42,
+            "d_norm": 0.14
+          },
+          {
+            "v_v": 0.36,
+            "d_norm": 0.07
+          },
+          {
+            "v_v": 0.04,
+            "d_norm": 0.24
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 2.64,
+        "rx_near_terminal_clearance_m": 7.5
+      },
+      "observations": [
+        {
+          "id": "AGU-S-P7-001__AGU-S-GE-041",
+          "link_id": "AGU-S-P7-001__AGU-S-GE-041",
+          "tx": {
+            "name": "AGU-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-041",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-041:d0:i0"
+          },
+          "measures": {
+            "rssi": -50.7,
+            "lqi": 7.9,
+            "snr": 57.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.98132,
+          -49.33782
+        ],
+        "rx": [
+          -25.97524,
+          -49.3376
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 92.76,
+        "dist_m": 673.95,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 12.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 25.63,
+          "boundary": 38.65
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.02,
+            "d_norm": 0.25
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 7.66,
+        "rx_near_terminal_clearance_m": 8.51
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-041__AGU-S-GE-042",
+          "link_id": "AGU-S-GE-041__AGU-S-GE-042",
+          "tx": {
+            "name": "AGU-S-GE-041",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-041:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-042",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-042:d0:i0"
+          },
+          "measures": {
+            "rssi": -74.1,
+            "lqi": 12.5,
+            "snr": 34.1
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.97524,
+          -49.3376
+        ],
+        "rx": [
+          -25.96317,
+          -49.33039
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.13,
+        "dist_m": 1519.69,
+        "delta_diffra": 9.72,
+        "terrain": {
+          "core": 70,
+          "fresnel": 66.25,
+          "boundary": 148.12
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 1.25,
+          "boundary": 35.62
+        },
+        "buildings": {
+          "core": 19.87,
+          "fresnel": 90.07,
+          "boundary": 63.62
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.21,
+            "d_norm": 0.29
+          },
+          {
+            "v_v": 0.37,
+            "d_norm": 0.09
+          },
+          {
+            "v_v": 0.1,
+            "d_norm": 0.22
+          }
+        ],
+        "max_obstruction_angle_rad": 0.0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 2.79,
+        "rx_near_terminal_clearance_m": 7.8
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-043__AGU-S-GE-044",
+          "link_id": "AGU-S-GE-043__AGU-S-GE-044",
+          "tx": {
+            "name": "AGU-S-GE-043",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-043:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-044",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-044:d0:i0"
+          },
+          "measures": {
+            "rssi": -87.1,
+            "lqi": 17.0,
+            "snr": 25.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.97524,
+          -49.3376
+        ],
+        "rx": [
+          -25.95094,
+          -49.34927
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 101.01,
+        "dist_m": 2934.88,
+        "delta_diffra": 0.94,
+        "terrain": {
+          "core": 0,
+          "fresnel": 7.5,
+          "boundary": 33.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 5,
+          "boundary": 32.5
+        },
+        "buildings": {
+          "core": 15.5,
+          "fresnel": 15.5,
+          "boundary": 50.45
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.7,
+            "d_norm": 0.02
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 1.28,
+        "rx_near_terminal_clearance_m": 8.15
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-043__AGU-S-GE-045",
+          "link_id": "AGU-S-GE-043__AGU-S-GE-045",
+          "tx": {
+            "name": "AGU-S-GE-043",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-043:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-045",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-045:d0:i0"
+          },
+          "measures": {
+            "rssi": -79.6,
+            "lqi": 16.4,
+            "snr": 32.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.95094,
+          -49.34927
+        ],
+        "rx": [
+          -25.950973,
+          -49.34963
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 67.72,
+        "dist_m": 36.24,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        }
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-045__AGU-S-GE-046",
+          "link_id": "AGU-S-GE-045__AGU-S-GE-046",
+          "tx": {
+            "name": "AGU-S-GE-045",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-045:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-046",
+            "pw": 30.0,
+            "ant_gain": 2.5,
+            "interface_id": "AGU-S-GE-046:d0:i0"
+          },
+          "measures": {
+            "rssi": -30.0,
+            "lqi": 16.0,
+            "snr": 25.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.95094,
+          -49.34927
+        ],
+        "rx": [
+          -25.92825,
+          -49.35639
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.65,
+        "dist_m": 2612.98,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 3.12
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 7.5,
+          "boundary": 20.62
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 7.69,
+          "boundary": 14.09
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.07,
+            "d_norm": 0.05
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 7.93,
+        "rx_near_terminal_clearance_m": 7.16
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-045__AGU-S-GE-047",
+          "link_id": "AGU-S-GE-045__AGU-S-GE-047",
+          "tx": {
+            "name": "AGU-S-GE-045",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-045:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-047",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-047:d0:i0"
+          },
+          "measures": {
+            "rssi": -73.3,
+            "lqi": 16.7,
+            "snr": 34.3
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.92825,
+          -49.35639
+        ],
+        "rx": [
+          -25.92798,
+          -49.35933
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 85.96,
+        "dist_m": 296.04,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 5.49,
+        "rx_near_terminal_clearance_m": 8.73
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-047__AGU-S-GE-048",
+          "link_id": "AGU-S-GE-047__AGU-S-GE-048",
+          "tx": {
+            "name": "AGU-S-GE-047",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-047:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-048",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-048:d0:i0"
+          },
+          "measures": {
+            "rssi": -69.7,
+            "lqi": 15.9,
+            "snr": 41.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.92825,
+          -49.35639
+        ],
+        "rx": [
+          -25.92754,
+          -49.3655
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 94.94,
+        "dist_m": 916.01,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 19.85,
+          "boundary": 35.88
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 6.66,
+        "rx_near_terminal_clearance_m": 7.82
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-047__AGU-S-GE-049",
+          "link_id": "AGU-S-GE-047__AGU-S-GE-049",
+          "tx": {
+            "name": "AGU-S-GE-047",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-047:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-049",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-049:d0:i0"
+          },
+          "measures": {
+            "rssi": -67.1,
+            "lqi": 15.8,
+            "snr": 44.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.92754,
+          -49.3655
+        ],
+        "rx": [
+          -25.9379,
+          -49.39376
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 101.23,
+        "dist_m": 3054.76,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 30
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 95
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.23,
+            "d_norm": 0.22
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 11.17,
+        "rx_near_terminal_clearance_m": 10.26
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-062__AGU-S-GE-050",
+          "link_id": "AGU-S-GE-062__AGU-S-GE-050",
+          "tx": {
+            "name": "AGU-S-GE-062",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-062:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-050",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-050:d0:i0"
+          },
+          "measures": {
+            "rssi": -84.6,
+            "lqi": 18.8,
+            "snr": 26.2
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.9379,
+          -49.39376
+        ],
+        "rx": [
+          -25.93075,
+          -49.39653
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 94.33,
+        "dist_m": 839.32,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 1.25
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 27.88
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 9.41,
+        "rx_near_terminal_clearance_m": 7.75
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-050__AGU-S-GE-051",
+          "link_id": "AGU-S-GE-050__AGU-S-GE-051",
+          "tx": {
+            "name": "AGU-S-GE-050",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-050:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-051",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-051:d0:i0"
+          },
+          "measures": {
+            "rssi": -48.1,
+            "lqi": 16.8,
+            "snr": 58.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.93075,
+          -49.39653
+        ],
+        "rx": [
+          -25.94333,
+          -49.40221
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.07,
+        "dist_m": 1505.37,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 56.25
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 13.48
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 8.38,
+        "rx_near_terminal_clearance_m": 7.67
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-051__AGU-S-GE-052",
+          "link_id": "AGU-S-GE-051__AGU-S-GE-052",
+          "tx": {
+            "name": "AGU-S-GE-051",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-051:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-052",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-052:d0:i0"
+          },
+          "measures": {
+            "rssi": -75.3,
+            "lqi": 16.5,
+            "snr": 35.7
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.94333,
+          -49.40221
+        ],
+        "rx": [
+          -25.94738,
+          -49.40529
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 91.16,
+        "dist_m": 544.51,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 17.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 52.5,
+          "boundary": 63.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 14.74
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.27,
+            "d_norm": 0.15
+          },
+          {
+            "v_v": 0.04,
+            "d_norm": 0.46
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 5.58,
+        "rx_near_terminal_clearance_m": 10.65
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-052__AGU-S-GE-053",
+          "link_id": "AGU-S-GE-052__AGU-S-GE-053",
+          "tx": {
+            "name": "AGU-S-GE-052",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-052:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-053",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-053:d0:i0"
+          },
+          "measures": {
+            "rssi": -77.1,
+            "lqi": 18.4,
+            "snr": 34.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.94738,
+          -49.40529
+        ],
+        "rx": [
+          -25.94699,
+          -49.40638
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 77.93,
+        "dist_m": 117.42,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 7.86,
+          "boundary": 9.05
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 5.08,
+        "rx_near_terminal_clearance_m": 7.71
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-053__AGU-S-GE-054",
+          "link_id": "AGU-S-GE-053__AGU-S-GE-054",
+          "tx": {
+            "name": "AGU-S-GE-053",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-053:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-054",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-054:d0:i0"
+          },
+          "measures": {
+            "rssi": -42.2,
+            "lqi": 16.3,
+            "snr": 57.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.94333,
+          -49.40221
+        ],
+        "rx": [
+          -25.94624,
+          -49.40508
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 89.24,
+        "dist_m": 431.94,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 21.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 7.5,
+          "boundary": 5.62
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.46,
+            "d_norm": 0.26
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.05,
+        "tx_near_terminal_clearance_m": 4.61,
+        "rx_near_terminal_clearance_m": 9.16
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-052__AGU-S-GE-055",
+          "link_id": "AGU-S-GE-052__AGU-S-GE-055",
+          "tx": {
+            "name": "AGU-S-GE-052",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-052:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-055",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-055:d0:i0"
+          },
+          "measures": {
+            "rssi": -84.5,
+            "lqi": 18.8,
+            "snr": 27.4
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.94333,
+          -49.40221
+        ],
+        "rx": [
+          -25.9455,
+          -49.40467
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 87.27,
+        "dist_m": 344.26,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 15,
+          "boundary": 33.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 3.75,
+          "boundary": 5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 6.23
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.73,
+            "d_norm": 0.32
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.07,
+        "tx_near_terminal_clearance_m": 3.87,
+        "rx_near_terminal_clearance_m": 9.72
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-052__AGU-S-GE-056",
+          "link_id": "AGU-S-GE-052__AGU-S-GE-056",
+          "tx": {
+            "name": "AGU-S-GE-052",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-052:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-056",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-056:d0:i0"
+          },
+          "measures": {
+            "rssi": -55.2,
+            "lqi": 16.3,
+            "snr": 55.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.92825,
+          -49.35639
+        ],
+        "rx": [
+          -25.92662,
+          -49.36127
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 90.83,
+        "dist_m": 521.16,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 7.5,
+          "boundary": 46.88
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 3.91
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 5.24,
+        "rx_near_terminal_clearance_m": 5.32
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-047__AGU-S-GE-057",
+          "link_id": "AGU-S-GE-047__AGU-S-GE-057",
+          "tx": {
+            "name": "AGU-S-GE-047",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-047:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-057",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-057:d0:i0"
+          },
+          "measures": {
+            "rssi": -72.0,
+            "lqi": 15.8,
+            "snr": 38.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.988,
+          -49.3342
+        ],
+        "rx": [
+          -25.98554,
+          -49.33687
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 88.17,
+        "dist_m": 381.77,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 6.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 18.54,
+          "boundary": 81.21
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.54,
+            "d_norm": 0.15
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 1.8,
+        "rx_near_terminal_clearance_m": 8.86
+      },
+      "observations": [
+        {
+          "id": "AGU-S-P7-001__AGU-S-GE-063",
+          "link_id": "AGU-S-P7-001__AGU-S-GE-063",
+          "tx": {
+            "name": "AGU-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-063",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-063:d0:i0"
+          },
+          "measures": {
+            "rssi": -51.9,
+            "lqi": 9.6,
+            "snr": 58.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.00655,
+          -49.406845
+        ],
+        "rx": [
+          -26.007844,
+          -49.399765
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 93.27,
+        "dist_m": 723.14,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 22.5,
+          "boundary": 39.38
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 9.56,
+          "fresnel": 54.27,
+          "boundary": 54.27
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.63,
+            "d_norm": 0.65
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.07,
+        "tx_near_terminal_clearance_m": 7.63,
+        "rx_near_terminal_clearance_m": 11.17
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-065__AGU-S-GE-036",
+          "link_id": "AGU-S-GE-065__AGU-S-GE-036",
+          "tx": {
+            "name": "AGU-S-GE-065",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-065:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-036",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-036:d0:i0"
+          },
+          "measures": {
+            "rssi": -64.5,
+            "lqi": 16.3,
+            "snr": 50.0
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0041,
+          -49.35394
+        ],
+        "rx": [
+          -26.014596,
+          -49.364995
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.43,
+        "dist_m": 1605.3,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 17.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 11.38,
+        "rx_near_terminal_clearance_m": 11.3
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-004__AGU-S-GE-037",
+          "link_id": "AGU-S-GE-004__AGU-S-GE-037",
+          "tx": {
+            "name": "AGU-S-GE-004",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-004:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-037",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-037:d0:i0"
+          },
+          "measures": {
+            "rssi": -82.4,
+            "lqi": 8.5,
+            "snr": 27.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.02105,
+          -49.32922
+        ],
+        "rx": [
+          -26.017673,
+          -49.332493
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 90.47,
+        "dist_m": 497.31,
+        "delta_diffra": 9.57,
+        "terrain": {
+          "core": 10,
+          "fresnel": 28.75,
+          "boundary": 43.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 10
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.05,
+            "d_norm": 0.17
+          },
+          {
+            "v_v": 0.21,
+            "d_norm": 0.5
+          }
+        ],
+        "max_obstruction_angle_rad": 0.0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 1.66,
+        "rx_near_terminal_clearance_m": 8.68
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-024__AGU-S-GE-038",
+          "link_id": "AGU-S-GE-024__AGU-S-GE-038",
+          "tx": {
+            "name": "AGU-S-GE-024",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-024:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-038",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-038:d0:i0"
+          },
+          "measures": {
+            "rssi": -59.0,
+            "lqi": 16.8,
+            "snr": 47.5
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.01692,
+          -49.44515
+        ],
+        "rx": [
+          -26.052042,
+          -49.451684
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 103.46,
+        "dist_m": 3945.69,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 12.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 31.25,
+          "boundary": 73.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 19.03,
+          "boundary": 19.03
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.03,
+            "d_norm": 0.68
+          },
+          {
+            "v_v": 0.02,
+            "d_norm": 0.85
+          },
+          {
+            "v_v": 0.0,
+            "d_norm": 0.73
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 12.63,
+        "rx_near_terminal_clearance_m": 7.6
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-066__AGU-S-GE-039",
+          "link_id": "AGU-S-GE-066__AGU-S-GE-039",
+          "tx": {
+            "name": "AGU-S-GE-066",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-066:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-039",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-039:d0:i0"
+          },
+          "measures": {
+            "rssi": -72.4,
+            "lqi": 16.7,
+            "snr": 32.9
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.03036,
+          -49.38388
+        ],
+        "rx": [
+          -26.049278,
+          -49.360737
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 101.43,
+        "dist_m": 3123.74,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 14.21,
+        "rx_near_terminal_clearance_m": 10.7
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-006__AGU-S-GE-040",
+          "link_id": "AGU-S-GE-006__AGU-S-GE-040",
+          "tx": {
+            "name": "AGU-S-GE-006",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-006:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-040",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-040:d0:i0"
+          },
+          "measures": {
+            "rssi": -60.8,
+            "lqi": 10.0,
+            "snr": 38.6
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0157,
+          -49.46534
+        ],
+        "rx": [
+          -26.010595,
+          -49.440838
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.52,
+        "dist_m": 2517.17,
+        "delta_diffra": 10.76,
+        "terrain": {
+          "core": 0,
+          "fresnel": 63.75,
+          "boundary": 141.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 20,
+          "boundary": 19.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 7.48,
+          "boundary": 7.48
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.71,
+            "d_norm": 0.92
+          },
+          {
+            "v_v": 0.46,
+            "d_norm": 0.07
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 4.88,
+        "rx_near_terminal_clearance_m": 8.54
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-015__AGU-S-GE-064",
+          "link_id": "AGU-S-GE-015__AGU-S-GE-064",
+          "tx": {
+            "name": "AGU-S-GE-015",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-015:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-064",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-064:d0:i0"
+          },
+          "measures": {
+            "rssi": -82.7,
+            "lqi": 15.8,
+            "snr": 28.1
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.99426,
+          -49.38689
+        ],
+        "rx": [
+          -26.00655,
+          -49.406845
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.37,
+        "dist_m": 2417.7,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 9.07,
+        "rx_near_terminal_clearance_m": 10.14
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-011__AGU-S-GE-065",
+          "link_id": "AGU-S-GE-011__AGU-S-GE-065",
+          "tx": {
+            "name": "AGU-S-GE-011",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-011:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-065",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-065:d0:i0"
+          },
+          "measures": {
+            "rssi": -78.3,
+            "lqi": 16.2,
+            "snr": 35.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.0157,
+          -49.46534
+        ],
+        "rx": [
+          -26.01692,
+          -49.44515
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.61,
+        "dist_m": 2025.61,
+        "delta_diffra": 2.84,
+        "terrain": {
+          "core": 0,
+          "fresnel": 36.25,
+          "boundary": 55.62
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 7.5,
+          "boundary": 18.12
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.58,
+            "d_norm": 0.07
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 4.88,
+        "rx_near_terminal_clearance_m": 9.0
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-015__AGU-S-GE-066",
+          "link_id": "AGU-S-GE-015__AGU-S-GE-066",
+          "tx": {
+            "name": "AGU-S-GE-015",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-015:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-066",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-066:d0:i0"
+          },
+          "measures": {
+            "rssi": -88.0,
+            "lqi": 17.5,
+            "snr": 21.4
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.03036,
+          -49.38388
+        ],
+        "rx": [
+          -26.03383,
+          -49.37461
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.56,
+        "dist_m": 1004.33,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 8.74,
+        "rx_near_terminal_clearance_m": 7.72
+      },
+      "observations": [
+        {
+          "id": "AGU-S-GE-006__AGU-S-GE-067",
+          "link_id": "AGU-S-GE-006__AGU-S-GE-067",
+          "tx": {
+            "name": "AGU-S-GE-006",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "AGU-S-GE-006:d0:i0"
+          },
+          "rx": {
+            "name": "AGU-S-GE-067",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "AGU-S-GE-067:d0:i0"
+          },
+          "measures": {
+            "rssi": -74.1,
+            "lqi": 9.6,
+            "snr": 33.8
+          },
+          "origin_field": "Parent Node Avg Rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -25.99714,
+          -49.40509
+        ],
+        "rx": [
+          -25.73486765,
+          -49.40921121
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 120.8,
+        "dist_m": 29059.03,
+        "delta_diffra": 28.28,
+        "terrain": {
+          "core": 2060,
+          "fresnel": 7441.25,
+          "boundary": 8651.88
+        },
+        "vegetation": {
+          "core": 170,
+          "fresnel": 323.75,
+          "boundary": 140.62
+        },
+        "buildings": {
+          "core": 40.47,
+          "fresnel": 493.53,
+          "boundary": 142.42
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 3.25,
+            "d_norm": 0.45
+          },
+          {
+            "v_v": 0.49,
+            "d_norm": 0.36
+          },
+          {
+            "v_v": 0.09,
+            "d_norm": 0.37
+          }
+        ],
+        "max_obstruction_angle_rad": 0.04,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 11.03,
+        "rx_near_terminal_clearance_m": 25.44
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ class MeshPlanner:
     """
 
     def __init__(self, scenario, *, geo, poles=None, parent_candidates=3,
-                 corridor_m=1500.0, final_degree=3, **link_options):
+                 corridor_m=1500.0, final_degree=3, preserve_planned_links=False, **link_options):
         if not isinstance(scenario, PlanningScenario):
             raise TypeError('MeshPlanner requires a PlanningScenario')
         for name, value in [('parent_candidates', parent_candidates), ('final_degree', final_degree)]:
@@ -29,6 +29,9 @@ class MeshPlanner:
         self.geo = geo
         self.request_options = dict(poles=deepcopy(poles or []), parent_candidates=parent_candidates,
                                     corridor_m=corridor_m, final_degree=final_degree, **link_options)
+        self.preserve_planned_links = preserve_planned_links
+        if preserve_planned_links:
+            self.request_options["preserve_planned_links"] = True
         self.repeaters_added = False
         self.candidates_built = False
         self.pruned = False
@@ -82,6 +85,17 @@ class MeshPlanner:
             self.graph = GraphPlanner(PlanningScenario.from_config_dict(config))
             self.graph.build_candidate_edges_from_rules()
 
+        self.protected_edges = {}
+        if preserve_planned_links:
+            import networkx as nx
+            forest = nx.Graph()
+            for a, b in self.graph.candidate_edges:
+                forest.add_edge(a, b)
+                self.protected_edges[self._pair(a, b)] = (a, b)
+            if forest and (not nx.is_forest(forest) or any(
+                    len(component & self.roots) > 1 for component in nx.connected_components(forest))):
+                raise ValueError("Preserved links must form a forest with at most one access per component")
+
     def _pole_records(self, records):
         config = deepcopy(self.config)
         config['net'] = {}
@@ -119,7 +133,7 @@ class MeshPlanner:
         scenario = PlanningScenario.from_config_dict(self.config)
         graph = GraphPlanner(scenario)
         graph.set_candidate_edges(self.metrics, attrs_by_edge=self.attrs)
-        graph.run_rpl(self.metrics)
+        graph.run_rpl(self.metrics, protected_edges=self.protected_edges)
         self.graph = graph
         return {n['node_id']: n for n in graph.to_result_dict()['planned_nodes']}
 
@@ -181,8 +195,12 @@ class MeshPlanner:
         # Full canonical configuration is authoritative; CSV rows are provided
         # for the ordinary one-device-per-site profile workflow.
         config = deepcopy(self.config)
-        config['net'] = {'candidate_edges': [dict(src=a, dst=b, metric=v, **self.attrs[(a, b)])
-                                            for (a, b), v in self.metrics.items()]}
+        edges = []
+        for pair, cost in self.metrics.items():
+            # RPL stores undirected pairs. Keep the supplied RF measurement direction.
+            src, dst = self.protected_edges.get(pair, pair)
+            edges.append(dict(src=src, dst=dst, metric=cost, **self.attrs[pair]))
+        config['net'] = {'candidate_edges': edges}
         scenario = PlanningScenario.from_config_dict(config)
         try:
             rows = scenario.to_instance_records()
@@ -203,7 +221,7 @@ class MeshPlanner:
         self.build_candidate_edges()
         await self.graph.compute_edge_metrics(self.geo, bidirectional=True,
                                               assume_symmetric_features=self.assume_symmetric_features)
-        self.graph.run_rpl(max_edge_metric=self.hard_limit or self.threshold)
+        self.graph.run_rpl(max_edge_metric=self.hard_limit or self.threshold, protected_edges=self.protected_edges)
         self.remove_unused_repeaters()
         return self.graph, self.to_result_dict()
 
@@ -253,6 +271,9 @@ class MeshPlanner:
 
     async def improve_path(self, report, source_id, destination_id):
         source, served, parents = self.path_study_inputs(report, source_id)
+        current_parent = served.get(source_id, {}).get('parent')
+        if current_parent and self._pair(source_id, current_parent) in self.protected_edges:
+            raise ValueError("Cannot replace a preserved parent link")
         destination = next((n for n in parents if n.node_id == destination_id), None)
         if destination is None:
             raise ValueError('Select a compatible connected parent outside the target branch')
@@ -348,14 +369,14 @@ class MeshPlanner:
                     if row is not None:
                         metric_reuse.merge(self.construction_metrics,[row])
                 attrs = self.graph._edge_attrs(a, b)
-                if attrs.get('kind') == 'internal' or cost <= self.threshold:
+                if self._pair(a, b) in self.protected_edges or attrs.get('kind') == 'internal' or cost <= self.threshold:
                     self._remember(a, b, cost, **{k: v for k, v in attrs.items() if k != 'metric'})
         removed_weak = False
         if not fallback_only:
             # Revisit weak connections on a new search, not only disconnected nodes.
             before = len(self.metrics)
             self.metrics = {pair: cost for pair, cost in self.metrics.items()
-                            if self.attrs[pair].get('kind') == 'internal' or cost <= self.threshold}
+                            if pair in self.protected_edges or self.attrs[pair].get('kind') == 'internal' or cost <= self.threshold}
             removed_weak = before != len(self.metrics)
         served = self._solve()
         if not self.iterations or removed_weak:
@@ -450,7 +471,7 @@ class MeshPlanner:
                     if r.get('kind', 'rf') == 'internal']
         rf = [deepcopy(r) for r in self.scenario.connectivity_rules.values()
               if r.get('kind', 'rf') == 'rf']
-        if not rf:
+        if not rf and not self.preserve_planned_links:
             techs = sorted({n.extra['tech'] for n in self.graph.rpl_nodes
                             if n.extra.get('medium', 'rf') == 'rf'})
             rf = [dict(kind='rf', tech=t, source='any', destination='any', degree=self.final_degree)
@@ -473,7 +494,21 @@ class MeshPlanner:
             raise RuntimeError('Expansion is paused; rerun add_repeaters before building final candidates')
         if not self.repeaters_added:
             raise RuntimeError('Call add_repeaters before building mesh candidates')
-        if preserve_existing:
+        if self.preserve_planned_links and not preserve_existing:
+            raise ValueError("Preservation requires preserve_existing=True")
+        if self.preserve_planned_links:
+            # Start from accepted chains, never from speculative search offers.
+            # Older checkpoints omitted the input rules from their snapshot.
+            # Cold checkpoints hold candidates separately from the scenario.
+            base = self.graph.scenario if self.pruned else self.expanded_scenario
+            config = base.to_config_dict(include_sites=True)
+            net = config.setdefault('net', {})
+            net['connectivity'] = deepcopy(list(self.scenario.connectivity_rules.values()))
+            if self.pruned:
+                net['candidate_edges'] = [dict(src=a, dst=b, **self.graph._edge_attrs(a, b))
+                                          for a, b in self.graph.candidate_edges]
+            self.graph = GraphPlanner(PlanningScenario.from_config_dict(config))
+        elif preserve_existing:
             # Execution checkpoints store candidates separately from scenario
             # inputs. Recover accepted construction offers after cold reopen too.
             config = self.graph.scenario.to_config_dict(include_sites=True)
@@ -492,6 +527,9 @@ class MeshPlanner:
         else:
             self.graph = GraphPlanner(self.graph.scenario)
         self.graph.build_candidate_edges_from_rules(preserve_existing=preserve_existing)
+        if self.protected_edges and not self.protected_edges.keys() <= {
+                self._pair(*e) for e in self.graph.candidate_edges}:
+            raise ValueError("Expanded network is missing preserved links")
         self.result = None
         self.pruned = False
         self.candidates_built = True
@@ -553,7 +591,7 @@ class MeshPlanner:
         graph.set_candidate_edges(costs, attrs_by_edge=attrs)
         graph.edge_metrics = costs
         graph.edge_features = {k: v for k, v in self.graph.edge_features.items() if k in costs}
-        graph.run_rpl(max_edge_metric=self.graph.last_max_edge_metric,
+        graph.run_rpl(max_edge_metric=self.graph.last_max_edge_metric, protected_edges=self.protected_edges,
                       parent_set_size=self.graph.last_parent_set_size)
         self.graph = graph
         self.pruned = True

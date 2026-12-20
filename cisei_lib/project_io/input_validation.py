@@ -68,8 +68,14 @@ def _read_inputs(folder):
     files = config.pop("files", {})
     if not isinstance(files, dict):
         raise ValueError("scenario.toml: [files] must be a table")
-    if set(files) - {"nodes", "antenna_placements", "poles", "attached_equipment", "metrics"}:
+    if set(files) - {"nodes", "antenna_placements", "poles", "attached_equipment", "metrics", "failures"}:
         raise ValueError("scenario.toml: unsupported role in [files]")
+    if 'failures' in files:
+        from .failure_inputs import read_failures
+        try:
+            read_failures(_companion_path(root, files['failures']))
+        except ValueError as exc:
+            raise ProjectValidationError([input_issue(str(files['failures']), exc)]) from exc
     metric_files = files.get('metrics', {})
     if not isinstance(metric_files, dict):
         raise ValueError('scenario.toml: [files.metrics] must map technologies to metric files')

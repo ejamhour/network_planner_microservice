@@ -15,3 +15,5 @@ __all__ += ["service_status"]
 
 from .workspace import init_workspace
 __all__.append('init_workspace')
+from .reconfiguration import create_reconfigured_project
+__all__.append('create_reconfigured_project')

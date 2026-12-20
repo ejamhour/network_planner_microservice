@@ -34,3 +34,37 @@ def compute_mesh_metrics(project, *, geo_base_url=None, batch_size=10, batch_off
     return _compute_metrics_batches(project.mesh, geo_base_url=geo_base_url, batch_size=batch_size,
         batch_offset=batch_offset, geo_timeout=geo_timeout, feature_cache_name=feature_cache_name,
         feature_group=feature_group, on_batch=on_batch)
+
+
+def show_parent_options(solution):
+    """Summarize retained alternatives after a mesh solve."""
+    if not solution.get('valid'):
+        raise ValueError(solution.get('issues'))
+    nodes = solution['planned_nodes']
+    choices = [row for row in nodes if row.get('alternate_parents')]
+    print(f'{len(nodes)} interfaces planejadas, {len(choices)} com pais alternativos')
+    for row in choices:
+        print(row['node_id'], '→', row['parent'], '|', ', '.join(row['alternate_parents']))
+
+
+def show_parent_optimization(*reports):
+    """Compare each objective against its own baseline and list accepted swaps."""
+    for report in reports:
+        if not report.get('valid'):
+            raise ValueError(report.get('issues'))
+        initial = report['baseline']['network_score']
+        final = report['optimized']['network_score']
+        changes = report['changes']
+        print(f"{report['path_metric']} / {report['network_metric']}: "
+              f"{initial:.6g} → {final:.6g} ({len(changes)} trocas)")
+        for change in changes:
+            print(change['node_id'], ':', change['previous_parent'], '→', change['parent'])
+
+
+def show_parent_network(report, *, title, edge_threshold=3.0):
+    """Render a preview without changing the active solution."""
+    from ..ui import VisNetworkView
+    if not report.get('valid'):
+        raise ValueError(report.get('issues'))
+    return VisNetworkView(report['network'], title=title, solution_controls=True,
+                          edge_threshold=edge_threshold)

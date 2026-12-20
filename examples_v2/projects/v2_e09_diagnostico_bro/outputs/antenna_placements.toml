@@ -1,0 +1,100 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."BRO-S-GE-001:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-003:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-004:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-005:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-006:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-007:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-008:d0:i0"]
+antenna_id = "ge_radio_3"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-009:d0:i0"]
+antenna_id = "ge_radio_4"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-010:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-012:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-013:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-014:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-016:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-017:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-019:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-020:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-023:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-024:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-025:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-026:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-027:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-028:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-029:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-GE-030:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."BRO-S-P7-001:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0

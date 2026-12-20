@@ -20,6 +20,56 @@ class PlanningOperations:
         project = self._project
         return project._outputs.request(method, path, worker=True, **kwargs)
 
+    def _failure_groups(self, operation, **options):
+        data = self._request("post", f"{self.kind}/solution/{operation}", json=options)
+        if not data.get("valid"):
+            raise ValueError(data.get("issues"))
+        return data["scenarios"]
+
+    def load_failure_scenarios(self, filename="failures.toml"):
+        """Read the declared input from the synchronized server workspace."""
+        return self._failure_groups("load-failure-scenarios", filename=filename)
+
+    def build_link_failure_scenarios(self, *, simultaneous_failures=1, include_internal=False):
+        """Generate named retained-link outages, optionally including internal hops."""
+        return self._failure_groups("build-failure-scenarios", scope="links",
+                                    simultaneous_failures=simultaneous_failures, include_internal=include_internal)
+
+    def build_interface_failure_scenarios(self, *, simultaneous_failures=1):
+        """Generate outages of individual interfaces, including their external access."""
+        return self._failure_groups("build-failure-scenarios", scope="interfaces",
+                                    simultaneous_failures=simultaneous_failures)
+
+    def build_device_failure_scenarios(self, *, simultaneous_failures=1):
+        """Generate simultaneous outages of all interfaces on each selected device."""
+        return self._failure_groups("build-failure-scenarios", scope="devices",
+                                    simultaneous_failures=simultaneous_failures)
+
+    def build_failure_scenarios(self, *, simultaneous_failures=1, include_internal=False):
+        """Return combinations of retained links, including unused alternates."""
+        data = self._request("post", f"{self.kind}/solution/build-failure-scenarios", json={
+            "simultaneous_failures": simultaneous_failures, "include_internal": include_internal})
+        if not data.get("valid"):
+            raise ValueError(data.get("issues"))
+        return data["scenarios"]
+
+    def simulate_failures(self, *, scenarios, path_metric="max_load_weighted_path",
+                          network_metric="default_network", failure_metric="weighted_disconnection"):
+        """Evaluate independent failure scenarios remotely and save the latest successful report."""
+        from ..artifacts import write_json_artifact
+        report = self._request("post", f"{self.kind}/solution/simulate-failures", json={
+            "scenarios": [group if isinstance(group, dict) else list(group) for group in scenarios], "path_metric": path_metric,
+            "network_metric": network_metric, "failure_metric": failure_metric})
+        if report.get("valid"):
+            write_json_artifact(self._project.path / "failure_simulations.json", report)
+        return report
+
+    def paths_with_failures(self, *, failed_links, path_metric="max_load_weighted_path",
+                            network_metric="default_network"):
+        """Preview failed interface pairs in either direction without saving or solving."""
+        return self._request("post", f"{self.kind}/solution/paths-with-failures", json={
+            "failed_links": list(failed_links), "path_metric": path_metric, "network_metric": network_metric})
+
     def _build_candidate_edges(self, **options):
         return self._request("post", "candidate_edges/build",
                              artifact_operation=True, json={"planner": self.kind, **options})
@@ -29,7 +79,7 @@ class PlanningOperations:
         return self._request("get", "candidate_edges", params={"planner": self.kind})
 
 
-def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=0,
+def compute_metrics(self, *, edge_metrics=None, complete_static_metrics=False, geo_base_url=None, batch_offset=0,
                     batch_size=None, bidirectional=None, assume_symmetric_features=None,
                     geo_user_prefix="planning-api", geo_pool_size=1, geo_timeout=None,
                     feature_cache_name=None, feature_group="full"):
@@ -44,6 +94,7 @@ def compute_metrics(self, *, edge_metrics=None, geo_base_url=None, batch_offset=
     geo_base_url = context.features_url if geo_base_url is None else geo_base_url
     geo_timeout = context.features_timeout if geo_timeout is None else geo_timeout
     return self._request("post", f"{self.kind}/metrics/compute", artifact_operation=True, json={
+        **({"complete_static_metrics": True} if complete_static_metrics else {}),
         "edge_metrics": edge_metrics, "geo_base_url": geo_base_url,
         "feature_cache_name": feature_cache_name, "feature_group": feature_group,
         "batch_offset": batch_offset, "batch_size": batch_size,

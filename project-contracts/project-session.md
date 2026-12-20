@@ -111,11 +111,11 @@ project = client.open_project(
 `Project` exposes its local folder as path, project_id, server_url, project_path,
 created_at and a resumed flag. It is a storage handle, not a ScenarioSession.
 
-Without saved metadata, opening with no mode creates a project. With saved
-metadata, omitting mode raises `ProjectChoiceRequired`, carrying project_id,
-server_url and the `resume`/`new` choices. A notebook/UI or agent can ask the
-user; scripts can supply the mode. The SDK never calls `input()` or implicitly
-chooses to replace a project. Elicitation/MCP interaction is not implemented here.
+With no mode, opening creates storage for a new folder or an explicitly
+closed session. Otherwise the SDK resumes the saved identity. Invalid
+metadata or a failed resume raises an error without creating a replacement.
+Callers can explicitly override the default with `mode="new"` or
+`mode="resume"`. The SDK never prompts for a routine choice.
 
 `mode="resume"` requires the local file and matching server URL. It authenticates
 the stored project and never uploads, recompiles or recomputes results. A missing

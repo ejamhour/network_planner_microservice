@@ -1,0 +1,60 @@
+# Effective antenna placements; applied settings, not tuning proposals.
+[placements."594216839:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922433129:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922433387:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."922440330:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."923487108:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."924935852:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-041:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-048:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-051:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-053:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-054:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-055:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-056:d0:i0"]
+antenna_id = "ge_radio_2"
+mount_height_m = 7.0
+
+[placements."AGU-S-GE-057:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0
+
+[placements."AGU-S-P7-001:d0:i0"]
+antenna_id = "ge_radio_1"
+mount_height_m = 7.0

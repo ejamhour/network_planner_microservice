@@ -26,7 +26,9 @@ are still needed to cover all planners.
 | [Project restoration](project-restoration.md) | Upload saved generated artifacts into a new server identity, with server validation and rebinding |
 | [Explicit close](project-close.md) | Verify saved artifacts, delete server storage and retry safely |
 | [Project status](project-status.md) | Saved versus active state, available calls and missing prerequisites |
-| [baseline.json](baseline.json.md) | RSSI training recipe and generated artifacts |
+| [baseline.json](baseline.json.md) | SDK v2 calibration recipe and trained model |
+| [Calibration API](calibration.md) | Training, evaluation, export and inspection |
+| [Installed network diagnosis](installed-diagnosis.md) | E09 input contract (design) |
 | [Mesh Network](mesh-network.md) | Existing Mesh Network configuration and SDK workflow |
 | [Advanced Mesh operations](mesh-operations.md) | Latest-state batches/retries, public SDK/API calls, separate proposals, decisions and artifact delivery |
 | [poles.csv](poles.csv.md) | Candidate infrastructure for Mesh Link and Mesh Network |

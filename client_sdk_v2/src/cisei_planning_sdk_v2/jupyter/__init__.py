@@ -21,8 +21,21 @@ from .feedback import install_notebook_feedback as _install_notebook_feedback
 _install_notebook_feedback()
 del _install_notebook_feedback
 
-from .mesh import add_mesh_repeaters, compute_mesh_metrics
+from .mesh import (add_mesh_repeaters, compute_mesh_metrics, show_parent_options,
+                   show_parent_optimization, show_parent_network)
+__all__ += ["show_parent_options", "show_parent_optimization", "show_parent_network"]
 __all__ += ["add_mesh_repeaters", "compute_mesh_metrics"]
 
 from .services import show_service_status
 __all__ += ["show_service_status"]
+
+
+def open_baseline_example(project_name, *, workspace=None, network_url=None, timeout=300):
+    """Locate a calibration folder without opening a topology worker."""
+    from .replanning import _example_client
+    from ..baseline import BaselineProject
+    client, folder = _example_client(project_name, workspace, network_url, timeout)
+    return BaselineProject(client, folder)
+
+
+__all__.append("open_baseline_example")

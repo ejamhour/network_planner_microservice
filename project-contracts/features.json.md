@@ -46,7 +46,7 @@ optional `source`, and the following observation fields:
 | `tx.name`, `rx.name` | Endpoint names. |
 | `tx.pw` | Transmit power in dBm. |
 | `tx.ant_gain`, `rx.ant_gain` | Endpoint gains in dBi. |
-| `measures.rssi` | Measured RSSI in dBm. |
+| `measures` | Nonempty object of named finite numeric readings. E08 uses RSSI in dBm. SDK 1.x still requires RSSI. |
 | `tx.pos`, `rx.pos`, `tx.ant_height`, `rx.ant_height` | Optional observation metadata. When provided, these values must match the extraction request. |
 
 Omitting `source` requires exactly one matching cache entry across sources.
@@ -59,3 +59,16 @@ the observation fields above. The enclosing cache entry carries the source,
 request, and features. Training reads the observations together with those
 raw features. See the [baseline recipe](baseline.json.md) and the
 [measurement example](../examples/data/e08/measurements.json).
+
+
+### Common measurement contract for calibration and diagnosis
+
+Keep the same directed records and version for both workflows. For example,
+a record can contain `"measures": {"loss_rate": 4.0, "snr": 12.5}`.
+Omit unavailable quantities. Empty names, booleans, nulls and nonfinite
+readings are invalid. Distinct observations require unique IDs.
+
+For diagnosis, the user supplies scenario.toml and nodes.csv separately,
+prepared manually or with AI assistance. The user also provides the installed
+link IDs and endpoint direction in the observation records. Measurements do
+not generate or redefine topology. Calibration alone requires no topology.

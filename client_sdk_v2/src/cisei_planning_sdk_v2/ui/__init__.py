@@ -10,3 +10,9 @@ __all__.append("MeshExpansionView")
 
 from .reports import PathEvaluationView
 __all__.append("PathEvaluationView")
+
+from .reports import FailureSimulationView
+__all__.append("FailureSimulationView")
+
+from .reports import FailureComparisonView
+__all__.append("FailureComparisonView")

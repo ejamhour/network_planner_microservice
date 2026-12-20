@@ -88,7 +88,8 @@ def _apply_assignments(config, assignments, topology):
             new_interfaces = []
             for index, name in enumerate(profile['interfaces']):
                 radio = config.get('interfaces', {}).get(name)
-                _check(isinstance(radio, dict) and radio.get('antenna_id') in config.get('antennas', {}), 'Replacement radio/antenna is unknown.')
+                _check(isinstance(radio, dict) and (radio.get('medium') == 'external'
+                       or radio.get('antenna_id') in config.get('antennas', {})), 'Replacement radio/antenna is unknown.')
                 matching = next((i for i in available if i.get('interface_profile') == name), None)
                 if matching:
                     iid = matching['interface_id']; available.remove(matching)
@@ -186,10 +187,13 @@ def prepare_replacement_project(source, destination, *, recipe, result=None,
     if not config.get('metrics'):
         config.pop('metrics', None)
     inputs = {name: _input(recipe_path.parent, name) for name in metric_files.values()}
-    for section in (config.get('attachments'), config.get('mesh', {}).get('poles')):
+    for role, section in (('attached_equipment', config.get('attachments')),
+                          ('poles', config.get('mesh', {}).get('poles'))):
         if isinstance(section, dict) and section.get('source'):
             _check(source_folder is not None, 'Referenced inventories require a source folder.')
-            name = section['source']; inputs[name] = _input(source_folder, name)
+            name = section.pop('source')
+            inputs[name] = _input(source_folder, name)
+            config['files'][role] = name
     reserved = {'scenario.toml', 'extension.toml', 'replacement_report.json', 'source_network.json'}
     _check(not any(name in reserved or name.startswith('.') for name in inputs), 'Companion path conflicts with authoring artifacts.')
     allowed = {recipe_path} | {_input(recipe_path.parent, name) for name in metric_files.values()}

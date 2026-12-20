@@ -544,3 +544,47 @@ def test_sdk_endpoint_persists_iterations_and_reuses_portable_features(tmp_path,
             session.build_candidate_edges(planner='graph')
             assert session.scenario_id not in runtime.mesh_planners
             assert 'mesh_network' not in session.export_result()
+
+
+@pytest.mark.parametrize('parent_count', [1, 2])
+def test_protected_tree_survives_cheaper_shortcut_and_later_relay_reuse(parent_count):
+    scenario, poles = inputs([('root', 0, True, 'relay', 0), ('fixed', 10, False, 'relay', None),
+                              ('a', 200, False, 'leaf', None), ('b', 240, False, 'leaf', None)],
+                             [('early', 100), ('late', 120)])
+    def iid(site):
+        return site + ':d0:i0'
+
+    def link(a, b):
+        return dict(src=iid(a), dst=iid(b), kind='rf')
+
+    base = scenario.to_config_dict(include_sites=True)
+    base['net'] = dict(candidate_edges=[link('root', 'fixed')],
+                       connectivity=[dict(kind='rf', tech='mesh', source='any', destination='any', degree=6)])
+    planner = MeshPlanner(PlanningScenario.from_config_dict(base), geo=None, poles=poles,
+                          preserve_planned_links=True)
+    # Simulate a saved expansion before final candidate generation.
+    expanded = deepcopy(base)
+    expanded['sites'].extend(poles)
+    expanded['net']['connectivity'] = []
+    expanded['net']['candidate_edges'].extend([link('root', 'early'), link('early', 'a'),
+                                               link('root', 'late'), link('late', 'b')])
+    planner.expanded_scenario = PlanningScenario.from_config_dict(expanded)
+    planner.graph = GraphPlanner(planner.expanded_scenario)
+    planner.selected_poles = {'early', 'late'}
+    planner.repeaters_added = True
+    graph = planner.build_candidate_edges()
+    costs = {frozenset((iid(a), iid(b))): cost for a, b, cost in [
+        ('root', 'fixed', 9), ('early', 'fixed', 1), ('root', 'early', 2), ('early', 'a', 2),
+        ('root', 'late', 1), ('late', 'b', 1), ('late', 'a', 1)]}
+    assert costs.keys() <= {frozenset(edge) for edge in graph.candidate_edges}
+    metrics = {edge: costs.get(frozenset(edge), 10) for edge in graph.candidate_edges}
+    graph.run_rpl(metrics, max_edge_metric=2, protected_edges=planner.protected_edges,
+                  parent_set_size=parent_count)
+    rows = graph.rpl.G_res.nodes
+    assert rows[iid('fixed')]['parent'] == iid('root')
+    assert rows[iid('fixed')]['rank'] == 9
+    assert rows[iid('a')]['parent'] == rows[iid('b')]['parent'] == iid('late')
+    if parent_count == 1:
+        planner.remove_unused_repeaters()
+        assert 'early' not in planner.graph.nodes
+        assert planner.graph.rpl.G_res.nodes[iid('fixed')]['parent'] == iid('root')

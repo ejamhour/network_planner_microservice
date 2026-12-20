@@ -10,15 +10,12 @@ import json
 from math import hypot, isfinite
 import os
 from pathlib import Path
-from uuid import uuid4
 
 import ipywidgets as widgets
 from IPython.display import display
 
 from ..context import context_for
 from ..ui import VisNetworkView
-from ..errors import SavedArtifactsUnavailable
-from ..output_delivery import _destination
 from .opening import OpeningProgress, prepare_worker, show_activation_timings
 from .feedback import debug_enabled, debug_traceback, error_message, install_notebook_feedback
 
@@ -44,10 +41,13 @@ def open_example(project_name, *, workspace=None, network_url=None):
 
 
 def open_source_example(project_name, *, workspace=None, network_url=None, timeout=None, features_from=None):
-    """Open a source example, validate/compile inputs and activate; timeout is HTTP seconds."""
+    """Open an example. features_from can name a sibling project or provide a saved path."""
     progress = OpeningProgress()
     with progress.stage('Locate workspace and configure client'):
         client, folder = _example_client(project_name, workspace, network_url, timeout=timeout)
+        if (isinstance(features_from, str) and features_from not in ("", ".", "..")
+                and Path(features_from).name == features_from and (folder.parent / features_from).is_dir()):
+            features_from = folder.parent / features_from
     with progress.stage('Open or resume project storage'):
         project = _open_local_project(client, folder)
     with progress.stage('Synchronize declared input files'):
@@ -63,60 +63,16 @@ def _restore_or_build_source_project(project, folder, *, features_from=None, pro
     """Recover disposable saved outputs while retaining authoritative inputs."""
     owned_progress = progress is None
     progress = progress or OpeningProgress(debug=context_for(project).debug)
-    with progress.stage('Check saved project availability'):
-        operations = project.status(include_runtime=False)['operations']
-    recoverable = {'no_saved_artifacts', 'saved_artifact_missing',
-                   'incomplete_saved_checkpoint', 'invalid_saved_checkpoint',
-                   'invalid_saved_artifact', 'invalid_saved_compilation'}
-    if operations['restore']['ready']:
-        saved = any((folder / name).is_file() for name in (
-            'outputs/planning/checkpoint.json', 'restore-inventory.json',
-            'compiled_scenario.json', 'outputs/features/index.json'))
-        try:
-            report = None
-            if saved:
-                with progress.stage('Restore saved compilation, network and Features cache'):
-                    report = project.restore()
-            elif features_from is not None:
-                with progress.stage('Restore Features cache from the source project'):
-                    report = project.restore_features_from(features_from)
-            if report is not None:
-                issues = report.get('issues', [])
-                if report.get('valid') is False and issues and all(
-                        item.get('code') in recoverable for item in issues):
-                    print('Saved outputs are incomplete. Rebuilding from project inputs…', flush=True)
-                else:
-                    LinkReplanningControl._checked(report)
-        except (SavedArtifactsUnavailable, FileNotFoundError):
-            print('Saved outputs are missing. Rebuilding from project inputs…', flush=True)
-        with progress.stage('Recheck saved project availability'):
-            operations = project.status(include_runtime=False)['operations']
-    if not operations['activate']['ready']:
-        with progress.stage('Back up previous generated outputs'):
-            _backup_generated_outputs(folder)
-        with progress.stage('Compile project inputs'):
-            LinkReplanningControl._checked(project.build())
+    with progress.stage("Restore available project outputs"):
+        project.restore(if_available=True, features_from=features_from)
+    with progress.stage("Compile project inputs if needed"):
+        LinkReplanningControl._checked(project.build(if_needed=True))
     prepare_worker(project, progress)
     with progress.stage('Activate and load the saved planning state'):
         activation = LinkReplanningControl._checked(project.activate())
     show_activation_timings(activation, progress)
     if owned_progress:
         progress.finish(project)
-
-
-def _backup_generated_outputs(folder):
-    """Keep previous outputs out of the new build, without deleting user data."""
-    sources = [_destination(folder, name) for name in ('compiled_scenario.json', 'result.json', 'outputs')]
-    sources = [source for source in sources if source.exists()]
-    if not sources:
-        return
-    backup = folder / '.outputs' / 'rebuild-backups' / uuid4().hex
-    if backup.resolve() != backup.absolute() or not backup.resolve().is_relative_to(folder.resolve()):
-        raise ValueError('Invalid generated-output backup path')
-    backup.mkdir(parents=True)
-    for source in sources:
-        source.rename(backup / source.name)
-    print(f'Previous generated outputs preserved in {backup}', flush=True)
 
 
 def close_project_control(project, *, control=None):
@@ -148,13 +104,10 @@ def close_project_control(project, *, control=None):
 
 def _open_local_project(client, folder):
     folder = Path(folder)
-    session = folder / '.session.json'
-    metadata = json.loads(session.read_text(encoding='utf-8')) if session.is_file() else None
-    mode = ('new' if metadata.get('state') == 'closed' else 'resume') if metadata else None
     project = client.project
     if project is None or project.path != folder.resolve():
         print('Opening saved project…', flush=True)
-        project = client.open_project(folder, mode=mode)
+        project = client.open_project(folder)
     return project
 
 
@@ -164,23 +117,15 @@ def open_saved_project(client, folder):
     folder = Path(folder)
     with progress.stage('Open or resume project storage'):
         project = _open_local_project(client, folder)
-    with progress.stage('Check saved project availability'):
-        status = project.status(include_runtime=False)
-    if status.get('pending_proposal', {}).get('state') == 'awaiting_decision':
-        print('Recovering pending proposal. Decide first; local input edits are not synchronized yet.', flush=True)
-        with progress.stage('Recover pending proposal outputs'):
+    state = project.status(include_runtime=False)
+    if state.get("pending_proposal", {}).get("state") == "awaiting_decision":
+        with progress.stage("Recover pending proposal before synchronizing edits"):
             project.mesh.get_proposal()
     else:
-        with progress.stage('Synchronize declared input files'):
+        with progress.stage("Synchronize declared input files"):
             LinkReplanningControl._checked(project.sync())
-    with progress.stage('Recheck saved project availability'):
-        status = project.status(include_runtime=False)
-    if status['operations']['restore']['ready']:
-        archive = None if (folder / 'outputs/planning/checkpoint.json').exists() else folder / 'migration.zip'
-        with progress.stage('Restore saved compilation, network and Features cache'):
-            report = LinkReplanningControl._checked(project.restore(archive=archive))
-            if not all(report['restored'][key] for key in ('compiled', 'features', 'planning')):
-                raise ValueError('Saved project was not fully restored; inspect the restoration report')
+        with progress.stage("Restore saved planning state"):
+            project.restore(require_planning=True)
     prepare_worker(project, progress)
     with progress.stage('Activate and load the saved planning state'):
         activation = LinkReplanningControl._checked(project.activate())
@@ -210,7 +155,7 @@ class LinkInspectionAndReplanningControl:
         metadata = project.mesh.search_options()
         self.fields = metadata['fields']
         self.config = {**metadata['defaults'], **metadata['effective']}
-        for name in ('parent_candidates', 'final_degree'):
+        for name in ('parent_candidates', 'final_degree', 'preserve_planned_links'):
             self.config.pop(name, None)
         self.source = widgets.Combobox(description='Node', ensure_option=False, continuous_update=True,
                                        layout=widgets.Layout(width='95%'))

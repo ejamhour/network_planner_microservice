@@ -63,10 +63,10 @@ release or replace a different active project.
 ## Reopening
 
 Resume is for an interrupted project still present on the server. A session
-marked closed cannot be resumed. Reopen it explicitly under a new identity:
+marked closed cannot be resumed. Opening the folder again automatically creates a new identity.
 
 ```python
-project = client.open_project(folder, mode="new")
+project = client.open_project(folder)
 project.sync()
 report = project.restore()
 if report["valid"] and report["restored"]["compiled"]:

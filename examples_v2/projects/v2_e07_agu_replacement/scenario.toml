@@ -1,0 +1,823 @@
+[scenario]
+working_crs = "EPSG:31982"
+
+[antennas.ge_radio_1]
+kind = "omni"
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+auto_tune = false
+gain_dbi = 8.15
+original_type = "OMNI"
+
+[antennas.ge_radio_2]
+kind = "omni"
+description = "Antena YAGI original; ganho informado, sem diagrama direcional disponível"
+auto_tune = false
+gain_dbi = 14.0
+original_type = "YAGI"
+
+[antennas.ge_radio_3]
+kind = "omni"
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+auto_tune = false
+gain_dbi = 2.5
+original_type = "OMNI"
+
+[interfaces.ge_radio_1]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+
+[interfaces.ge_radio_2]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = true
+
+[interfaces.ge_radio_3]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = true
+
+[interfaces.ge_radio_1_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = false
+
+[interfaces.ge_radio_2_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+
+[interfaces.ge_radio_3_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = false
+
+[interfaces.public_lte]
+tech = "public_lte"
+medium = "external"
+connected = true
+rank = 6.0
+can_relay = true
+
+[devices.ge_radio_1]
+mount_height_m = 7.0
+interfaces = ["ge_radio_1"]
+can_route = true
+connected = false
+
+[devices.ge_radio_2]
+interfaces = ["ge_radio_2"]
+can_route = true
+connected = false
+
+[devices.ge_radio_3]
+interfaces = ["ge_radio_3"]
+can_route = true
+connected = false
+
+[devices.ge_radio_1_leaf]
+interfaces = ["ge_radio_1_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_2_leaf]
+interfaces = ["ge_radio_2_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_3_leaf]
+interfaces = ["ge_radio_3_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_public_lte]
+interfaces = ["ge_radio_1", "public_lte"]
+mount_height_m = 7.0
+can_route = true
+connected = false
+
+[metrics.ge_mesh]
+spec = "# E06 GE: trained E08 RSSI prediction with nonlinear additive link cost.\n# Cost 1 at ideal RSSI and 3 at acceptable RSSI.\n# Below acceptable RSSI, add one hop at the acceptable cost.\nversion = 1\nresult = \"metric\"\n\n[expressions]\npredicted_rssi_dbm = \"0.0 + (1.0) * (tx.pw) + (1.0) * (tx.ant_gain) + (1.0) * (rx.ant_gain) + (1.114337839919779) * (-features.fspl) + (1.0) * (-features.delta_diffra) + (3.8599562365669438) * (-log10(1.0 + features.vegetation.boundary)) + (3.5389950747179117) * (-log10(1.0 + features.vegetation.fresnel)) + (2.3297748731723593) * (-log10(1.0 + features.vegetation.core)) + (1.940764307389644) * (-log10(1.0 + features.buildings.boundary)) + (1.1953311899967727) * (-log10(1.0 + features.buildings.fresnel)) + (1.0581500710246432) * (-log10(1.0 + features.buildings.core))\"\nnormal_cost = \"1.0 + 2.0 * (max(0.0, params.ideal_rssi_dbm - predicted_rssi_dbm) / (params.ideal_rssi_dbm - params.acceptable_rssi_dbm)) ** 2\"\nweak_cost = \"3.0 + 3.0 + 2.0 * ((params.acceptable_rssi_dbm - predicted_rssi_dbm) / (params.ideal_rssi_dbm - params.acceptable_rssi_dbm)) ** 2\"\nmetric = \"normal_cost if predicted_rssi_dbm >= params.acceptable_rssi_dbm else weak_cost\"\n\n[parameters]\nideal_rssi_dbm = -65.0\nacceptable_rssi_dbm = -80.0\n"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-041:d0:i0"
+dst = "AGU-S-P7-001:d0:i0"
+src_site = "AGU-S-GE-041"
+dst_site = "AGU-S-P7-001"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-048:d0:i0"
+dst = "922440330:d0:i0"
+src_site = "AGU-S-GE-048"
+dst_site = "922440330"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-048:d0:i0"
+dst = "923487108:d0:i0"
+src_site = "AGU-S-GE-048"
+dst_site = "923487108"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-051:d0:i0"
+dst = "922433387:d0:i0"
+src_site = "AGU-S-GE-051"
+dst_site = "922433387"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-053:d0:i0"
+dst = "922433129:d0:i0"
+src_site = "AGU-S-GE-053"
+dst_site = "922433129"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-054:d0:i0"
+dst = "922433129:d0:i0"
+src_site = "AGU-S-GE-054"
+dst_site = "922433129"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-055:d0:i0"
+dst = "922433129:d0:i0"
+src_site = "AGU-S-GE-055"
+dst_site = "922433129"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-056:d0:i0"
+dst = "922433129:d0:i0"
+src_site = "AGU-S-GE-056"
+dst_site = "922433129"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-057:d0:i0"
+dst = "922440330:d0:i0"
+src_site = "AGU-S-GE-057"
+dst_site = "922440330"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-057:d0:i0"
+dst = "923487108:d0:i0"
+src_site = "AGU-S-GE-057"
+dst_site = "923487108"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "924935852:d0:i0"
+dst = "AGU-S-P7-001:d0:i0"
+src_site = "924935852"
+dst_site = "AGU-S-P7-001"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "924935852:d0:i0"
+dst = "AGU-S-GE-041:d0:i0"
+src_site = "924935852"
+dst_site = "AGU-S-GE-041"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "594216839:d0:i0"
+dst = "924935852:d0:i0"
+src_site = "594216839"
+dst_site = "924935852"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "922440330:d0:i0"
+dst = "594216839:d0:i0"
+src_site = "922440330"
+dst_site = "594216839"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "923487108:d0:i0"
+dst = "922440330:d0:i0"
+src_site = "923487108"
+dst_site = "922440330"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "922433129:d0:i0"
+dst = "923487108:d0:i0"
+src_site = "922433129"
+dst_site = "923487108"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.candidate_edges]]
+src = "922433387:d0:i0"
+dst = "922433129:d0:i0"
+src_site = "922433387"
+dst_site = "922433129"
+src_tech = "ge_mesh"
+dst_tech = "ge_mesh"
+src_freq_mhz = 900.0
+dst_freq_mhz = 900.0
+src_mount_height_m = 7.0
+dst_mount_height_m = 7.0
+kind = "rf"
+tech = "ge_mesh"
+origin = "manual"
+
+[[net.connectivity]]
+kind = "internal"
+enabled_when_device_can_route = true
+metric = 0.0
+
+[[sites]]
+site_id = "AGU-S-P7-001"
+kind = "field"
+lat = -25.988
+lon = -49.3342
+x = 666740.8848073881
+y = 7124582.780536406
+
+[[sites.devices]]
+device_id = "AGU-S-P7-001:d0"
+site_id = "AGU-S-P7-001"
+connected = true
+can_route = true
+rank = 0.0
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-P7-001:d0:i0"
+device_id = "AGU-S-P7-001:d0"
+site_id = "AGU-S-P7-001"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-041"
+kind = "field"
+lat = -25.98132
+lon = -49.33782
+x = 666387.8798989835
+y = 7125327.35318779
+
+[[sites.devices]]
+device_id = "AGU-S-GE-041:d0"
+site_id = "AGU-S-GE-041"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-041:d0:i0"
+device_id = "AGU-S-GE-041:d0"
+site_id = "AGU-S-GE-041"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-048"
+kind = "field"
+lat = -25.92798
+lon = -49.35933
+x = 664308.3826858469
+y = 7131263.0886269845
+
+[[sites.devices]]
+device_id = "AGU-S-GE-048:d0"
+site_id = "AGU-S-GE-048"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_2_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-048:d0:i0"
+device_id = "AGU-S-GE-048:d0"
+site_id = "AGU-S-GE-048"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_2_leaf"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-051"
+kind = "field"
+lat = -25.93075
+lon = -49.39653
+x = 660578.5418971044
+y = 7131002.39272972
+
+[[sites.devices]]
+device_id = "AGU-S-GE-051:d0"
+site_id = "AGU-S-GE-051"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-051:d0:i0"
+device_id = "AGU-S-GE-051:d0"
+site_id = "AGU-S-GE-051"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-053"
+kind = "field"
+lat = -25.94738
+lon = -49.40529
+x = 659678.703122922
+y = 7129171.008326976
+
+[[sites.devices]]
+device_id = "AGU-S-GE-053:d0"
+site_id = "AGU-S-GE-053"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_1_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-053:d0:i0"
+device_id = "AGU-S-GE-053:d0"
+site_id = "AGU-S-GE-053"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_1_leaf"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-054"
+kind = "field"
+lat = -25.94699
+lon = -49.40638
+x = 659570.0695305231
+y = 7129215.537686324
+
+[[sites.devices]]
+device_id = "AGU-S-GE-054:d0"
+site_id = "AGU-S-GE-054"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_2_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-054:d0:i0"
+device_id = "AGU-S-GE-054:d0"
+site_id = "AGU-S-GE-054"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_2_leaf"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-055"
+kind = "field"
+lat = -25.94624
+lon = -49.40508
+x = 659701.2722504453
+y = 7129297.029393829
+
+[[sites.devices]]
+device_id = "AGU-S-GE-055:d0"
+site_id = "AGU-S-GE-055"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_2_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-055:d0:i0"
+device_id = "AGU-S-GE-055:d0"
+site_id = "AGU-S-GE-055"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_2_leaf"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-056"
+kind = "field"
+lat = -25.9455
+lon = -49.40467
+x = 659743.3314746846
+y = 7129378.498566592
+
+[[sites.devices]]
+device_id = "AGU-S-GE-056:d0"
+site_id = "AGU-S-GE-056"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_2_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-056:d0:i0"
+device_id = "AGU-S-GE-056:d0"
+site_id = "AGU-S-GE-056"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_2_leaf"
+enabled = true
+
+[[sites]]
+site_id = "AGU-S-GE-057"
+kind = "field"
+lat = -25.92662
+lon = -49.36127
+x = 664115.9487169583
+y = 7131416.169024043
+
+[[sites.devices]]
+device_id = "AGU-S-GE-057:d0"
+site_id = "AGU-S-GE-057"
+connected = false
+can_route = false
+mount_height_m = 7.0
+device_profile = "ge_radio_1_leaf"
+
+[[sites.interfaces]]
+interface_id = "AGU-S-GE-057:d0:i0"
+device_id = "AGU-S-GE-057:d0"
+site_id = "AGU-S-GE-057"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = false
+medium = "rf"
+interface_profile = "ge_radio_1_leaf"
+enabled = true
+
+[[sites]]
+site_id = "924935852"
+kind = "field"
+lat = -25.979406275629668
+lon = -49.33912416589009
+x = 666260.0000000001
+y = 7125541.0
+
+[[sites.devices]]
+device_id = "924935852:d0"
+site_id = "924935852"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "924935852:d0:i0"
+device_id = "924935852:d0"
+site_id = "924935852"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "594216839"
+kind = "field"
+lat = -25.961576715061607
+lon = -49.34147174582087
+x = 666050.0000000001
+y = 7127519.0
+
+[[sites.devices]]
+device_id = "594216839:d0"
+site_id = "594216839"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "594216839:d0:i0"
+device_id = "594216839:d0"
+site_id = "594216839"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "922440330"
+kind = "field"
+lat = -25.928829915728272
+lon = -49.35698586785162
+x = 664542.0000000002
+y = 7131166.0
+
+[[sites.devices]]
+mount_height_m = 7.0
+can_route = true
+connected = false
+device_id = "922440330:d0"
+site_id = "922440330"
+device_profile = "ge_public_lte"
+
+[[sites.interfaces]]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+interface_id = "922440330:d0:i0"
+device_id = "922440330:d0"
+site_id = "922440330"
+interface_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+tech = "public_lte"
+medium = "external"
+connected = true
+rank = 6.0
+can_relay = true
+interface_id = "922440330:d0:i1"
+device_id = "922440330:d0"
+site_id = "922440330"
+interface_profile = "public_lte"
+
+[[sites]]
+site_id = "923487108"
+kind = "field"
+lat = -25.926786673031845
+lon = -49.355926005217185
+x = 664651.0000000002
+y = 7131391.0
+
+[[sites.devices]]
+device_id = "923487108:d0"
+site_id = "923487108"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "923487108:d0:i0"
+device_id = "923487108:d0"
+site_id = "923487108"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "922433129"
+kind = "field"
+lat = -25.94431721355432
+lon = -49.414934009135166
+x = 658717.0000000002
+y = 7129522.0
+
+[[sites.devices]]
+device_id = "922433129:d0"
+site_id = "922433129"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "922433129:d0:i0"
+device_id = "922433129:d0"
+site_id = "922433129"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[[sites]]
+site_id = "922433387"
+kind = "field"
+lat = -25.943501226869753
+lon = -49.40229384839162
+x = 659984.0
+y = 7129597.0
+
+[[sites.devices]]
+device_id = "922433387:d0"
+site_id = "922433387"
+connected = false
+can_route = true
+mount_height_m = 7.0
+device_profile = "ge_radio_1"
+
+[[sites.interfaces]]
+interface_id = "922433387:d0:i0"
+device_id = "922433387:d0"
+site_id = "922433387"
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+medium = "rf"
+interface_profile = "ge_radio_1"
+enabled = true
+
+[attachments]
+format = "csv"
+
+[files]
+attached_equipment = "attached_equipment.csv"

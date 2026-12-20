@@ -1,0 +1,25 @@
+# E07_02 — Saída LTE pública, sem estação rádio base no POP GE.
+[interfaces.public_lte]
+tech = "public_lte"
+medium = "external"
+connected = true
+rank = 6.0
+can_relay = true
+
+[devices.ge_public_lte]
+interfaces = ["ge_radio_1", "public_lte"]
+mount_height_m = 7.0
+can_route = true
+connected = false
+
+[sets.relay]
+select = "SELECT device_id FROM equipment WHERE site_id = '922440330'"
+
+[[replacement]]
+from_set = "relay"
+replace_with = "ge_public_lte"
+
+[[net.connectivity]]
+kind = "internal"
+enabled_when_device_can_route = true
+metric = 0.0

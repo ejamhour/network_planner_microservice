@@ -1,0 +1,2431 @@
+{
+  "result": {
+    "antenna_placements": {
+      "placements": {
+        "594216839:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "922433129:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "922433387:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "922440330:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "923487108:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "924935852:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-041:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-048:d0:i0": {
+          "antenna_id": "ge_radio_2",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-051:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-053:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-054:d0:i0": {
+          "antenna_id": "ge_radio_2",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-055:d0:i0": {
+          "antenna_id": "ge_radio_2",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-056:d0:i0": {
+          "antenna_id": "ge_radio_2",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-GE-057:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        },
+        "AGU-S-P7-001:d0:i0": {
+          "antenna_id": "ge_radio_1",
+          "mount_height_m": 7.0
+        }
+      }
+    },
+    "antennas": {
+      "ge_radio_1": {
+        "auto_tune": false,
+        "azimuth_deg": null,
+        "beamwidth_deg": null,
+        "description": "Antena OMNI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "downtilt_deg": null,
+        "gain_dbi": 8.15,
+        "kind": "omni",
+        "model_id": null,
+        "original_type": "OMNI",
+        "shadow_azimuth_deg": null,
+        "shadow_loss_db": null,
+        "shadow_width_deg": null
+      },
+      "ge_radio_2": {
+        "auto_tune": false,
+        "azimuth_deg": null,
+        "beamwidth_deg": null,
+        "description": "Antena YAGI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "downtilt_deg": null,
+        "gain_dbi": 14.0,
+        "kind": "omni",
+        "model_id": null,
+        "original_type": "YAGI",
+        "shadow_azimuth_deg": null,
+        "shadow_loss_db": null,
+        "shadow_width_deg": null
+      },
+      "ge_radio_3": {
+        "auto_tune": false,
+        "azimuth_deg": null,
+        "beamwidth_deg": null,
+        "description": "Antena OMNI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "downtilt_deg": null,
+        "gain_dbi": 2.5,
+        "kind": "omni",
+        "model_id": null,
+        "original_type": "OMNI",
+        "shadow_azimuth_deg": null,
+        "shadow_loss_db": null,
+        "shadow_width_deg": null
+      }
+    },
+    "attached_equipment": [
+      {
+        "device_id": "AGU-S-GE-041:d0",
+        "equipment_id": "AGU-S-A-016",
+        "equipment_type": "AMI",
+        "traffic_units": "12"
+      },
+      {
+        "device_id": "AGU-S-GE-048:d0",
+        "equipment_id": "88316RT155",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-051:d0",
+        "equipment_id": "AGU-S-A-004",
+        "equipment_type": "AMI",
+        "traffic_units": "10"
+      },
+      {
+        "device_id": "AGU-S-GE-053:d0",
+        "equipment_id": "8831613991",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-054:d0",
+        "equipment_id": "8831613973",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-055:d0",
+        "equipment_id": "8831613966",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-056:d0",
+        "equipment_id": "88316RT047",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-057:d0",
+        "equipment_id": "8831613302",
+        "equipment_type": "DA",
+        "traffic_units": "1"
+      },
+      {
+        "device_id": "AGU-S-GE-057:d0",
+        "equipment_id": "AGU-S-A-010",
+        "equipment_type": "AMI",
+        "traffic_units": "10"
+      }
+    ],
+    "candidate_edges": [
+      {
+        "dst": "AGU-S-P7-001:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-P7-001",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-041:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-041",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-048:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-048",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-048:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-048",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433387:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433387",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-051:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-051",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-053:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-053",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-054:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-054",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-055:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-055",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-056:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-056",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-057:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-057",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "AGU-S-GE-057:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-057",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "AGU-S-P7-001:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-P7-001",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "924935852:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "924935852",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "AGU-S-GE-041:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-GE-041",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "924935852:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "924935852",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "924935852:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "924935852",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "594216839:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "594216839",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "594216839:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "594216839",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "922440330:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922440330",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "923487108:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "923487108",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "922433129:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922433129",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "origin": "manual",
+        "src": "922433387:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922433387",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      }
+    ],
+    "counts": {
+      "candidate_edges": 17,
+      "disabled_interfaces": 0,
+      "interfaces": 15,
+      "metric_edges": 17,
+      "planned_edges": 14,
+      "planned_nodes": 15,
+      "rpl_nodes": 15,
+      "sites": 15
+    },
+    "interface_inventory": [
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": true,
+        "device_id": "AGU-S-P7-001:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-P7-001:d0:i0",
+        "rank": 0.0,
+        "rpl_relay": true,
+        "site_id": "AGU-S-P7-001",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666740.8848073881,
+        "y": 7124582.780536406
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-041:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-041:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-041",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666387.8798989835,
+        "y": 7125327.35318779
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-048:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-048:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-048",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664308.3826858469,
+        "y": 7131263.0886269845
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-051:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-051:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-051",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 660578.5418971044,
+        "y": 7131002.39272972
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-053:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-053:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-053",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659678.703122922,
+        "y": 7129171.008326976
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-054:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-054:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-054",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659570.0695305231,
+        "y": 7129215.537686324
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-055:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-055:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-055",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659701.2722504453,
+        "y": 7129297.029393829
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-056:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-056:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-056",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659743.3314746846,
+        "y": 7129378.498566592
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-057:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-057:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-057",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664115.9487169583,
+        "y": 7131416.169024043
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "924935852:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "924935852:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "924935852",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666260.0000000001,
+        "y": 7125541.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "594216839:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "594216839:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "594216839",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666050.0000000001,
+        "y": 7127519.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922440330:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922440330:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922440330",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664542.0000000002,
+        "y": 7131166.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "923487108:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "923487108:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "923487108",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664651.0000000002,
+        "y": 7131391.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922433129:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922433129:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922433129",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 658717.0000000002,
+        "y": 7129522.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922433387:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922433387:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922433387",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659984.0,
+        "y": 7129597.0
+      }
+    ],
+    "metric_edges": [
+      {
+        "dst": "AGU-S-P7-001:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-P7-001",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-041:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-041",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-048:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-048",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-048:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-048",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433387:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433387",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.6433990122293904,
+        "origin": "manual",
+        "src": "AGU-S-GE-051:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-051",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-053:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-053",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-054:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-054",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0096162703808345,
+        "origin": "manual",
+        "src": "AGU-S-GE-055:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-055",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-056:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-056",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0539329901226573,
+        "origin": "manual",
+        "src": "AGU-S-GE-057:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-057",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "AGU-S-GE-057:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "AGU-S-GE-057",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "AGU-S-P7-001:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-P7-001",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0114173034244043,
+        "origin": "manual",
+        "src": "924935852:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "924935852",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "AGU-S-GE-041:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "AGU-S-GE-041",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "924935852:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "924935852",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "924935852:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "924935852",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "594216839:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "594216839",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "594216839:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "594216839",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 2.7945778739407814,
+        "origin": "manual",
+        "src": "922440330:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922440330",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922440330",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.0,
+        "origin": "manual",
+        "src": "923487108:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "923487108",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "923487108",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.6258608052352712,
+        "origin": "manual",
+        "src": "922433129:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922433129",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "dst_freq_mhz": 900.0,
+        "dst_max_links": null,
+        "dst_mount_height_m": 7.0,
+        "dst_site": "922433129",
+        "dst_tech": "ge_mesh",
+        "kind": "rf",
+        "metric": 1.897992608760111,
+        "origin": "manual",
+        "src": "922433387:d0:i0",
+        "src_freq_mhz": 900.0,
+        "src_max_links": null,
+        "src_mount_height_m": 7.0,
+        "src_site": "922433387",
+        "src_tech": "ge_mesh",
+        "tech": "ge_mesh"
+      }
+    ],
+    "planned_edges": [
+      {
+        "dst": "AGU-S-GE-041:d0:i0",
+        "metric": 1.0,
+        "src": "AGU-S-P7-001:d0:i0"
+      },
+      {
+        "dst": "924935852:d0:i0",
+        "metric": 1.0114173034244043,
+        "src": "AGU-S-P7-001:d0:i0"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "metric": 1.0,
+        "src": "AGU-S-GE-048:d0:i0"
+      },
+      {
+        "dst": "922433387:d0:i0",
+        "metric": 1.6433990122293904,
+        "src": "AGU-S-GE-051:d0:i0"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "metric": 1.0,
+        "src": "AGU-S-GE-053:d0:i0"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "metric": 1.0,
+        "src": "AGU-S-GE-054:d0:i0"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "metric": 1.0096162703808345,
+        "src": "AGU-S-GE-055:d0:i0"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "metric": 1.0,
+        "src": "AGU-S-GE-056:d0:i0"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "metric": 1.0539329901226573,
+        "src": "AGU-S-GE-057:d0:i0"
+      },
+      {
+        "dst": "594216839:d0:i0",
+        "metric": 1.0,
+        "src": "924935852:d0:i0"
+      },
+      {
+        "dst": "922440330:d0:i0",
+        "metric": 2.7945778739407814,
+        "src": "594216839:d0:i0"
+      },
+      {
+        "dst": "923487108:d0:i0",
+        "metric": 1.0,
+        "src": "922440330:d0:i0"
+      },
+      {
+        "dst": "922433129:d0:i0",
+        "metric": 1.6258608052352712,
+        "src": "923487108:d0:i0"
+      },
+      {
+        "dst": "922433387:d0:i0",
+        "metric": 1.897992608760111,
+        "src": "922433129:d0:i0"
+      }
+    ],
+    "planned_nodes": [
+      {
+        "advertised_rank": 0.0,
+        "alternate_parents": [],
+        "connected": true,
+        "device_id": "AGU-S-P7-001:d0",
+        "node_id": "AGU-S-P7-001:d0:i0",
+        "node_index": 0,
+        "parent": null,
+        "parent_site_id": null,
+        "rank": 0.0,
+        "rpl_relay": true,
+        "site_id": "AGU-S-P7-001",
+        "tech": "ge_mesh",
+        "x": 666740.8848073881,
+        "y": 7124582.780536406
+      },
+      {
+        "advertised_rank": 1.0,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-041:d0",
+        "node_id": "AGU-S-GE-041:d0:i0",
+        "node_index": 1,
+        "parent": "AGU-S-P7-001:d0:i0",
+        "parent_site_id": "AGU-S-P7-001",
+        "rank": 1.0,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-041",
+        "tech": "ge_mesh",
+        "x": 666387.8798989835,
+        "y": 7125327.35318779
+      },
+      {
+        "advertised_rank": 7.794577873940781,
+        "alternate_parents": [
+          "923487108:d0:i0"
+        ],
+        "connected": false,
+        "device_id": "AGU-S-GE-048:d0",
+        "node_id": "AGU-S-GE-048:d0:i0",
+        "node_index": 2,
+        "parent": "922440330:d0:i0",
+        "parent_site_id": "922440330",
+        "rank": 5.805995177365186,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-048",
+        "tech": "ge_mesh",
+        "x": 664308.3826858469,
+        "y": 7131263.0886269845
+      },
+      {
+        "advertised_rank": 11.961830300165555,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-051:d0",
+        "node_id": "AGU-S-GE-051:d0:i0",
+        "node_index": 3,
+        "parent": "922433387:d0:i0",
+        "parent_site_id": "922433387",
+        "rank": 10.973247603589957,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-051",
+        "tech": "ge_mesh",
+        "x": 660578.5418971044,
+        "y": 7131002.39272972
+      },
+      {
+        "advertised_rank": 9.420438679176053,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-053:d0",
+        "node_id": "AGU-S-GE-053:d0:i0",
+        "node_index": 4,
+        "parent": "922433129:d0:i0",
+        "parent_site_id": "922433129",
+        "rank": 8.431855982600457,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-053",
+        "tech": "ge_mesh",
+        "x": 659678.703122922,
+        "y": 7129171.008326976
+      },
+      {
+        "advertised_rank": 9.420438679176053,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-054:d0",
+        "node_id": "AGU-S-GE-054:d0:i0",
+        "node_index": 5,
+        "parent": "922433129:d0:i0",
+        "parent_site_id": "922433129",
+        "rank": 8.431855982600457,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-054",
+        "tech": "ge_mesh",
+        "x": 659570.0695305231,
+        "y": 7129215.537686324
+      },
+      {
+        "advertised_rank": 9.430054949556887,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-055:d0",
+        "node_id": "AGU-S-GE-055:d0:i0",
+        "node_index": 6,
+        "parent": "922433129:d0:i0",
+        "parent_site_id": "922433129",
+        "rank": 8.441472252981292,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-055",
+        "tech": "ge_mesh",
+        "x": 659701.2722504453,
+        "y": 7129297.029393829
+      },
+      {
+        "advertised_rank": 9.420438679176053,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "AGU-S-GE-056:d0",
+        "node_id": "AGU-S-GE-056:d0:i0",
+        "node_index": 7,
+        "parent": "922433129:d0:i0",
+        "parent_site_id": "922433129",
+        "rank": 8.431855982600457,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-056",
+        "tech": "ge_mesh",
+        "x": 659743.3314746846,
+        "y": 7129378.498566592
+      },
+      {
+        "advertised_rank": 7.794577873940781,
+        "alternate_parents": [
+          "923487108:d0:i0"
+        ],
+        "connected": false,
+        "device_id": "AGU-S-GE-057:d0",
+        "node_id": "AGU-S-GE-057:d0:i0",
+        "node_index": 8,
+        "parent": "922440330:d0:i0",
+        "parent_site_id": "922440330",
+        "rank": 5.859928167487843,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-057",
+        "tech": "ge_mesh",
+        "x": 664115.9487169583,
+        "y": 7131416.169024043
+      },
+      {
+        "advertised_rank": 2.0,
+        "alternate_parents": [
+          "AGU-S-GE-041:d0:i0"
+        ],
+        "connected": false,
+        "device_id": "924935852:d0",
+        "node_id": "924935852:d0:i0",
+        "node_index": 9,
+        "parent": "AGU-S-P7-001:d0:i0",
+        "parent_site_id": "AGU-S-P7-001",
+        "rank": 1.0114173034244043,
+        "rpl_relay": true,
+        "site_id": "924935852",
+        "tech": "ge_mesh",
+        "x": 666260.0000000001,
+        "y": 7125541.0
+      },
+      {
+        "advertised_rank": 3.0,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "594216839:d0",
+        "node_id": "594216839:d0:i0",
+        "node_index": 10,
+        "parent": "924935852:d0:i0",
+        "parent_site_id": "924935852",
+        "rank": 2.0114173034244045,
+        "rpl_relay": true,
+        "site_id": "594216839",
+        "tech": "ge_mesh",
+        "x": 666050.0000000001,
+        "y": 7127519.0
+      },
+      {
+        "advertised_rank": 5.794577873940781,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "922440330:d0",
+        "node_id": "922440330:d0:i0",
+        "node_index": 11,
+        "parent": "594216839:d0:i0",
+        "parent_site_id": "594216839",
+        "rank": 4.805995177365186,
+        "rpl_relay": true,
+        "site_id": "922440330",
+        "tech": "ge_mesh",
+        "x": 664542.0000000002,
+        "y": 7131166.0
+      },
+      {
+        "advertised_rank": 6.794577873940781,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "923487108:d0",
+        "node_id": "923487108:d0:i0",
+        "node_index": 12,
+        "parent": "922440330:d0:i0",
+        "parent_site_id": "922440330",
+        "rank": 5.805995177365186,
+        "rpl_relay": true,
+        "site_id": "923487108",
+        "tech": "ge_mesh",
+        "x": 664651.0000000002,
+        "y": 7131391.0
+      },
+      {
+        "advertised_rank": 8.420438679176053,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "922433129:d0",
+        "node_id": "922433129:d0:i0",
+        "node_index": 13,
+        "parent": "923487108:d0:i0",
+        "parent_site_id": "923487108",
+        "rank": 7.431855982600457,
+        "rpl_relay": true,
+        "site_id": "922433129",
+        "tech": "ge_mesh",
+        "x": 658717.0000000002,
+        "y": 7129522.0
+      },
+      {
+        "advertised_rank": 10.318431287936164,
+        "alternate_parents": [],
+        "connected": false,
+        "device_id": "922433387:d0",
+        "node_id": "922433387:d0:i0",
+        "node_index": 14,
+        "parent": "922433129:d0:i0",
+        "parent_site_id": "922433129",
+        "rank": 9.329848591360568,
+        "rpl_relay": true,
+        "site_id": "922433387",
+        "tech": "ge_mesh",
+        "x": 659984.0,
+        "y": 7129597.0
+      }
+    ],
+    "project_run": {
+      "inputs": {
+        "input_hash": "cb08cbf823b16a7488b221189693ccc854a3935159ad640ae7b76cd16a00fb95",
+        "input_revision": 1,
+        "project_id": "c28c0aed55d048d2996f8d9ca46f34e5"
+      },
+      "parameter_hash": "3cc996863d10c5fe2faa5bdb05b20dbb6452dfc1fea3b8d27202875bff447001",
+      "parameters": {
+        "candidate_hash": "4c56c2732992dd978c0fdf184e49825d7ad47adb8b59249e392dc2557b89b445",
+        "candidates": {
+          "degree": null,
+          "limit_m": null,
+          "planner": "graph",
+          "preserve_existing": true,
+          "primary_tech": "lte",
+          "sector_aware": true
+        },
+        "compiled_sha256": "876eb6ae20c7458bc62d1d3bf7a884a3b6de06c517019cee022c980a6b374d82",
+        "effective_placements_hash": "2c2498b99bd39fe8d69d5429deab73ff1619a10995920df9cf6e47920f031969",
+        "metric_hash": "be2df9450005536d6dae6d191d12c204e0ee1602f3a7bce7144da4f95d663e4a",
+        "metric_requests": [
+          {
+            "assume_symmetric_features": false,
+            "batch_offset": 0,
+            "batch_size": null,
+            "bidirectional": false,
+            "complete_static_metrics": false,
+            "feature_cache_name": null,
+            "feature_group": "full",
+            "geo_base_url": "http://features:8080",
+            "geo_pool_size": 1,
+            "geo_timeout": 120.0,
+            "geo_user_prefix": "planning-api",
+            "supplied_metrics": true
+          }
+        ],
+        "planner": "graph",
+        "solve": {
+          "max_edge_metric": 4.0,
+          "parent_set_size": 3
+        }
+      },
+      "planner": "graph"
+    },
+    "rpl_nodes": [
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": true,
+        "device_id": "AGU-S-P7-001:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-P7-001:d0:i0",
+        "rank": 0.0,
+        "rpl_relay": true,
+        "site_id": "AGU-S-P7-001",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666740.8848073881,
+        "y": 7124582.780536406
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-041:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-041:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-041",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666387.8798989835,
+        "y": 7125327.35318779
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-048:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-048:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-048",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664308.3826858469,
+        "y": 7131263.0886269845
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-051:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-051:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "AGU-S-GE-051",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 660578.5418971044,
+        "y": 7131002.39272972
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-053:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-053:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-053",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659678.703122922,
+        "y": 7129171.008326976
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-054:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-054:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-054",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659570.0695305231,
+        "y": 7129215.537686324
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-055:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-055:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-055",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659701.2722504453,
+        "y": 7129297.029393829
+      },
+      {
+        "antenna_id": "ge_radio_2",
+        "connected": false,
+        "device_id": "AGU-S-GE-056:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-056:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-056",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659743.3314746846,
+        "y": 7129378.498566592
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "AGU-S-GE-057:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "AGU-S-GE-057:d0:i0",
+        "rank": null,
+        "rpl_relay": false,
+        "site_id": "AGU-S-GE-057",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664115.9487169583,
+        "y": 7131416.169024043
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "924935852:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "924935852:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "924935852",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666260.0000000001,
+        "y": 7125541.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "594216839:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "594216839:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "594216839",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 666050.0000000001,
+        "y": 7127519.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922440330:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922440330:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922440330",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664542.0000000002,
+        "y": 7131166.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "923487108:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "923487108:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "923487108",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 664651.0000000002,
+        "y": 7131391.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922433129:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922433129:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922433129",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 658717.0000000002,
+        "y": 7129522.0
+      },
+      {
+        "antenna_id": "ge_radio_1",
+        "connected": false,
+        "device_id": "922433387:d0",
+        "enabled": true,
+        "freq_mhz": 900.0,
+        "max_links": null,
+        "mount_height_m": 7.0,
+        "node_id": "922433387:d0:i0",
+        "rank": null,
+        "rpl_relay": true,
+        "site_id": "922433387",
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0,
+        "x": 659984.0,
+        "y": 7129597.0
+      }
+    ],
+    "working_crs": "EPSG:31982"
+  },
+  "scenario": {
+    "antennas": {
+      "ge_radio_1": {
+        "auto_tune": false,
+        "description": "Antena OMNI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "gain_dbi": 8.15,
+        "kind": "omni",
+        "original_type": "OMNI"
+      },
+      "ge_radio_2": {
+        "auto_tune": false,
+        "description": "Antena YAGI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "gain_dbi": 14.0,
+        "kind": "omni",
+        "original_type": "YAGI"
+      },
+      "ge_radio_3": {
+        "auto_tune": false,
+        "description": "Antena OMNI original; ganho informado, sem diagrama direcional dispon\u00edvel",
+        "gain_dbi": 2.5,
+        "kind": "omni",
+        "original_type": "OMNI"
+      }
+    },
+    "attachments": {
+      "format": "csv",
+      "source": "attached_equipment.csv"
+    },
+    "build_report": {
+      "compiled_scenario": "compiled_scenario.json",
+      "inputs": {
+        "input_hash": "cb08cbf823b16a7488b221189693ccc854a3935159ad640ae7b76cd16a00fb95",
+        "input_revision": 1,
+        "project_id": "c28c0aed55d048d2996f8d9ca46f34e5"
+      },
+      "issues": [],
+      "options": {
+        "coordinate_warning_tolerance_m": 1.0
+      },
+      "stage": "scenario_build",
+      "valid": true
+    },
+    "devices": {
+      "ge_radio_1": {
+        "can_route": true,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_1"
+        ],
+        "mount_height_m": 7.0
+      },
+      "ge_radio_1_leaf": {
+        "can_route": false,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_1_leaf"
+        ]
+      },
+      "ge_radio_2": {
+        "can_route": true,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_2"
+        ]
+      },
+      "ge_radio_2_leaf": {
+        "can_route": false,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_2_leaf"
+        ]
+      },
+      "ge_radio_3": {
+        "can_route": true,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_3"
+        ]
+      },
+      "ge_radio_3_leaf": {
+        "can_route": false,
+        "connected": false,
+        "interfaces": [
+          "ge_radio_3_leaf"
+        ]
+      }
+    },
+    "interfaces": {
+      "ge_radio_1": {
+        "antenna_id": "ge_radio_1",
+        "can_relay": true,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      },
+      "ge_radio_1_leaf": {
+        "antenna_id": "ge_radio_1",
+        "can_relay": false,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      },
+      "ge_radio_2": {
+        "antenna_id": "ge_radio_2",
+        "can_relay": true,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      },
+      "ge_radio_2_leaf": {
+        "antenna_id": "ge_radio_2",
+        "can_relay": false,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      },
+      "ge_radio_3": {
+        "antenna_id": "ge_radio_3",
+        "can_relay": true,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      },
+      "ge_radio_3_leaf": {
+        "antenna_id": "ge_radio_3",
+        "can_relay": false,
+        "freq_mhz": 900.0,
+        "tech": "ge_mesh",
+        "tx_power_dbm": 30.0
+      }
+    },
+    "metrics": {
+      "ge_mesh": {
+        "spec": "# E06 GE: trained E08 RSSI prediction with nonlinear additive link cost.\n# Cost 1 at ideal RSSI and 3 at acceptable RSSI.\n# Below acceptable RSSI, add one hop at the acceptable cost.\nversion = 1\nresult = \"metric\"\n\n[expressions]\npredicted_rssi_dbm = \"0.0 + (1.0) * (tx.pw) + (1.0) * (tx.ant_gain) + (1.0) * (rx.ant_gain) + (1.114337839919779) * (-features.fspl) + (1.0) * (-features.delta_diffra) + (3.8599562365669438) * (-log10(1.0 + features.vegetation.boundary)) + (3.5389950747179117) * (-log10(1.0 + features.vegetation.fresnel)) + (2.3297748731723593) * (-log10(1.0 + features.vegetation.core)) + (1.940764307389644) * (-log10(1.0 + features.buildings.boundary)) + (1.1953311899967727) * (-log10(1.0 + features.buildings.fresnel)) + (1.0581500710246432) * (-log10(1.0 + features.buildings.core))\"\nnormal_cost = \"1.0 + 2.0 * (max(0.0, params.ideal_rssi_dbm - predicted_rssi_dbm) / (params.ideal_rssi_dbm - params.acceptable_rssi_dbm)) ** 2\"\nweak_cost = \"3.0 + 3.0 + 2.0 * ((params.acceptable_rssi_dbm - predicted_rssi_dbm) / (params.ideal_rssi_dbm - params.acceptable_rssi_dbm)) ** 2\"\nmetric = \"normal_cost if predicted_rssi_dbm >= params.acceptable_rssi_dbm else weak_cost\"\n\n[parameters]\nideal_rssi_dbm = -65.0\nacceptable_rssi_dbm = -80.0\n"
+      }
+    },
+    "net": {
+      "candidate_edges": [
+        {
+          "dst": "AGU-S-P7-001:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-041:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922440330:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-048:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "923487108:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-048:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433387:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-051:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433129:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-053:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433129:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-054:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433129:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-055:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433129:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-056:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922440330:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-057:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "923487108:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "AGU-S-GE-057:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "AGU-S-P7-001:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "924935852:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "AGU-S-GE-041:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "924935852:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "924935852:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "594216839:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "594216839:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "922440330:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922440330:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "923487108:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "923487108:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "922433129:d0:i0",
+          "tech": "ge_mesh"
+        },
+        {
+          "dst": "922433129:d0:i0",
+          "kind": "rf",
+          "origin": "manual",
+          "src": "922433387:d0:i0",
+          "tech": "ge_mesh"
+        }
+      ]
+    },
+    "scenario": {
+      "working_crs": "EPSG:31982"
+    },
+    "sites": [
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": true,
+            "device_id": "AGU-S-P7-001:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": 0.0,
+            "site_id": "AGU-S-P7-001"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "AGU-S-P7-001:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-P7-001:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "AGU-S-P7-001",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.988,
+        "lon": -49.3342,
+        "site_id": "AGU-S-P7-001",
+        "x": 666740.8848073881,
+        "y": 7124582.780536406
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "AGU-S-GE-041:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-041"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "AGU-S-GE-041:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-041:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-041",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.98132,
+        "lon": -49.33782,
+        "site_id": "AGU-S-GE-041",
+        "x": 666387.8798989835,
+        "y": 7125327.35318779
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-048:d0",
+            "device_profile": "ge_radio_2_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-048"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_2",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-048:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-048:d0:i0",
+            "interface_profile": "ge_radio_2_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-048",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.92798,
+        "lon": -49.35933,
+        "site_id": "AGU-S-GE-048",
+        "x": 664308.3826858469,
+        "y": 7131263.0886269845
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "AGU-S-GE-051:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-051"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "AGU-S-GE-051:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-051:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-051",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.93075,
+        "lon": -49.39653,
+        "site_id": "AGU-S-GE-051",
+        "x": 660578.5418971044,
+        "y": 7131002.39272972
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-053:d0",
+            "device_profile": "ge_radio_1_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-053"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-053:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-053:d0:i0",
+            "interface_profile": "ge_radio_1_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-053",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.94738,
+        "lon": -49.40529,
+        "site_id": "AGU-S-GE-053",
+        "x": 659678.703122922,
+        "y": 7129171.008326976
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-054:d0",
+            "device_profile": "ge_radio_2_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-054"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_2",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-054:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-054:d0:i0",
+            "interface_profile": "ge_radio_2_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-054",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.94699,
+        "lon": -49.40638,
+        "site_id": "AGU-S-GE-054",
+        "x": 659570.0695305231,
+        "y": 7129215.537686324
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-055:d0",
+            "device_profile": "ge_radio_2_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-055"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_2",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-055:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-055:d0:i0",
+            "interface_profile": "ge_radio_2_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-055",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.94624,
+        "lon": -49.40508,
+        "site_id": "AGU-S-GE-055",
+        "x": 659701.2722504453,
+        "y": 7129297.029393829
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-056:d0",
+            "device_profile": "ge_radio_2_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-056"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_2",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-056:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-056:d0:i0",
+            "interface_profile": "ge_radio_2_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-056",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.9455,
+        "lon": -49.40467,
+        "site_id": "AGU-S-GE-056",
+        "x": 659743.3314746846,
+        "y": 7129378.498566592
+      },
+      {
+        "devices": [
+          {
+            "can_route": false,
+            "connected": false,
+            "device_id": "AGU-S-GE-057:d0",
+            "device_profile": "ge_radio_1_leaf",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "AGU-S-GE-057"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": false,
+            "device_id": "AGU-S-GE-057:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "AGU-S-GE-057:d0:i0",
+            "interface_profile": "ge_radio_1_leaf",
+            "medium": "rf",
+            "site_id": "AGU-S-GE-057",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.92662,
+        "lon": -49.36127,
+        "site_id": "AGU-S-GE-057",
+        "x": 664115.9487169583,
+        "y": 7131416.169024043
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "924935852:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "924935852"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "924935852:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "924935852:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "924935852",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.979406275629668,
+        "lon": -49.33912416589009,
+        "site_id": "924935852",
+        "x": 666260.0000000001,
+        "y": 7125541.0
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "594216839:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "594216839"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "594216839:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "594216839:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "594216839",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.961576715061607,
+        "lon": -49.34147174582087,
+        "site_id": "594216839",
+        "x": 666050.0000000001,
+        "y": 7127519.0
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "922440330:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "922440330"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "922440330:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "922440330:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "922440330",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.928829915728272,
+        "lon": -49.35698586785162,
+        "site_id": "922440330",
+        "x": 664542.0000000002,
+        "y": 7131166.0
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "923487108:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "923487108"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "923487108:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "923487108:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "923487108",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.926786673031845,
+        "lon": -49.355926005217185,
+        "site_id": "923487108",
+        "x": 664651.0000000002,
+        "y": 7131391.0
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "922433129:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "922433129"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "922433129:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "922433129:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "922433129",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.94431721355432,
+        "lon": -49.414934009135166,
+        "site_id": "922433129",
+        "x": 658717.0000000002,
+        "y": 7129522.0
+      },
+      {
+        "devices": [
+          {
+            "can_route": true,
+            "connected": false,
+            "device_id": "922433387:d0",
+            "device_profile": "ge_radio_1",
+            "mount_height_m": 7.0,
+            "rank": null,
+            "site_id": "922433387"
+          }
+        ],
+        "interfaces": [
+          {
+            "antenna_id": "ge_radio_1",
+            "can_relay": true,
+            "device_id": "922433387:d0",
+            "enabled": true,
+            "freq_mhz": 900.0,
+            "interface_id": "922433387:d0:i0",
+            "interface_profile": "ge_radio_1",
+            "medium": "rf",
+            "site_id": "922433387",
+            "tech": "ge_mesh",
+            "tx_power_dbm": 30.0
+          }
+        ],
+        "kind": "field",
+        "lat": -25.943501226869753,
+        "lon": -49.40229384839162,
+        "site_id": "922433387",
+        "x": 659984.0,
+        "y": 7129597.0
+      }
+    ]
+  }
+}

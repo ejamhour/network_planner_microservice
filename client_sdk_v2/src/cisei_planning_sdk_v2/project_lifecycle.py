@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from tempfile import TemporaryFile
+from uuid import uuid4
+import warnings
 from zipfile import ZIP_STORED, ZipFile
 
 import tomlkit
@@ -31,6 +33,13 @@ def sync_project(project, *, files=None):
         raise ValueError("Remote project belongs to another server; credential was not sent")
     if project.path.relative_to(client.workspace).as_posix() != project.project_path:
         raise ValueError("Project moved within the workspace; restore its relative path or create a new remote project before sync")
+    if project.resumed and files is None:
+        state = project.status(include_runtime=False)
+        if state.get("pending_proposal", {}).get("state") == "awaiting_decision":
+            project.mesh.get_proposal()
+            warnings.warn("Pending Mesh proposal recovered. Decide before synchronizing local edits.", stacklevel=2)
+            project.sync_report = {"skipped": True, "reason": "pending_proposal"}
+            return project.sync_report
     scenario = _checked_source(project.scenario_path, client.workspace)
     scenario_bytes = None
     if files is None:
@@ -110,6 +119,61 @@ def _file_paths(value):
 
 
 # Saved-artifact restoration
+
+def backup_generated_outputs(folder):
+    """Keep old local outputs separate from a fresh build."""
+    sources = [_destination(folder, name) for name in ("compiled_scenario.json", "result.json", "outputs")]
+    sources = [source for source in sources if source.exists()]
+    if not sources:
+        return
+    backup = folder / ".outputs" / "rebuild-backups" / uuid4().hex
+    if backup.resolve() != backup.absolute() or not backup.resolve().is_relative_to(folder.resolve()):
+        raise ValueError("Invalid generated-output backup path")
+    backup.mkdir(parents=True)
+    for source in sources:
+        source.rename(backup / source.name)
+    print(f"Previous generated outputs preserved in {backup}", flush=True)
+
+
+def restore_after_sync(project, *, require_planning, features_from):
+    """Prefer live state, then local checkpoints, then an optional cache seed."""
+    from .project import _checked
+    state = project.status(include_runtime=False)
+    if not state["operations"]["restore"]["ready"]:
+        if require_planning and state.get("saved_boundary") not in (
+                "solution", "mesh_pruned", "metrics", "candidates", "mesh_preparation"):
+            raise SavedArtifactsUnavailable("No planning checkpoint is ready to resume")
+        return {"skipped": True, "reason": "restore_not_required"}
+    folder = project.path
+    saved = any((folder / name).is_file() for name in (
+        "outputs/planning/checkpoint.json", "restore-inventory.json",
+        "compiled_scenario.json", "outputs/features/index.json"))
+    if require_planning:
+        archive = folder / "migration.zip"
+        if not saved and not archive.is_file():
+            raise SavedArtifactsUnavailable("A saved planning checkpoint is required")
+        if (folder / "outputs/planning/checkpoint.json").is_file() or not archive.is_file():
+            archive = None
+        report = _checked(project.restore(archive=archive), True)
+        if not report.get("restored", {}).get("planning"):
+            raise SavedArtifactsUnavailable("A saved planning checkpoint is required")
+        return report
+    if not saved:
+        if features_from is None:
+            return {"skipped": True, "reason": "no_saved_artifacts"}
+        return _checked(project.restore_features_from(features_from), True)
+    try:
+        report = project.restore()
+    except (SavedArtifactsUnavailable, FileNotFoundError) as exc:
+        warnings.warn(str(exc), stacklevel=2)
+        return {"skipped": True, "reason": "incomplete_saved_artifacts"}
+    recoverable = {"no_saved_artifacts", "saved_artifact_missing", "incomplete_saved_checkpoint",
+                   "invalid_saved_checkpoint", "invalid_saved_artifact", "invalid_saved_compilation"}
+    if report.get("valid") is False and report.get("issues") and all(
+            i.get("code") in recoverable for i in report["issues"]):
+        warnings.warn("Incomplete saved outputs. A fresh build is required.", stacklevel=2)
+        return report
+    return _checked(report, True)
 
 def restore_project(project, *, source_project_id=None, archive=None):
     """Upload saved generated artifacts after sync; do not compile or activate."""

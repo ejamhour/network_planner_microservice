@@ -4,6 +4,7 @@ Graph, Cell and Mesh register sibling routers; no planner calls another planner'
 API. Algorithm selection and planner result enrichment stay in execution.py.
 """
 import sqlite3
+from cisei_lib.project_io.failure_inputs import FailureScenario
 from typing import Literal
 from fastapi import APIRouter, Depends, Request, HTTPException, Header
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -18,6 +19,7 @@ from .operation_delivery import run_project_operation
 
 
 class MetricBody(MetricComputeBody):
+    complete_static_metrics: bool = False
     feature_group: Literal["full", "terrain_propagation"] = "full"
     feature_cache_name: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
     model_config = ConfigDict(extra="forbid")
@@ -42,6 +44,33 @@ class PathEvaluationBody(BaseModel):
             raise ValueError("Use a metric resource name or an inline metric specification, not a file path.")
         return value
 
+
+
+class FailureFileBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str
+
+
+class ScenarioGenerationBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scope: Literal["legacy", "links", "interfaces", "devices"] = "legacy"
+    simultaneous_failures: int = Field(default=1, ge=1, strict=True)
+    include_internal: bool = False
+
+
+class SimulationBody(PathEvaluationBody):
+    failure_metric: str = Field(default="weighted_disconnection", min_length=1, max_length=100000)
+
+    @field_validator("failure_metric")
+    @classmethod
+    def safe_failure_reference(cls, value):
+        return cls.safe_metric_reference(value)
+
+    scenarios: list[FailureScenario | list[tuple[str, str]]]
+
+
+class FailurePathsBody(PathEvaluationBody):
+    failed_links: list[tuple[str, str]]
 
 
 def execution_router(planner_kind):
@@ -137,6 +166,86 @@ def execution_router(planner_kind):
             report.update(stage=f"{planner_kind}_solution", **solution_payload(result))
             return {"status": "OK", "kind": "json", "data": report}
 
+
+    if planner_kind == "mesh":
+        @router.post("/solution/optimize-parents")
+        async def optimize_parents(request: Request, body: PathEvaluationBody,
+                                   authorized=Depends(authorized_project)):
+            from .path_evaluation import optimize_parents as preview
+            store, identity, _ = authorized
+            runtime = request.app.state.runtime
+            async with runtime.project_lock:
+                issue = await execution_prerequisite(runtime, store, identity,
+                    planner_kind="mesh", stage="get_solution")
+                if issue:
+                    return operation_failure(issue, stage="mesh_parent_optimization")
+                try:
+                    data = await run_in_threadpool(preview, runtime, store, identity, **body.model_dump())
+                except ProjectValidationError as exc:
+                    data = exc.to_dict()
+                except FileNotFoundError:
+                    return operation_failure(("parent_optimization_failed", "Metric resource not found."),
+                                             stage="mesh_parent_optimization")
+                except (ValueError, KeyError, TypeError) as exc:
+                    return operation_failure(("parent_optimization_failed", str(exc)),
+                                             stage="mesh_parent_optimization")
+                return {"status": "OK", "kind": "json", "data": data}
+
+    async def failure_study(request, body, authorized, operation):
+        from .failure_simulations import run_study
+        store, identity, _ = authorized
+        runtime = request.app.state.runtime
+        stage = f"{planner_kind}_{operation}"
+        async with runtime.project_lock:
+            issue = await execution_prerequisite(runtime, store, identity,
+                planner_kind=planner_kind, stage="get_solution")
+            if issue:
+                return operation_failure(issue, stage=stage)
+            try:
+                data = await run_in_threadpool(run_study, runtime, store, identity,
+                    planner_kind=planner_kind, **body.model_dump())
+            except ProjectValidationError as exc:
+                data = exc.to_dict()
+            except FileNotFoundError:
+                return operation_failure(("failure_study_failed", "Metric resource not found."), stage=stage)
+            except (ValueError, KeyError, TypeError) as exc:
+                return operation_failure(("failure_study_failed", str(exc)), stage=stage)
+            return {"status": "OK", "kind": "json", "data": data}
+
+    @router.post("/solution/load-failure-scenarios")
+    async def load_failure_scenarios(request: Request, body: FailureFileBody, authorized=Depends(authorized_project)):
+        return await failure_study(request, body, authorized, "load_failure_scenarios")
+
+    @router.post("/solution/build-failure-scenarios")
+    async def build_failure_scenarios(request: Request, body: ScenarioGenerationBody,
+                                      authorized=Depends(authorized_project)):
+        return await failure_study(request, body, authorized, "build_failure_scenarios")
+
+    @router.post("/solution/simulate-failures")
+    async def simulate_failures(request: Request, body: SimulationBody, authorized=Depends(authorized_project)):
+        return await failure_study(request, body, authorized, "simulate_failures")
+
+    @router.post("/solution/paths-with-failures")
+    async def failure_paths(request: Request, body: FailurePathsBody, authorized=Depends(authorized_project)):
+        from .failure_paths import paths_with_failures
+        store, identity, _ = authorized
+        runtime = request.app.state.runtime
+        stage = f"{planner_kind}_paths_with_failures"
+        async with runtime.project_lock:
+            issue = await execution_prerequisite(runtime, store, identity,
+                planner_kind=planner_kind, stage="get_solution")
+            if issue:
+                return operation_failure(issue, stage=stage)
+            try:
+                data = await run_in_threadpool(paths_with_failures, runtime, store, identity,
+                    planner_kind=planner_kind, **body.model_dump())
+            except ProjectValidationError as exc:
+                data = exc.to_dict()
+            except FileNotFoundError:
+                return operation_failure(("failure_paths_failed", "Metric resource not found."), stage=stage)
+            except (ValueError, KeyError, TypeError) as exc:
+                return operation_failure(("failure_paths_failed", str(exc)), stage=stage)
+            return {"status": "OK", "kind": "json", "data": data}
 
     @router.post("/solution/evaluate-paths")
     async def evaluate_paths(request: Request, body: PathEvaluationBody,

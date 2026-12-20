@@ -42,6 +42,8 @@ def scenario_syntax_issues(config):
     def fields(value, path, required=()):
         if not table(value, path):
             return False
+        if value.get("medium") == "external" and "tech" in required:
+            required = tuple(k for k in required if k not in ("freq_mhz", "tx_power_dbm", "antenna_id"))
         for key in required:
             if key not in value or value[key] is None or value[key] == "":
                 issue(f"{path}.{key}", "Required field is missing", "missing_value")

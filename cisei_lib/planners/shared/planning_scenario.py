@@ -339,21 +339,21 @@ class PlanningScenario:
             raise ValueError(f"Interface profile already exists: {profile_id}")
 
         profile = dict(profile)
-        for key in ("tech", "freq_mhz", "tx_power_dbm", "antenna_id"):
+        external = profile.get("medium") == "external"
+        for key in (("tech",) if external else ("tech", "freq_mhz", "tx_power_dbm", "antenna_id")):
             if self._is_blank(profile.get(key)):
                 raise ValueError(
                     f"Interface profile {profile_id!r} requires {key!r}"
                 )
 
-        profile["freq_mhz"] = self._finite_float(profile["freq_mhz"], "freq_mhz")
-        profile["tx_power_dbm"] = self._finite_float(
-            profile["tx_power_dbm"],
-            "tx_power_dbm",
-        )
+        for key in ("freq_mhz", "tx_power_dbm"):
+            if key in profile:
+                profile[key] = self._finite_float(profile[key], key)
         if "max_links" in profile:
             profile["max_links"] = self._max_links_value(profile["max_links"])
         profile["tech"] = str(profile["tech"])
-        profile["antenna_id"] = str(profile["antenna_id"])
+        if "antenna_id" in profile:
+            profile["antenna_id"] = str(profile["antenna_id"])
         if "enabled" in profile and not isinstance(profile["enabled"], bool):
             raise ValueError("Interface enabled must be a boolean")
         self.interface_profiles[profile_id] = profile
@@ -917,7 +917,7 @@ class PlanningScenario:
 
         for profile_id, profile in self.interface_profiles.items():
             antenna_id = str(profile.get("antenna_id"))
-            if antenna_id not in self.antenna_profiles:
+            if profile.get("medium") != "external" and antenna_id not in self.antenna_profiles:
                 errors.append(
                     f"Interface profile {profile_id!r} references unknown "
                     f"antenna profile {antenna_id!r}"
@@ -936,7 +936,7 @@ class PlanningScenario:
         for node in self.site_nodes.values():
             for interface in node.interfaces:
                 interface_ids.add(interface.interface_id)
-                if interface.antenna_id not in antenna_ids:
+                if interface.medium != "external" and interface.antenna_id not in antenna_ids:
                     errors.append(
                         f"Interface {interface.interface_id!r} references "
                         f"unknown antenna profile {interface.antenna_id!r}"
@@ -1496,9 +1496,11 @@ class PlanningScenario:
                     device_id=device_id,
                     site_id=site_id,
                     tech=str(interface_profile["tech"]),
-                    freq_mhz=float(interface_profile["freq_mhz"]),
-                    tx_power_dbm=float(interface_profile["tx_power_dbm"]),
-                    antenna_id=str(interface_profile["antenna_id"]),
+                    connected=interface_profile.get("connected"),
+                    rank=interface_profile.get("rank"),
+                    freq_mhz=float(interface_profile["freq_mhz"]) if "freq_mhz" in interface_profile else None,
+                    tx_power_dbm=float(interface_profile["tx_power_dbm"]) if "tx_power_dbm" in interface_profile else None,
+                    antenna_id=str(interface_profile["antenna_id"]) if "antenna_id" in interface_profile else None,
                     can_relay=self._bool_value(
                         interface_profile.get("can_relay"),
                         False,
@@ -1636,6 +1638,7 @@ class PlanningScenario:
         for interface_config in interfaces_config:
             interface_config = dict(interface_config)
             known_interface_keys = {
+                "rank", "connected",
                 "enabled",
                 "interface_id",
                 "device_id",
@@ -1663,9 +1666,11 @@ class PlanningScenario:
                         "site id",
                     ),
                     tech=str(interface_config["tech"]),
-                    freq_mhz=float(interface_config["freq_mhz"]),
-                    tx_power_dbm=float(interface_config["tx_power_dbm"]),
-                    antenna_id=str(interface_config["antenna_id"]),
+                    connected=interface_config.get("connected"),
+                    rank=interface_config.get("rank"),
+                    freq_mhz=float(interface_config["freq_mhz"]) if "freq_mhz" in interface_config else None,
+                    tx_power_dbm=float(interface_config["tx_power_dbm"]) if "tx_power_dbm" in interface_config else None,
+                    antenna_id=str(interface_config["antenna_id"]) if "antenna_id" in interface_config else None,
                     enabled=interface_config.get("enabled", True),
                     can_relay=PlanningScenario._bool_value(
                         interface_config.get("can_relay"),

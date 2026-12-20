@@ -12,7 +12,7 @@ from cisei_lib.legacy.core.profiles.geo_info_vector import geoInfoVector
 from cisei_lib.legacy.core.profiles.geo_info import DSFlags, P2PLink
 from cisei_lib.legacy.core.rf.propagation import fspl
 from cisei_lib.legacy.core.rf.diffraction import delta_bullington, deygout_three_peak
-from cisei_lib.legacy.core.rf.rssi_core import ExpressionModel as rssi_model
+from cisei_lib.rf.rssi_model import ExpressionModel as rssi_model
 from cisei_lib.legacy.core.rf.link_configuration import LinkConfig
 from geopy.distance import distance
 

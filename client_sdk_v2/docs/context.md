@@ -17,7 +17,15 @@ No connection is opened by configuration. Ordinary calls then omit connection
 arguments:
 
 ```python
-project = open_source_example("v2_e06_agu_redesign", workspace="/workspaces/network_service/examples_v2")
+from cisei_planning_sdk_v2 import PlanningClient
+
+client = PlanningClient(workspace="..")
+project = client.open_project("../projects/v2_e06_agu_redesign")
+sync = project.sync()
+validation = project.validate(raise_on_error=True)
+restoration = project.restore(if_available=True)
+build = project.build(if_needed=True, raise_on_error=True)
+activation = project.activate(raise_on_error=True)
 construction = add_mesh_repeaters(project, max_rounds=1)
 improvement = LinkInspectionAndReplanningControl(project)
 metrics = compute_mesh_metrics(project, feature_group="full", batch_size=10)

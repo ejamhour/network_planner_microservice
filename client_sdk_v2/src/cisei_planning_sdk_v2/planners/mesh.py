@@ -19,6 +19,15 @@ class MeshPlanning(common.PlanningOperations):
     get_result = common.get_result
     save_result = common.save_result
 
+    def optimize_parents(self, *, path_metric, network_metric):
+        """Preview parent changes from the saved solve. Each call starts from that same tree.
+
+        The report includes baseline and optimized scores, accepted changes and a
+        network snapshot for VisNetworkView. No project artifacts are replaced.
+        """
+        return self._request("post", "mesh/solution/optimize-parents",
+                             json={"path_metric": path_metric, "network_metric": network_metric})
+
     def search_options(self):
         """Read server-owned search controls, defaults and effective settings."""
         return self._request("get", "mesh/search-options")
@@ -32,16 +41,21 @@ class MeshPlanning(common.PlanningOperations):
         """Resolve a selected source/parent pair without searching or proposing."""
         return self._request("get", "mesh/link", params={"src": src, "dst": dst})
 
-    def add_repeaters(self, *, max_rounds=None, retry_configs=None, wait=True,
+    def add_repeaters(self, *, preserve_planned_links=None, max_rounds=None, retry_configs=None, wait=True,
                       on_progress=None, poll_interval=1.0, timeout=None,
                       geo_base_url=None, geo_timeout=None, **options):
         """Continue the latest network, optionally bounded by node studies.
 
+        Set preserve_planned_links=True on the first batch to keep the explicit
+        input forest and expand only disconnected radios. None inherits the
+        project setting or the current batch mode.
         Search/validation/retries run on the server. None means run until
         complete or exhausted. A scheduling acknowledgement is not completion;
         waiting returns only after the final artifacts have been saved locally.
         A client timeout or callback exception does not cancel the server job.
         """
+        if preserve_planned_links is not None:
+            options["preserve_planned_links"] = preserve_planned_links
         return self._start("expansions", {"max_rounds": max_rounds,
             "retry_configs": retry_configs, "options": options, "geo_base_url": context_for(self._project).features_url if geo_base_url is None else geo_base_url,
             "geo_timeout": context_for(self._project).features_timeout if geo_timeout is None else geo_timeout},

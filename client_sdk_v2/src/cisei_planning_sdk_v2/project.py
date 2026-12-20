@@ -19,7 +19,7 @@ from .planners import GraphPlanning, CellPlanning, MeshPlanning
 
 
 class ProjectChoiceRequired(ValueError):
-    """An interface or agent must choose resume/new; the SDK never calls input()."""
+    """Legacy exception retained for callers of earlier SDK versions."""
     choices = ("resume", "new")
 
     def __init__(self, project_id, server_url, *, closed=False):
@@ -59,6 +59,11 @@ class Project:
         from .output_delivery import OutputDelivery
         return OutputDelivery(self)
 
+    def workspace_path(self, relative_path):
+        """Locate an authoring input or destination relative to this project’s workspace."""
+        from .output_delivery import _destination
+        return _destination(self._client.workspace, relative_path)
+
     def recover_operation(self, operation_id):
         """Retry delivery of a recorded operation without rerunning its planner."""
         return self._outputs.recover(operation_id)
@@ -68,17 +73,28 @@ class Project:
         from .project_lifecycle import sync_project
         return sync_project(self, files=files)
 
-    def validate(self):
+    def validate(self, *, raise_on_error=False):
         """Check uploaded syntax and return its report, including blocking issues.
 
         Does not sync local changes or compile. Inspect report['valid'] and
         report['issues']; transport/authentication failures remain exceptions.
         """
-        return self._outputs.request("post", "validate")
+        return _checked(self._outputs.request("post", "validate"), raise_on_error)
 
-    def restore(self, *, source_project_id=None, archive=None):
-        """Restore saved generated files into new storage after explicit input sync."""
-        from .project_lifecycle import restore_project
+    def restore(self, *, source_project_id=None, archive=None, if_available=False,
+                require_planning=False, features_from=None):
+        """Restore after sync. Optional recovery permits a fresh build.
+
+        require_planning requires a saved planning state, including when resuming.
+        features_from seeds only the raw cache when no local checkpoint exists.
+        """
+        from .project_lifecycle import restore_project, restore_after_sync
+        if if_available or require_planning or features_from is not None:
+            if source_project_id is not None or archive is not None or (if_available and require_planning):
+                raise ValueError("Choose one restoration policy")
+            if features_from is not None and not if_available:
+                raise ValueError("Feature seeding requires if_available=True")
+            return restore_after_sync(self, require_planning=require_planning, features_from=features_from)
         return restore_project(self, source_project_id=source_project_id, archive=archive)
 
     def restore_features_from(self, source):
@@ -96,7 +112,7 @@ class Project:
         return self._outputs.request("get", "status", worker=include_runtime and self._client.user_id is not None)
 
 
-    def build(self):
+    def build(self, *, if_needed=False, raise_on_error=False):
         """Compile uploaded inputs remotely; return errors/warnings as report data.
 
         No implicit upload or planning. Failed builds preserve the previous
@@ -104,16 +120,21 @@ class Project:
         before returning. Transfer failure raises OutputDeliveryError carrying
         the operation ID; recover_operation retries delivery without compiling.
         """
-        return self._outputs.request("post", "build", artifact_operation=True)
+        if if_needed:
+            if self.status(include_runtime=False)["operations"]["activate"]["ready"]:
+                return {"valid": True, "skipped": True}
+            from .project_lifecycle import backup_generated_outputs
+            backup_generated_outputs(self.path)
+        return _checked(self._outputs.request("post", "build", artifact_operation=True), raise_on_error)
 
-    def activate(self, *, debug=None):
+    def activate(self, *, debug=None, raise_on_error=False):
         """Load saved state; optional diagnostics inherit context.debug."""
         from .context import context_for
         debug = context_for(self).debug if debug is None else debug
         options = {'params': {'debug': 'true'}} if debug else {}
         report = self._outputs.request("post", "activate", worker=True, **options)
         self.activation_timings = report.get('activation_timings')
-        return report
+        return _checked(report, raise_on_error)
 
     def close(self):
         """Verify saved local files, release resources and delete server storage."""
@@ -155,10 +176,17 @@ class Project:
         return MeshPlanning(self)
 
 
+def _checked(report, raise_on_error):
+    if raise_on_error and report.get("valid") is False:
+        raise ValueError("; ".join(i.get("message", str(i)) for i in report.get("issues", []))
+                         or "Project operation failed")
+    return report
+
+
 def open_project(client, folder, *, mode=None):
     """Create/resume a remote directory associated with a local project folder.
 
-    With saved metadata, omitting mode raises ProjectChoiceRequired. A failed
+    By default resume an open session and create storage for a closed or new project. A failed
     resume never creates another project. A new project preserves prior recovery
     records in the same private session file rather than orphaning them locally.
     """
@@ -182,7 +210,7 @@ def open_project(client, folder, *, mode=None):
                 or not isinstance(existing.get("previous_projects", []), list)):
             raise ValueError("Invalid .session.json recovery metadata")
     if existing is not None and mode is None:
-        raise ProjectChoiceRequired(existing["project_id"], existing["server_url"], closed=existing.get("state") == "closed")
+        mode = "new" if existing.get("state") == "closed" else "resume"
     if mode == "resume":
         if existing is None:
             raise FileNotFoundError("No .session.json to resume; choose mode='new' to create a project")

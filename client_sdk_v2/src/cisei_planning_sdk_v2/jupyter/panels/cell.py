@@ -166,7 +166,7 @@ class CellPlanningPanel(BasePlanningPanel):
 
     def _help(self):
         texts = [
-            ('Project opened in the cell above' if self._external_project else 'Open the project', 'open_source_example(project_name, workspace=..., network_url=...)',
+            ('Project opened in the cell above' if self._external_project else 'Open the project', 'client.open_project(folder) → sync → validate → restore → build → activate',
              'Create/recover project identity, sync inputs, validate, compile if needed, restore saved state and activate. '
              'Both notebook versions use the same project identity and saved files. Run planning from one notebook at a time. '
              'Open also retrieves saved candidates, metrics and solution when those stages are ready; no algorithms rerun.'),

@@ -13,12 +13,18 @@ from test_mesh_network_planner import inputs, Geo
 
 
 @pytest.fixture
-def mesh_project(runtime_session, tmp_path):
+def mesh_project(runtime_session, tmp_path, request):
     store, api, runtime = runtime_session
     sdk = sdk_for(tmp_path / "client", api)
     project = sdk.open_project(sdk.workspace / "projects/mesh")
     scenario, poles = inputs()
     document = tomlkit.parse(scenario.to_toml())
+    if getattr(request, "param", None) in ("installed", "installed_rules"):
+        document["net"] = {"candidate_edges": [dict(src="root:d0:i0", dst="a:d0:i0",
+                                                    kind="rf", link_id="installed")]}
+        if request.param == "installed_rules":
+            document["net"]["connectivity"] = [dict(kind="rf", tech="mesh", source="any",
+                                                   destination="any", degree=3)]
     document["files"] = {"poles": "poles.csv"}
     document["mesh"] = {"max_repeaters": 2, "parent_candidates": 1, "corridor_m": 10,
         "poles": {"profile_column": "device_profile", "format": "csv"}}
@@ -286,3 +292,55 @@ def test_unsuccessful_batch_keeps_solved_checkpoint_and_failed_study(mesh_projec
     assert project.mesh.get_solution()['valid']
     assert project.mesh.evaluate_paths()['valid']
     assert len(runtime.mesh_planners[project.project_id].steps) == previous_steps + 1
+
+
+@pytest.mark.parametrize("mesh_project", ["installed"], indirect=True)
+def test_preserve_installed_forest(mesh_project):
+    _, _, runtime, project, geo = mesh_project
+    report = project.mesh.add_repeaters(preserve_planned_links=True, max_rounds=None,
+                                        geo_base_url="http://features.test")
+    assert report["valid"], report
+    assert report["result"]["mesh_network"]["quality"]["needs_improvement"] == ["a:d0:i0"]
+    worker_disconnect(runtime)
+    assert project.activate()["checkpoint_restored"]
+    edges = project.mesh.build_candidate_edges()["candidate_edges"]
+    assert len(edges) == 3
+    installed = next(e for e in edges if e["dst"] == "a:d0:i0")
+    assert installed["src"] == "root:d0:i0"
+    costs = [dict(src=e["src"], dst=e["dst"], metric=4.0) for e in edges]
+    assert project.mesh.compute_metrics(edge_metrics=costs)["complete"]
+    result = project.mesh.solve(max_edge_metric=2)
+    assert result["valid"], result
+    saved = json.loads((project.path / "result.json").read_bytes())
+    assert any(e.get("link_id") == "installed" for e in saved["candidate_edges"])
+    assert {n["node_id"] for n in result["planned_nodes"]} == {"root:d0:i0", "a:d0:i0"}
+    assert project.mesh.remove_unused_repeaters()["valid"]
+    worker_disconnect(runtime)
+    assert project.activate()["checkpoint_restored"]
+    assert len(project.mesh.get_solution()["planned_edges"]) == 1
+
+
+@pytest.mark.parametrize("mesh_project", ["installed_rules"], indirect=True)
+def test_protected_expansion_builds_rules_after_reopen(mesh_project):
+    _, _, runtime, project, _ = mesh_project
+    assert project.mesh.add_repeaters(preserve_planned_links=True, max_rounds=None,
+                                      geo_base_url="http://features.test")["valid"]
+    worker_disconnect(runtime)
+    assert project.activate()["checkpoint_restored"]
+    edges = project.mesh.build_candidate_edges(preserve_existing=True)["candidate_edges"]
+    def pair(e):
+        return frozenset((e["src"].split(":")[0], e["dst"].split(":")[0]))
+    pairs = {pair(e) for e in edges}
+    assert len(pairs) == len(edges)
+    assert all(frozenset(ends) in pairs for ends in (("root","a"), ("root","p"), ("p","b"),
+                                                     ("root","b"), ("p","a")))
+    costs = [dict(src=e["src"], dst=e["dst"], metric=4.0 if pair(e) == {"root", "a"} else 1.0)
+             for e in edges]
+    assert project.mesh.compute_metrics(edge_metrics=costs)["complete"]
+    result = project.mesh.solve(max_edge_metric=2)
+    assert result["valid"], result
+    assert project.mesh.remove_unused_repeaters()["valid"]
+    worker_disconnect(runtime)
+    assert project.activate()["checkpoint_restored"]
+    assert {pair(e) for e in project.mesh.get_solution()["planned_edges"]} == {
+        frozenset(("root", "a")), frozenset(("root", "b"))}

@@ -1,0 +1,1555 @@
+{
+  "format": "cisei-feature-cache",
+  "version": 1,
+  "entries": [
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.254284,
+          -53.633391
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.66,
+        "dist_m": 1019.31,
+        "delta_diffra": 20.77,
+        "terrain": {
+          "core": 350,
+          "fresnel": 331.25,
+          "boundary": 410
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 78.32,
+          "fresnel": 556.54,
+          "boundary": 652.26
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.49,
+            "d_norm": 0.3
+          }
+        ],
+        "max_obstruction_angle_rad": 0.01,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 3.08,
+        "rx_near_terminal_clearance_m": 4.93
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-003",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-003",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-003:d0:i0"
+          },
+          "measures": {
+            "rssi": -71.25,
+            "lqi": 17.28,
+            "snr": 39.03
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-003",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.240172,
+          -53.630832
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 95.65,
+        "dist_m": 1017.78,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 1.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 5.02,
+          "fresnel": 10.38,
+          "boundary": 35.15
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.16,
+            "d_norm": 0.05
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.09,
+        "tx_near_terminal_clearance_m": 3.49,
+        "rx_near_terminal_clearance_m": 11.08
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-004",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-004",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-004:d0:i0"
+          },
+          "measures": {
+            "rssi": -54.25,
+            "lqi": 16.58,
+            "snr": 58.94
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-004",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.2224,
+          -53.527
+        ],
+        "rx": [
+          -26.22885975,
+          -53.50450788
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.27,
+        "dist_m": 2358.74,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 26.25,
+          "boundary": 81.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 31.25,
+          "boundary": 32.5
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.3,
+            "d_norm": 0.97
+          },
+          {
+            "v_v": 0.32,
+            "d_norm": 0.78
+          },
+          {
+            "v_v": 0.25,
+            "d_norm": 0.81
+          }
+        ],
+        "max_obstruction_angle_rad": 0.02,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 10.23,
+        "rx_near_terminal_clearance_m": -0.55
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-007__BRO-S-GE-005",
+          "tx": {
+            "name": "BRO-S-GE-007",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-007:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-005",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-005:d0:i0"
+          },
+          "measures": {
+            "rssi": -64.03,
+            "lqi": 16.34,
+            "snr": 49.32
+          },
+          "link_id": "BRO-S-GE-007__BRO-S-GE-005",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.243832,
+          -53.489908
+        ],
+        "rx": [
+          -26.232537,
+          -53.454682
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 102.98,
+        "dist_m": 3735.45,
+        "delta_diffra": 10.81,
+        "terrain": {
+          "core": 20,
+          "fresnel": 22.5,
+          "boundary": 51.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 25,
+          "boundary": 13.75
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.26,
+            "d_norm": 0.16
+          }
+        ],
+        "max_obstruction_angle_rad": 0.1,
+        "tx_rx_elevation_angle_rad": -0.05,
+        "tx_near_terminal_clearance_m": 5.25,
+        "rx_near_terminal_clearance_m": 9.89
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-012__BRO-S-GE-006",
+          "tx": {
+            "name": "BRO-S-GE-012",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-012:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-006",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-006:d0:i0"
+          },
+          "measures": {
+            "rssi": -61.4,
+            "lqi": 16.49,
+            "snr": 51.24
+          },
+          "link_id": "BRO-S-GE-012__BRO-S-GE-006",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.229448,
+          -53.519369
+        ],
+        "rx": [
+          -26.2224,
+          -53.527
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 96.11,
+        "dist_m": 1091.42,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 3.75,
+          "boundary": 7.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.01,
+        "tx_near_terminal_clearance_m": 5.4,
+        "rx_near_terminal_clearance_m": 8.16
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-024__BRO-S-GE-007",
+          "tx": {
+            "name": "BRO-S-GE-024",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-024:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-007",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-007:d0:i0"
+          },
+          "measures": {
+            "rssi": -68.36,
+            "lqi": 17.49,
+            "snr": 46.05
+          },
+          "link_id": "BRO-S-GE-024__BRO-S-GE-007",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.2224,
+          -53.527
+        ],
+        "rx": [
+          -26.22464685,
+          -53.51989572
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 93.56,
+        "dist_m": 752.29,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 4.15,
+          "boundary": 4.15
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.04,
+        "tx_near_terminal_clearance_m": 8.31,
+        "rx_near_terminal_clearance_m": 6.31
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-007__BRO-S-GE-008",
+          "tx": {
+            "name": "BRO-S-GE-007",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-007:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-008",
+            "pw": 30.0,
+            "ant_gain": 2.5,
+            "interface_id": "BRO-S-GE-008:d0:i0"
+          },
+          "measures": {
+            "rssi": -56.82,
+            "lqi": 16.24,
+            "snr": 55.76
+          },
+          "link_id": "BRO-S-GE-007__BRO-S-GE-008",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.178154,
+          -53.628737
+        ],
+        "rx": [
+          -26.181362,
+          -53.610667
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.15,
+        "dist_m": 1841.0,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 20,
+          "fresnel": 26.25,
+          "boundary": 33.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.79,
+            "d_norm": 0.03
+          }
+        ],
+        "max_obstruction_angle_rad": 0.06,
+        "tx_rx_elevation_angle_rad": -0.03,
+        "tx_near_terminal_clearance_m": 0.88,
+        "rx_near_terminal_clearance_m": 8.18
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-027__BRO-S-GE-009",
+          "tx": {
+            "name": "BRO-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-027:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-009",
+            "pw": 27.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-009:d0:i0"
+          },
+          "measures": {
+            "rssi": -61.59,
+            "lqi": 16.25,
+            "snr": 51.78
+          },
+          "link_id": "BRO-S-GE-027__BRO-S-GE-009",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.2224,
+          -53.527
+        ],
+        "rx": [
+          -26.241828,
+          -53.485302
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 104.96,
+        "dist_m": 4689.62,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.03,
+        "tx_near_terminal_clearance_m": 12.58,
+        "rx_near_terminal_clearance_m": 6.4
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-007__BRO-S-GE-010",
+          "tx": {
+            "name": "BRO-S-GE-007",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-007:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-010",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-010:d0:i0"
+          },
+          "measures": {
+            "rssi": -70.51,
+            "lqi": 16.7,
+            "snr": 41.7
+          },
+          "link_id": "BRO-S-GE-007__BRO-S-GE-010",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.241828,
+          -53.485302
+        ],
+        "rx": [
+          -26.243832,
+          -53.489908
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 90.68,
+        "dist_m": 510.95,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.09,
+        "tx_near_terminal_clearance_m": 12.43,
+        "rx_near_terminal_clearance_m": 8.28
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-010__BRO-S-GE-012",
+          "tx": {
+            "name": "BRO-S-GE-010",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-010:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-012",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-012:d0:i0"
+          },
+          "measures": {
+            "rssi": -48.09,
+            "lqi": 16.41,
+            "snr": 58.47
+          },
+          "link_id": "BRO-S-GE-010__BRO-S-GE-012",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.178154,
+          -53.628737
+        ],
+        "rx": [
+          -26.171511,
+          -53.559785
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 108.35,
+        "dist_m": 6932.25,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 5.14,
+          "boundary": 5.14
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 17.22,
+        "rx_near_terminal_clearance_m": 8.0
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-027__BRO-S-GE-013",
+          "tx": {
+            "name": "BRO-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-027:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-013",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-013:d0:i0"
+          },
+          "measures": {
+            "rssi": -74.42,
+            "lqi": 16.47,
+            "snr": 38.88
+          },
+          "link_id": "BRO-S-GE-027__BRO-S-GE-013",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.255065,
+          -53.625233
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.55,
+        "dist_m": 1638.72,
+        "delta_diffra": 11.93,
+        "terrain": {
+          "core": 140,
+          "fresnel": 128.75,
+          "boundary": 141.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 21.45,
+          "fresnel": 160.11,
+          "boundary": 119.69
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 1.45,
+            "d_norm": 0.12
+          }
+        ],
+        "max_obstruction_angle_rad": 0.02,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 3.62,
+        "rx_near_terminal_clearance_m": 12.17
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-014",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-014",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-014:d0:i0"
+          },
+          "measures": {
+            "rssi": -59.79,
+            "lqi": 16.26,
+            "snr": 52.87
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-014",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.186788,
+          -53.638672
+        ],
+        "rx": [
+          -26.185217,
+          -53.65927
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.7,
+        "dist_m": 2066.31,
+        "delta_diffra": 0.13,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 103.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 37.5,
+          "boundary": 99.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 11.63,
+          "boundary": 45.85
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.33,
+            "d_norm": 0.82
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": 0.0,
+        "tx_near_terminal_clearance_m": 9.11,
+        "rx_near_terminal_clearance_m": 9.85
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-017__BRO-S-GE-016",
+          "tx": {
+            "name": "BRO-S-GE-017",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-017:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-016",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-016:d0:i0"
+          },
+          "measures": {
+            "rssi": -86.22,
+            "lqi": 16.85,
+            "snr": 28.11
+          },
+          "link_id": "BRO-S-GE-017__BRO-S-GE-016",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.212451,
+          -53.639681
+        ],
+        "rx": [
+          -26.186788,
+          -53.638672
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 100.92,
+        "dist_m": 2845.02,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 9.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 13.42,
+        "rx_near_terminal_clearance_m": 7.36
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-028__BRO-S-GE-017",
+          "tx": {
+            "name": "BRO-S-GE-028",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-028:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-017",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-017:d0:i0"
+          },
+          "measures": {
+            "rssi": -58.98,
+            "lqi": 16.94,
+            "snr": 53.51
+          },
+          "link_id": "BRO-S-GE-028__BRO-S-GE-017",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.242838,
+          -53.565339
+        ],
+        "rx": [
+          -26.28,
+          -53.5279
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 106.44,
+        "dist_m": 5562.3,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 8.75,
+          "boundary": 313.75
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 1.25,
+          "boundary": 6.25
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 15.49
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.42,
+            "d_norm": 0.85
+          },
+          {
+            "v_v": 0.37,
+            "d_norm": 0.51
+          },
+          {
+            "v_v": 0.11,
+            "d_norm": 0.78
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.0,
+        "tx_near_terminal_clearance_m": 6.36,
+        "rx_near_terminal_clearance_m": 9.13
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-020__BRO-S-GE-019",
+          "tx": {
+            "name": "BRO-S-GE-020",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-020:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-019",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-019:d0:i0"
+          },
+          "measures": {
+            "rssi": -72.54,
+            "lqi": 16.78,
+            "snr": 40.97
+          },
+          "link_id": "BRO-S-GE-020__BRO-S-GE-019",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.242838,
+          -53.565339
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 108.81,
+        "dist_m": 7312.93,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 8.43,
+          "fresnel": 48.72,
+          "boundary": 110.25
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 4.89,
+        "rx_near_terminal_clearance_m": 7.7
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-020",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-020",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-020:d0:i0"
+          },
+          "measures": {
+            "rssi": -79.81,
+            "lqi": 16.22,
+            "snr": 33.48
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-020",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.171511,
+          -53.559785
+        ],
+        "rx": [
+          -26.1821901,
+          -53.5887649
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 101.44,
+        "dist_m": 3129.33,
+        "delta_diffra": 0.73,
+        "terrain": {
+          "core": 0,
+          "fresnel": 8.75,
+          "boundary": 27.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 5.55,
+          "fresnel": 5.55,
+          "boundary": 24.75
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.48,
+            "d_norm": 0.25
+          },
+          {
+            "v_v": 0.11,
+            "d_norm": 0.02
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 3.8,
+        "rx_near_terminal_clearance_m": 11.58
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-013__BRO-S-GE-023",
+          "tx": {
+            "name": "BRO-S-GE-013",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-013:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-023",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-023:d0:i0"
+          },
+          "measures": {
+            "rssi": -73.18,
+            "lqi": 16.83,
+            "snr": 39.8
+          },
+          "link_id": "BRO-S-GE-013__BRO-S-GE-023",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.243549,
+          -53.524226
+        ],
+        "rx": [
+          -26.229448,
+          -53.519369
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.54,
+        "dist_m": 1635.91,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 12.5
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.19,
+            "d_norm": 0.03
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.09,
+        "tx_near_terminal_clearance_m": 3.43,
+        "rx_near_terminal_clearance_m": 13.7
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-025__BRO-S-GE-024",
+          "tx": {
+            "name": "BRO-S-GE-025",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-025:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-024",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-024:d0:i0"
+          },
+          "measures": {
+            "rssi": -69.6,
+            "lqi": 16.85,
+            "snr": 42.87
+          },
+          "link_id": "BRO-S-GE-025__BRO-S-GE-024",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.243549,
+          -53.524226
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 112.68,
+        "dist_m": 11414.52,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 16.88
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 11.25
+        },
+        "buildings": {
+          "core": 6.54,
+          "fresnel": 32.59,
+          "boundary": 122.17
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.07,
+            "d_norm": 0.45
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 5.03,
+        "rx_near_terminal_clearance_m": 8.51
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-026",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-026",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-026:d0:i0"
+          },
+          "measures": {
+            "rssi": -61.12,
+            "lqi": 16.48,
+            "snr": 51.2
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-026",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.186788,
+          -53.638672
+        ],
+        "rx": [
+          -26.178154,
+          -53.628737
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 97.57,
+        "dist_m": 1378.89,
+        "delta_diffra": 5.66,
+        "terrain": {
+          "core": 0,
+          "fresnel": 46.25,
+          "boundary": 130
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 1.25
+        },
+        "buildings": {
+          "core": 15.44,
+          "fresnel": 15.44,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.82,
+            "d_norm": 0.12
+          },
+          {
+            "v_v": 0.73,
+            "d_norm": 0.89
+          },
+          {
+            "v_v": 0.21,
+            "d_norm": 0.22
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 6.47,
+        "rx_near_terminal_clearance_m": 2.22
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-017__BRO-S-GE-027",
+          "tx": {
+            "name": "BRO-S-GE-017",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-017:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-027",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-027:d0:i0"
+          },
+          "measures": {
+            "rssi": -83.97,
+            "lqi": 17.26,
+            "snr": 27.91
+          },
+          "link_id": "BRO-S-GE-017__BRO-S-GE-027",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.1821901,
+          -53.5887649
+        ],
+        "rx": [
+          -26.19242073,
+          -53.60244156
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 98.97,
+        "dist_m": 1775.86,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 27.5,
+          "boundary": 66.25
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 3.75,
+          "boundary": 4.38
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 25.32,
+          "boundary": 164.36
+        },
+        "terrain_peaks_vv": [
+          {
+            "v_v": 0.62,
+            "d_norm": 0.53
+          },
+          {
+            "v_v": 0.16,
+            "d_norm": 0.59
+          }
+        ],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 10.43,
+        "rx_near_terminal_clearance_m": 8.32
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-023__BRO-S-GE-029",
+          "tx": {
+            "name": "BRO-S-GE-023",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-023:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-029",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-029:d0:i0"
+          },
+          "measures": {
+            "rssi": -77.93,
+            "lqi": 16.19,
+            "snr": 34.51
+          },
+          "link_id": "BRO-S-GE-023__BRO-S-GE-029",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.1821901,
+          -53.5887649
+        ],
+        "rx": [
+          -26.19462906,
+          -53.60109048
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 99.17,
+        "dist_m": 1848.55,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 50.84
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.01,
+        "tx_near_terminal_clearance_m": 10.9,
+        "rx_near_terminal_clearance_m": 10.04
+      },
+      "observations": [
+        {
+          "id": "BRO-S-GE-023__BRO-S-GE-030",
+          "tx": {
+            "name": "BRO-S-GE-023",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-GE-023:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-030",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-030:d0:i0"
+          },
+          "measures": {
+            "rssi": -82.78,
+            "lqi": 16.86,
+            "snr": 31.02
+          },
+          "link_id": "BRO-S-GE-023__BRO-S-GE-030",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    },
+    {
+      "source": "http://features:8080",
+      "request": {
+        "tx": [
+          -26.24628645,
+          -53.63843458
+        ],
+        "rx": [
+          -26.212451,
+          -53.639681
+        ],
+        "tx_ha": 7.0,
+        "rx_ha": 7.0,
+        "freq_mhz": 900.0,
+        "options": {}
+      },
+      "features": {
+        "fspl": 103.01,
+        "dist_m": 3750.75,
+        "delta_diffra": 0,
+        "terrain": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "vegetation": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "buildings": {
+          "core": 0,
+          "fresnel": 0,
+          "boundary": 0
+        },
+        "terrain_peaks_vv": [],
+        "max_obstruction_angle_rad": 0,
+        "tx_rx_elevation_angle_rad": -0.02,
+        "tx_near_terminal_clearance_m": 15.76,
+        "rx_near_terminal_clearance_m": 11.4
+      },
+      "observations": [
+        {
+          "id": "BRO-S-P7-001__BRO-S-GE-001",
+          "tx": {
+            "name": "BRO-S-P7-001",
+            "pw": 30.0,
+            "ant_gain": 8.15,
+            "interface_id": "BRO-S-P7-001:d0:i0"
+          },
+          "rx": {
+            "name": "BRO-S-GE-001",
+            "pw": 30.0,
+            "ant_gain": 14.0,
+            "interface_id": "BRO-S-GE-001:d0:i0"
+          },
+          "measures": {
+            "rssi": -70.58,
+            "lqi": 17.83,
+            "snr": 40.81
+          },
+          "link_id": "BRO-S-P7-001__BRO-S-GE-001",
+          "origin_field": "next_hop_rssi"
+        }
+      ]
+    }
+  ]
+}

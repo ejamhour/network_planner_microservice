@@ -38,7 +38,10 @@ def latest_baseline(mesh):
     if mesh.graph.rpl is not None:
         snapshot = {"scenario": mesh.graph.scenario.to_config_dict(include_sites=True),
                     "result": {key: value for key, value in report.items() if key != "mesh_network"}}
-        snapshot["scenario"]["net"] = {"candidate_edges": report["planned_edges"]}
+        edges = report["planned_edges"]
+        if mesh.preserve_planned_links:
+            edges = [{**mesh.graph._edge_attrs(e["src"], e["dst"]), **e} for e in edges]
+        snapshot["scenario"]["net"] = {"candidate_edges": edges}
         network["iterations"] = [*network["iterations"][:-1], snapshot]
     return network
 
@@ -87,6 +90,8 @@ async def run_batch(runtime, store, identity, body, progress):
     baseline = latest_baseline(previous) if previous is not None else None
     engine = await run_in_threadpool(new_engine, runtime, store, identity, profiles[index], body.geo_base_url, geo_timeout=body.geo_timeout)
     final_threshold = engine.hard_limit or base.get("segment_threshold", saved.get("final_threshold", engine.threshold))
+    if baseline is not None and engine.preserve_planned_links != previous.preserve_planned_links:
+        raise ValueError("Choose preservation mode before the first expansion batch")
     if baseline is not None:
         engine.restore_expansion(baseline)
         restore_tested_sources(engine, preserve_current=not changed and previous is not None
@@ -171,8 +176,9 @@ async def run_batch(runtime, store, identity, body, progress):
     warnings = []
     if report["mesh_network"]["quality"]["needs_improvement"]:
         warnings.append({"code": "mesh_quality_target_unmet", "severity": "warning",
-                         "message": "Fallback connections were retained within the explicit hard limit; review segments above the quality target."})
-    if any(edge["metric"] > final_threshold for edge in engine.iterations[-1]["result"]["planned_edges"]):
+                         "message": "Review preserved or fallback connections above the quality target."})
+    if any(edge["metric"] > final_threshold and engine._pair(edge["src"], edge["dst"]) not in engine.protected_edges
+           for edge in engine.iterations[-1]["result"]["planned_edges"]):
         warnings.append({"code": "retry_solve_threshold", "severity": "warning",
                          "message": "Review the final solve eligibility threshold for links accepted by retry profiles."})
     return {"valid": True, "stage": "mesh_batch", "issues": warnings, **runtime.active_project,

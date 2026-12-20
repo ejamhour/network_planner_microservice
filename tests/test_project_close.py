@@ -10,7 +10,6 @@ from cisei_lib.project_io.operation_execution import OperationExecution
 from cisei_lib.project_io.project_close import close_requirements, prepare_close, CloseBlocked
 from cisei_lib.project_io.project_store import ProjectNotFound
 from cisei_planning_sdk_v2 import OutputDeliveryError
-from cisei_planning_sdk_v2.project import ProjectChoiceRequired
 from test_project_storage import storage, sdk_for
 from test_project_runtime import runtime_session, graph_project, worker_disconnect
 from test_project_graph import costs
@@ -32,14 +31,12 @@ def test_explicit_close_deletes_server_only_and_reopens_from_local(runtime_sessi
     assert runtime.active_project is None and not runtime.feature_caches
     assert all((project.path / name).read_bytes() == value for name, value in before.items())
     assert json.loads((project.path / ".session.json").read_bytes())["state"] == "closed"
-    with pytest.raises(ProjectChoiceRequired) as choice:
-        sdk.open_project(project.path)
-    assert choice.value.choices == ("new",)
     with pytest.raises(FileNotFoundError, match="explicitly closed"):
         sdk.open_project(project.path, mode="resume")
     with pytest.raises(ProjectNotFound):
         store.resume(project.project_id, project._recovery_token)
-    reopened = sdk.open_project(project.path, mode="new")
+    reopened = sdk.open_project(project.path)
+    assert not reopened.resumed and reopened.project_id != project.project_id
     reopened.sync()
     assert reopened.restore()["restored"]["planning"]
     assert reopened.activate()["checkpoint_restored"]

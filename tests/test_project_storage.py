@@ -9,7 +9,7 @@ import requests
 from app import main_hub as hub
 from app.routes_projects import get_project_store
 from cisei_lib.project_io.project_store import ProjectStore
-from cisei_planning_sdk_v2 import PlanningClient, ProjectChoiceRequired, ProjectMetadataSaveError
+from cisei_planning_sdk_v2 import PlanningClient, ProjectMetadataSaveError
 
 
 class HubTransport:
@@ -126,15 +126,13 @@ def test_sdk_creation_and_new_client_recovery_use_local_folder(storage, tmp_path
     assert other_client.project is resumed
 
 
-def test_sdk_requires_choice_and_keeps_old_recovery_records(storage, tmp_path):
+def test_sdk_auto_resumes_and_keeps_old_recovery_records(storage, tmp_path):
     store, api = storage
     sdk = sdk_for(tmp_path / "client", api)
     local = sdk.workspace / "projects/example"
     first = sdk.open_project(local)
-    with pytest.raises(ProjectChoiceRequired) as caught:
-        sdk.open_project(local)
-    assert caught.value.project_id == first.project_id
-    assert caught.value.choices == ("resume", "new")
+    resumed = sdk.open_project(local)
+    assert resumed.resumed and resumed.project_id == first.project_id
     assert len(list(store.root.iterdir())) == 1
     second = sdk.open_project(local, mode="new")
     assert second.project_id != first.project_id
@@ -155,7 +153,7 @@ def test_sdk_failed_resume_never_replaces_metadata_or_creates(storage, tmp_path)
     path.write_text(json.dumps(metadata), encoding="utf-8")
     previous = path.read_bytes()
     with pytest.raises(FileNotFoundError, match="No replacement was created"):
-        sdk.open_project(local, mode="resume")
+        sdk.open_project(local)
     assert path.read_bytes() == previous
     assert len(list(store.root.iterdir())) == 1
 

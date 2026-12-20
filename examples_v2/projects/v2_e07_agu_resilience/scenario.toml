@@ -1,0 +1,216 @@
+[scenario]
+working_crs = "EPSG:31982"
+
+[antennas.ge_radio_1]
+kind = "omni"
+gain_dbi = 8.15
+height_m = 7.0
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+original_type = "OMNI"
+
+[antennas.ge_radio_2]
+kind = "omni"
+gain_dbi = 14.0
+height_m = 7.0
+description = "Antena YAGI original; ganho informado, sem diagrama direcional disponível"
+original_type = "YAGI"
+
+[antennas.ge_radio_3]
+kind = "omni"
+gain_dbi = 2.5
+height_m = 7.0
+description = "Antena OMNI original; ganho informado, sem diagrama direcional disponível"
+original_type = "OMNI"
+
+[interfaces.ge_radio_1]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = true
+
+[interfaces.ge_radio_2]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = true
+
+[interfaces.ge_radio_3]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = true
+
+[interfaces.ge_radio_1_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_1"
+can_relay = false
+
+[interfaces.ge_radio_2_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_2"
+can_relay = false
+
+[interfaces.ge_radio_3_leaf]
+tech = "ge_mesh"
+freq_mhz = 900.0
+tx_power_dbm = 30.0
+antenna_id = "ge_radio_3"
+can_relay = false
+
+[devices.ge_radio_1]
+mount_height_m = 7.0
+interfaces = ["ge_radio_1"]
+can_route = true
+connected = false
+
+[devices.ge_radio_2]
+interfaces = ["ge_radio_2"]
+can_route = true
+connected = false
+
+[devices.ge_radio_3]
+interfaces = ["ge_radio_3"]
+can_route = true
+connected = false
+
+[devices.ge_radio_1_leaf]
+interfaces = ["ge_radio_1_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_2_leaf]
+interfaces = ["ge_radio_2_leaf"]
+can_route = false
+connected = false
+
+[devices.ge_radio_3_leaf]
+interfaces = ["ge_radio_3_leaf"]
+can_route = false
+connected = false
+
+[instances]
+format = "csv"
+profile_column = "device_profile"
+
+[net]
+connectivity = []
+
+[attachments]
+format = "csv"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-041:d0:i0"
+dst = "AGU-S-P7-001:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-048:d0:i0"
+dst = "922440330:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-048:d0:i0"
+dst = "923487108:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-051:d0:i0"
+dst = "922433387:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-053:d0:i0"
+dst = "922433129:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-054:d0:i0"
+dst = "922433129:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-055:d0:i0"
+dst = "922433129:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-056:d0:i0"
+dst = "922433129:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-057:d0:i0"
+dst = "922440330:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "AGU-S-GE-057:d0:i0"
+dst = "923487108:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "924935852:d0:i0"
+dst = "AGU-S-P7-001:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "924935852:d0:i0"
+dst = "AGU-S-GE-041:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "594216839:d0:i0"
+dst = "924935852:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "922440330:d0:i0"
+dst = "594216839:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "923487108:d0:i0"
+dst = "922440330:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "922433129:d0:i0"
+dst = "923487108:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[[net.candidate_edges]]
+src = "922433387:d0:i0"
+dst = "922433129:d0:i0"
+kind = "rf"
+tech = "ge_mesh"
+
+[files]
+failures = "failures.toml"
+nodes = "nodes.csv"
+attached_equipment = "attached_equipment.csv"
+
+[files.metrics]
+ge_mesh = "metrics/e06_ge_rssi_rank.toml"

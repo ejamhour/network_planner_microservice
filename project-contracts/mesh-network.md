@@ -220,3 +220,35 @@ network. The next Mesh phase uses two `add_repeaters(max_rounds=1)` calls. Each
 continues latest construction state and displays `MeshExpansionView`; one round
 is a required-interface study, not a single inserted repeater. Final Mesh
 candidates are generated only after paused construction has been continued.
+
+
+## Expanding a preserved network
+
+Supply the links to retain in `net.candidate_edges` and leave the radios to
+reconnect in the scenario. Supply only the installed forest, with at most
+one external access per connected component. Do not supply the full pool
+of alternative candidates. Mesh does not infer which links to remove or
+which radios are expendable from an equipment inventory.
+
+Set `preserve_planned_links = true` under `[mesh.network]` or pass
+`preserve_planned_links=True` to `project.mesh.add_repeaters()` on the first
+batch. Subsequent batches inherit the choice. The default is false for
+compatibility. Keep `preserve_existing=True` when building candidates.
+
+The starting RF and internal links form mandatory trees. Their actual costs
+contribute to ranks and quality reports even above the search or solve cutoff.
+A tree with an external access keeps its paths to that access. An isolated
+tree can be entered at a reachable relay. RPL chooses the entry by advertised
+rank plus link cost and propagates the installed paths from there before
+accepting more offers. Parent direction can change. A tree without a viable
+entry stays in the inventory and is reported disconnected.
+
+Final candidate generation retains accepted construction paths and applies
+the configured connectivity rules across the expanded network, including
+repeaters added in later rounds. With no RF rules, preservation mode adds no
+implicit proximity rule. New links, including construction links, compete
+under the normal metric and cutoff. Only the starting forest is mandatory.
+Pruning removes unused additions and solves again with the same protection.
+An explicit parent proposal
+cannot replace a protected link. Start a separate study to change the
+protected forest. The original project and its results remain independent.

@@ -1,0 +1,21 @@
+[[scenarios]]
+name = "Enlace até o POP"
+weight = 4
+links = [["924935852:d0:i0", "AGU-S-P7-001:d0:i0"]]
+
+[[scenarios]]
+name = "Interface do POP"
+weight = 1
+interfaces = ["AGU-S-P7-001:d0:i0"]
+
+[[scenarios]]
+name = "Rádio indisponível"
+weight = 10
+devices = ["922433129:d0"]
+
+[[scenarios]]
+name = "Falha combinada"
+weight = 5
+description = "Enlace e interface indisponíveis ao mesmo tempo"
+links = [["924935852:d0:i0", "AGU-S-P7-001:d0:i0"]]
+interfaces = ["AGU-S-GE-041:d0:i0"]

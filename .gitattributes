@@ -8,3 +8,15 @@ examples_v2/projects/LTE_hybrid_phase1/outputs/** text eol=lf
 examples_v2/projects/LTE_hybrid_phase2/extension.toml text eol=lf
 examples_v2/projects/LTE_hybrid_phase2/nodes.csv text eol=lf
 examples_v2/projects/LTE_hybrid_phase2/metrics/*.toml text eol=lf
+
+# Preserve the input and artifact hashes shared by E06_01 and E06_02.
+examples_v2/projects/v2_e06_agu_redesign/*.csv text eol=lf
+examples_v2/projects/v2_e06_agu_redesign/*.toml text eol=lf
+examples_v2/projects/v2_e06_agu_redesign/metrics/*.toml text eol=lf
+examples_v2/projects/v2_e06_agu_redesign/outputs/*.toml text eol=lf
+
+# Keep byte-sensitive reconfiguration inputs and generated artifacts portable.
+examples_v2/projects/v2_e07_*/** -text
+examples_v2/projects/v2_e08_*/** -text
+examples_v2/projects/v2_e09_*/** -text
+examples_v2/projects/v2_e13_*/** -text

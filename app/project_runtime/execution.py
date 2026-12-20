@@ -61,6 +61,8 @@ async def compute_metrics(runtime, project_id, body):
     planner.rpl = None
     state.solution_hash = None
     state.metrics_ready = False
+    if getattr(body, 'complete_static_metrics', False) and body.edge_metrics is None:
+        raise ValueError('Provide the fixed edge metrics to complete.')
     if body.edge_metrics is not None:
         # Validate supplied costs before assignment; do not allow phantom links.
         supplied = []
@@ -74,6 +76,25 @@ async def compute_metrics(runtime, project_id, body):
             seen.add(key)
             a, b = candidates[key]
             supplied.append({"src": a, "dst": b, "metric": cost})
+        if getattr(body, 'complete_static_metrics', False):
+            for key, (src, dst) in candidates.items():
+                if key in seen:
+                    continue
+                attrs = planner._edge_attrs(src, dst)
+                if attrs.get('kind') == 'internal':
+                    cost = float(attrs.get('metric', 0.0))
+                else:
+                    tech = attrs.get('tech')
+                    formula = planner.metric_functions_by_tech.get(tech)
+                    if formula is None:
+                        raise ValueError(f'Missing metric for technology {tech}')
+                    try:
+                        cost = float(formula({}))
+                    except (KeyError, ValueError) as exc:
+                        raise ValueError(f'Edge {src} → {dst} requires a feature-independent metric') from exc
+                if not isfinite(cost) or cost < 0:
+                    raise ValueError('Static costs must be finite and nonnegative')
+                supplied.append({'src': src, 'dst': dst, 'metric': cost})
         body = body.model_copy(update={"edge_metrics": supplied})
         planner.edge_features = {}
     reuse = None
@@ -147,6 +168,8 @@ def solve_execution(runtime, store, identity, options, *, planner_kind, already_
                 raise ValueError("The supplied final graph has not been solved")
         elif planner_kind == "cell":
             runtime.cell_planners[project_id].run_rpl(**options.model_dump())
+        elif planner_kind == "mesh" and mesh.protected_edges:
+            planner.run_rpl(**options.model_dump(), protected_edges=mesh.protected_edges)
         else:
             planner.run_rpl(**options.model_dump())
         if planner_kind == "mesh":

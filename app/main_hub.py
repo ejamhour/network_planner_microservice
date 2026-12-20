@@ -165,6 +165,12 @@ async def _close_proxy(response, client):
 #----------------------------------------------
 
 hub_app = FastAPI(title="Network Planning Hub", version=__version__, lifespan=lifespan)
+from app.calibration.api import router as calibration_router
+from app.calibration.reconfiguration import router as reconfiguration_router
+from app.calibration.reconfigured_project import router as reconfigured_project_router
+hub_app.include_router(reconfiguration_router)
+hub_app.include_router(reconfigured_project_router)
+hub_app.include_router(calibration_router)
 hub_app.include_router(sdk_router)
 hub_app.include_router(examples_router)
 hub_app.include_router(discovery_router)

@@ -165,7 +165,7 @@ class GeoRPL:
         parent_rank = self.G.nodes[parent]["rank"]
         return parent_rank + edge_metric
 
-    def _select_parent_sets(self, parent_set_size):
+    def _select_parent_sets(self, parent_set_size, protected_edges):
         """Select parents from the already finalized, upstream routing nodes."""
         finalized = {node_id for node_id, data in self.G.nodes(data=True) if data["connected"]}
         frontier = []
@@ -177,11 +177,37 @@ class GeoRPL:
                         cost = self.G.nodes[parent]["advertised_rank"] + self.get_edge_metric(parent, child)
                         heappush(frontier, (cost, child))
 
+        # Enter each installed tree once. Propagate actual costs throughout
+        # it before a cheaper external offer can displace an installed link.
+        forest = nx.Graph()
+        forest.add_edges_from(protected_edges)
+        for a, b in forest.edges:
+            if not self.G.has_edge(a, b):
+                raise ValueError(f"Missing protected link metric: {a} - {b}")
+        if forest and (not nx.is_forest(forest) or any(
+                len(component & finalized) > 1 for component in nx.connected_components(forest))):
+            raise ValueError("Protected links require a forest with at most one access per tree")
+
+        def attach(entry):
+            offer(entry)
+            if entry not in forest:
+                return
+            for parent, child in nx.bfs_edges(forest, entry):
+                if not self.G.nodes[parent]["rpl_relay"]:
+                    raise ValueError(f"Cannot forward a protected link through {parent}")
+                self.G.nodes[child].update(
+                    parent=parent, rank=self.calculate_rank(parent, child),
+                    advertised_rank=self.G.nodes[parent]["advertised_rank"] + self.get_edge_metric(parent, child),
+                    alternate_parents=[],
+                )
+                finalized.add(child)
+                offer(child)
+
         for root in sorted(finalized):
-            offer(root)
+            attach(root)
         while frontier:
             _, child = heappop(frontier)
-            if child in finalized:
+            if child in finalized or (child in forest and not self.G.nodes[child]["rpl_relay"]):
                 continue
             candidates = sorted(
                 (self.G.nodes[parent]["advertised_rank"] + self.get_edge_metric(parent, child), parent)
@@ -196,9 +222,9 @@ class GeoRPL:
                 alternate_parents=[parent for _, parent in candidates[1:]],
             )
             finalized.add(child)
-            offer(child)
+            attach(child)
 
-    def run_RPL(self, *, parent_set_size: int = 1) -> None:
+    def run_RPL(self, *, parent_set_size: int = 1, protected_edges=()) -> None:
         if self.G.number_of_nodes() == 0:
             raise RuntimeError("RPL nodes were not added")
 
@@ -212,7 +238,7 @@ class GeoRPL:
 
             if not attributes["connected"]:
                 attributes["rank"] = inf
-            elif parent_set_size > 1:
+            elif parent_set_size > 1 or protected_edges:
                 attributes["advertised_rank"] = attributes["rank"]
 
         nodes_to_process = {
@@ -231,8 +257,8 @@ class GeoRPL:
                 "with finite rank"
             )
 
-        if parent_set_size > 1:
-            self._select_parent_sets(parent_set_size)
+        if parent_set_size > 1 or protected_edges:
+            self._select_parent_sets(parent_set_size, protected_edges)
         else:
             while nodes_to_process:
                 parent = nodes_to_process.pop()

@@ -6,18 +6,22 @@ state into a worker. It does not compile, tune, search for repeaters or solve.
 
 ## SDK sequence
 
-When the old server copy no longer exists, explicitly create a new identity:
+Open the folder normally. The SDK resumes an open session and creates a new
+identity for a fresh or closed folder. Use `mode="new"` explicitly only when
+intentionally starting over, for example after loss of the remote session.
 
 ```python
-project = client.open_project(folder, mode="new")
-project.sync()                   # Source inputs, using the existing input protocol.
-report = project.restore()      # Saved generated files, using this protocol.
-status = project.status()       # Disk state; this does not create a worker.
-
-if report["valid"] and report["restored"]["compiled"]:
-    activation = project.activate()
-    status = project.status()   # Now includes this session's in-memory prerequisites.
+project = client.open_project(folder)
+project.sync()
+project.validate(raise_on_error=True)
+project.restore(if_available=True)
+project.build(if_needed=True, raise_on_error=True)
+project.activate(raise_on_error=True)
 ```
+
+Optional restoration skips an already usable server state or absent saved files.
+For a continuation that requires a saved plan, use `project.restore(require_planning=True)`
+and omit the build step. A missing checkpoint then stops the workflow.
 
 Opening still transfers nothing. A failed resume never silently creates another
 project. If the old server project exists, ordinary resume/activate already uses

@@ -136,6 +136,8 @@ class MeshBatchBody(MeshJobBody):
     @field_validator("retry_configs")
     @classmethod
     def valid_retries(cls, value):
+        if any("preserve_planned_links" in item for item in value or []):
+            raise ValueError("Retry profiles cannot change preservation mode")
         return None if value is None else [cls.valid_options(item) for item in value]
 
 
@@ -146,7 +148,7 @@ class MeshProposalBody(MeshJobBody):
     @field_validator("options")
     @classmethod
     def proposal_options(cls, value):
-        if set(value) & {"parent_candidates", "final_degree"}:
+        if set(value) & {"parent_candidates", "final_degree", "preserve_planned_links"}:
             raise ValueError("Parent selection and final degree do not apply to an explicitly selected link")
         return value
 

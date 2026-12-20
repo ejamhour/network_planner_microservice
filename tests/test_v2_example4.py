@@ -12,12 +12,12 @@ PROJECT=ROOT/'examples_v2/projects/v2_example_4_mesh_basic'
 
 
 def test_example4_cells_use_sdk_v2_and_one_project():
-    n=json.loads((ROOT/'examples_v2/notebooks/v2_example_4_mesh_basic.ipynb').read_text())
+    n=json.loads((ROOT/'examples_v2/notebooks/v2_example_4_mesh_tutorial.ipynb').read_text())
     code=[''.join(c['source']) for c in n['cells'] if c['cell_type']=='code']
     for cell in code:
         ast.parse(cell)
         assert 'def ' not in cell and 'plan_mesh_link(' not in cell
-    assert sum('open_source_example(' in c for c in code)==1
+    assert sum('client.open_project(' in c for c in code)==1
     assert sum('max_rounds=1' in c for c in code)==2
     assert any('VisNetworkView.from_configuration(' in c for c in code)
     assert any('studies/direct_baseline.json' in c for c in code)

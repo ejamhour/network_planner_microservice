@@ -111,6 +111,7 @@ SAFE_FUNCTIONS: dict[str, Callable[..., Any]] = {
     "len": len,
     "count_above": lambda values, threshold: sum(value > threshold for value in values),
     "mean": fmean,
+    "weighted_mean": lambda values, weights: fmean(values, weights=weights),
     "quantile": _quantile,
     "segment_values": _segment_values,
     "loaded_segment_costs": _loaded_segment_costs,
@@ -777,7 +778,7 @@ class CompiledMetric:
                         parameter_name
                     ]
 
-                elif reference in ("segments", "path_scores", "segment_scores"):
+                elif reference in ("segments", "path_scores", "segment_scores") or reference in FAILURE_SERIES:
                     if reference not in features:
                         raise ValueError(f"Metric requires {reference}")
                     local_values[alias] = features[reference]
@@ -954,3 +955,16 @@ def compile_network_metric_spec(spec: str):
         return metric(inputs)
 
     return score
+
+
+FAILURE_SERIES = frozenset({
+    "weights", "disconnected", "rerouted", "lost_traffic", "network_scores",
+    "disconnected_pct", "rerouted_pct", "lost_traffic_pct", "score_change_pct",
+})
+
+
+def compile_failure_metric_spec(spec: str):
+    """Compile a scalar across aligned scenario series, excluding the baseline."""
+    return compile_metric_spec(spec, feature_paths=FAILURE_SERIES | {
+        "baseline_served", "baseline_traffic", "baseline_score",
+    })

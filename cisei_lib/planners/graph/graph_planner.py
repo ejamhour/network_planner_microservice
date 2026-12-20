@@ -570,6 +570,7 @@ class GraphPlanner:
         *,
         max_edge_metric: float | None = None,
         parent_set_size: int = 1,
+        protected_edges=frozenset(),
     ) -> GeoRPL:
         """
         Run RPL over the current metric graph.
@@ -598,7 +599,7 @@ class GraphPlanner:
         self.last_max_edge_metric = max_edge_metric
         self.last_parent_set_size = parent_set_size
         usable_metrics = {k: v for k, v in self.edge_metrics.items()
-                          if max_edge_metric is None or v <= max_edge_metric}
+                          if max_edge_metric is None or v <= max_edge_metric or tuple(sorted(k)) in protected_edges}
 
         rpl = GeoRPL()
         if not self.rpl_nodes:
@@ -607,7 +608,7 @@ class GraphPlanner:
         rpl.set_nodes(self.rpl_nodes)
         if usable_metrics:
             rpl.set_edge_metrics(usable_metrics)
-            rpl.run_RPL(parent_set_size=parent_set_size)
+            rpl.run_RPL(parent_set_size=parent_set_size, protected_edges=protected_edges)
         # Isolated external accesses remain part of a valid solution.
         rpl.G_res.add_nodes_from(
             (node, attrs.copy()) for node, attrs in rpl.G.nodes(data=True)
@@ -710,7 +711,7 @@ class GraphPlanner:
         return {"path_scores": scores, "network_score": network_score(tuple(scores.values()), segment_scores)}
 
     @staticmethod
-    def optimize_saved_parents(result, attached_equipment, *, path_metric, network_metric):
+    def optimize_saved_parents(result, attached_equipment, *, path_metric, network_metric, include_details=False):
         """Minimize the network score by best improving single-parent changes."""
         if not attached_equipment:
             raise ValueError("Parent optimization requires an attached equipment inventory")
@@ -762,6 +763,9 @@ class GraphPlanner:
         current = {**current, "paths": paths}
         optimized.update(path_metric=path_metric, path_scores=current["path_scores"],
                          path_origins=list(paths))
+        if include_details:
+            # Only expand the final tree, never the intermediate search trials.
+            optimized["path_details"] = GraphPlanner._score_tree(graph, attached_equipment, path_score)[0]
         return {"baseline": baseline, "optimized": current, "changes": changes, "result": optimized}
 
     @staticmethod
@@ -1007,15 +1011,18 @@ class GraphPlanner:
 
     def _validate_active_edges(self, edges):
         edges = list(edges)
-        known = {i.interface_id: i.enabled for site in self.nodes.values() for i in site.interfaces}
+        known = {i.interface_id: i for site in self.nodes.values() for i in site.interfaces}
         for edge in edges:
             if not isinstance(edge, tuple) or len(edge) != 2:
                 raise TypeError("Candidate edges must be (src, dst) tuples")
             for iid in edge:
                 if iid not in known:
                     raise KeyError(f"Unknown interface: {iid}")
-                if not known[iid]:
+                if not known[iid].enabled:
                     raise ValueError(f"Edge references disabled interface: {iid}")
+            a, b = (known[iid] for iid in edge)
+            if "external" in (a.medium, b.medium) and a.device_id != b.device_id:
+                raise ValueError("External interfaces only support same-device internal links")
         return edges
 
     def _build_rpl_nodes(self) -> list[RPLNode]:
@@ -1311,7 +1318,7 @@ class GraphPlanner:
 
         selected = []
         for node in nodes:
-            if node.extra.get("tech") != tech:
+            if node.extra.get("medium") == "external" or node.extra.get("tech") != tech:
                 continue
             if selector == "connected" and not node.connected:
                 continue

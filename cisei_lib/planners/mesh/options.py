@@ -40,6 +40,9 @@ class MeshLinkOptions(BaseModel):
 
 
 class MeshNetworkOptions(MeshLinkOptions):
+    preserve_planned_links: bool = Field(default=False, strict=True,
+        description="Keep explicit installed links, including weak links, and restrict final candidates to the expanded forest.",
+        json_schema_extra={"applies_to": ["batch"]})
     sector_exclusions: list[int] = Field(default_factory=list, description="Excluded sectors; Mesh uses all sectors by default.")
     parent_candidates: int = Field(default=3, ge=1, le=20, description="Automatic parent choices per unconnected interface.",
         json_schema_extra={"applies_to": ["batch"]})

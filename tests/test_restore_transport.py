@@ -222,10 +222,7 @@ def test_restoration_can_repeat_across_multiple_new_project_ids(source_project):
         assert (project.path / "result.json").read_bytes() == before
         copied = project.graph.save_result(project.path / "copy-result.json")
         assert Path(copied["local_path"]).read_bytes() == before
-        placements = project.export_placements()
-        placement_bytes = (project.path / placements["file"]).read_bytes()
-        assert project.save_placements()["valid"]
-        assert (project.path / placements["file"]).read_bytes() == placement_bytes
+        assert project.preview_placements()["valid"]
         project.close()
         remove_server_copy(store, project)
         old = project

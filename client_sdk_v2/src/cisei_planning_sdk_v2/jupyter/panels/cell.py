@@ -24,7 +24,7 @@ class CellPlanningPanel(BasePlanningPanel):
     the original example project identity, inputs, cache and saved results.
     """
     steps = ('Project', 'Candidates', 'Tuning', 'Metrics', 'Solution', 'Inspection', 'Close')
-    action_steps = {'open': 0, 'reset': 1, 'candidates': 1, 'tune': 2,
+    action_steps = {'open': 0, 'candidates': 1, 'tune': 2,
                     'metrics': 3, 'solve': 4, 'inspect': 5, 'close': 6, 'recover': 0}
 
     def __init__(self, project=None, *, workspace=None, network_url=None,
@@ -78,7 +78,7 @@ class CellPlanningPanel(BasePlanningPanel):
         self.help = [widgets.HTML() for _ in self.steps]
         self.tabs = widgets.Tab(children=[widgets.VBox([self.badges[i], self.help[i], self.outputs[i], self.views[i]]) for i in range(len(self.steps))])
         for i, name in enumerate(self.steps): self.tabs.set_title(i, name)
-        labels = {'open': 'Open / resume', 'reset': 'Reset orientations', 'candidates': 'Build candidates',
+        labels = {'open': 'Open / resume', 'candidates': 'Build candidates',
                   'tune': 'Tune sectors', 'metrics': 'Compute metrics', 'solve': 'Solve',
                   'inspect': 'Inspect links', 'close': 'Close project', 'recover': 'Recover output'}
         self.buttons = {}
@@ -89,7 +89,7 @@ class CellPlanningPanel(BasePlanningPanel):
         self.widget = widgets.VBox([
             widgets.HTML('<h2>LTE planning panel</h2><p>Choose an action above; revisit results in the tabs below. '
                          'A rerun replaces its output. Earlier outputs remain snapshots, not rollback points.</p>'),
-            widgets.HBox([button for name, button in self.buttons.items() if (name != 'open' or not self._external_project) and (self.allow_tuning or name not in {'tune', 'reset'})], layout=widgets.Layout(flex_flow='row wrap')),
+            widgets.HBox([button for name, button in self.buttons.items() if (name != 'open' or not self._external_project) and (self.allow_tuning or name != 'tune')], layout=widgets.Layout(flex_flow='row wrap')),
             self.status, self.run_summary, self.settings, self.tabs])
         for setting in (self.distance, self.degree, self.sector_aware, self.step_deg, self.parent_count, self.threshold, self.feature_address, self.feature_group, self.batch_size, self.geo_timeout):
             setting.observe(self._settings_changed, names='value')
@@ -98,7 +98,7 @@ class CellPlanningPanel(BasePlanningPanel):
         self._update_summary()
 
     def _action_arguments(self, action):
-        if action in {'reset', 'candidates', 'tune'}:
+        if action in {'candidates', 'tune'}:
             arguments = self._options()
             if action == 'tune': arguments['step_deg'] = self.step_deg.value
             return arguments
@@ -170,11 +170,10 @@ class CellPlanningPanel(BasePlanningPanel):
              'Create/recover project identity, sync inputs, validate, compile if needed, restore saved state and activate. '
              'Both notebook versions use the same project identity and saved files. Run planning from one notebook at a time. '
              'Open also retrieves saved candidates, metrics and solution when those stages are ready; no algorithms rerun.'),
-            ('Candidates and reset', f'project.cell.build_candidate_edges(sector_aware={self.sector_aware.value}, limit_m={self.distance.value or "None"}, degree={self.degree.value or "None"})',
+            ('Candidates', f'project.cell.build_candidate_edges(sector_aware={self.sector_aware.value}, limit_m={self.distance.value or "None"}, degree={self.degree.value or "None"})',
              'Connected LTE source interfaces are paired with compatible unconnected clients. '
              'Distance is in metres; degree keeps the nearest eligible serving interfaces per client. Blank means no limit; zero keeps no links. This is not sector capacity. '
-             'Reset calls remove_sector_orientations(): restore original input placements and rebuild, not undo only the last rotation. '
-             'Reset/rebuild invalidates downstream readiness. It does not delete cached physical features.'),
+             'Rebuilding invalidates downstream readiness. It does not delete cached physical features.'),
             ('Tune sectors', f'project.cell.apply_sector_orientations(step_deg={self.step_deg.value}, sector_aware={self.sector_aware.value}, limit_m={self.distance.value or "None"}, degree={self.degree.value or "None"})',
              'Only auto_tune profiles may rotate. A common tower offset is selected to improve geometric coverage and balance. '
              'This is not RF optimization. No better offset means orientations stay unchanged. '
@@ -218,7 +217,7 @@ class CellPlanningPanel(BasePlanningPanel):
         active = self.project is not None and self._opened
         graph = active and self.candidates is not None
         complete = self.metrics is not None and self.metrics.get('valid') and self.metrics.get('complete')
-        allowed = {'open': not self._opened and not self._external_project, 'reset': graph and self.allow_tuning, 'candidates': active, 'tune': graph and self.allow_tuning,
+        allowed = {'open': not self._opened and not self._external_project, 'candidates': active, 'tune': graph and self.allow_tuning,
                    'metrics': graph and not self._candidate_settings_dirty, 'solve': active and bool(complete) and not self._candidate_settings_dirty and not self._metrics_settings_dirty, 'inspect': active and graph, 'close': self.project is not None,
                    'recover': self.project is not None and self.pending_operation is not None}
         for name, button in self.buttons.items():
@@ -337,15 +336,12 @@ class CellPlanningPanel(BasePlanningPanel):
                 await self._restore_views()
                 self._opened = True
                 self.outputs[index].append_stdout('Saved outputs recovered without repeating the operation.\n')
-            elif action in {'reset', 'candidates', 'tune'}:
+            elif action in {'candidates', 'tune'}:
                 options = self._options()  # Validate controls before changing server state.
                 await self._release_inspector()
                 self._invalidate(1 if action != 'tune' else 2)
                 self.candidates = None
-                if action == 'reset':
-                    self._checked(await asyncio.to_thread(self.project.cell.remove_sector_orientations))
-                    self._checked(await asyncio.to_thread(self.project.cell.build_candidate_edges, **options))
-                elif action == 'candidates': self._checked(await asyncio.to_thread(self.project.cell.build_candidate_edges, **options))
+                if action == 'candidates': self._checked(await asyncio.to_thread(self.project.cell.build_candidate_edges, **options))
                 else: tuning = self._checked(await asyncio.to_thread(self.project.cell.apply_sector_orientations, step_deg=self.step_deg.value, **options))
                 self.candidates = self._checked(await asyncio.to_thread(self.project.cell.get_candidate_edges))
                 self._candidate_settings_dirty = False
@@ -354,7 +350,7 @@ class CellPlanningPanel(BasePlanningPanel):
                     view = show_cell_candidates(self.candidates, tuning=tuning if action == 'tune' else None)
                 self._render(index, view)
                 if action == 'tune': self._mark(1, 'Snapshot before tuning; current candidates are in Tuning.', stale=True)
-                else: self.outputs[index].append_stdout('Original placements restored.\n' if action == 'reset' else 'Candidates built.\n')
+                else: self.outputs[index].append_stdout('Candidates built.\n')
             elif action == 'metrics':
                 await self._release_inspector()
                 self._invalidate(3)

@@ -686,6 +686,12 @@ class PoleGraph:
         return poles_in_radius
 
     # Return poles around the highest obstacles and angle restriction to the straight path
+    async def _populate_pole_elevations(self, poles):
+        missing = poles["elevation"].isna() if "elevation" in poles else pd.Series(True, index=poles.index)
+        if missing.any():
+            poles.loc[missing, "elevation"] = await self.geo.point_samples(
+                poles.loc[missing, "pos"].tolist(), ds_string="DTM", nodata_value=0)
+
     async def _get_poles_by_dual_cone(self, s_label, d_label):
 
         """
@@ -726,15 +732,7 @@ class PoleGraph:
                 poles_in_radius,
         )
 
-        # Add elevation (assuming self.geo.get_elevation(lat, lon))
-        points = poles_in_radius["pos"].tolist()
-        elevations = await self.geo.point_samples(
-            points,
-            ds_string="DTM",
-            nodata_value=0,
-        )
-
-        poles_in_radius["elevation"] = elevations
+        await self._populate_pole_elevations(poles_in_radius)
 
         # Calculate antenna elevation - the effective criteria for pole/tower selection
         default_ant_h = self.context["ant_h"]
@@ -827,15 +825,7 @@ class PoleGraph:
         if poles_in_radius.empty:
             return poles_in_radius
 
-        # Obtain ground elevation.
-        points = poles_in_radius["pos"].tolist()
-        elevations = await self.geo.point_samples(
-            points,
-            ds_string="DTM",
-            nodata_value=0,
-        )
-
-        poles_in_radius["elevation"] = elevations
+        await self._populate_pole_elevations(poles_in_radius)
 
         # Absolute antenna elevation is the relevant selection criterion.
         default_ant_h = self.context["ant_h"]

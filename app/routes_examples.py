@@ -16,7 +16,7 @@ def _files(root=None) -> list[str]:
         if path.is_file()
         and not any(part.startswith(".") for part in path.relative_to(root).parts)
         and "__pycache__" not in path.relative_to(root).parts
-        and not {"preparation_backups", "views", "notebook_backups", "v2_example_1_lte_planning_panel"}.intersection(path.relative_to(root).parts)
+        and not {"experimental", "preparation_backups", "views", "notebook_backups", "v2_example_1_lte_planning_panel"}.intersection(path.relative_to(root).parts)
         and path.suffix not in {".pyc", ".pyo"}
         and path.resolve().is_relative_to(root.resolve())
     )

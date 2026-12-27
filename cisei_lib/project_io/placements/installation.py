@@ -131,6 +131,11 @@ def apply_placement_document(config, document):
             effective = None
             if changes:
                 effective = deepcopy(antennas[antenna_id])
+                # A placement can switch direction modes without changing the shared profile.
+                if changes.get("shadow_opposite"):
+                    effective.pop("shadow_azimuth_deg", None)
+                elif "shadow_azimuth_deg" in changes:
+                    effective.pop("shadow_opposite", None)
                 effective.update(changes)
                 effective['placement_interface_id'] = iid
                 effective['placement_base_antenna_id'] = antenna_id

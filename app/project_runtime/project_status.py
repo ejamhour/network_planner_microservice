@@ -94,7 +94,7 @@ def storage_status(store, identity):
         "restore": _card(project_id, "post", "restore", "storage", inputs_issue or (None if fresh else ("restore_target_not_empty", "Restoration requires new server storage."))),
         "activate": _card(project_id, "post", "activate", "worker", compiled_issue),
         "close": _card(project_id, "post", "close", "worker", close_issue or unknown),
-        "export_placements": _card(project_id, "post", "antenna_placements/export", "worker", unknown),
+        "consolidate_placements": _card(project_id, "post", "antenna_placements/consolidate", "worker", unknown),
     }
     operations["close"]["checks_on_call"] = ["no unfinished operations", "current input/output inventory acknowledgement", "local saved files and completed receipts (SDK)", "resource cleanup"]
     for planner in ("graph", "cell", "mesh"):

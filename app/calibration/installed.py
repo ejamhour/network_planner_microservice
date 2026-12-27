@@ -40,8 +40,8 @@ def _predict_missing(model, edge, nodes, positions, antennas, features):
         node = nodes[edge[end]]
         site = node["site_id"]
         request[side] = positions[site]
-        request[side + "_ha"] = node["mount_height_m"]
-        record[side] = dict(name=site, pos=positions[site], ant_height=node["mount_height_m"],
+        request[side + "_ha"] = node.get("height_agl_m", node["mount_height_m"])
+        record[side] = dict(name=site, pos=positions[site], ant_height=node.get("height_agl_m", node["mount_height_m"]),
                             pw=node["tx_power_dbm"], ant_gain=antennas[node["antenna_id"]]["gain_dbi"])
     matches = features.get(request_key("local", request)[1:], [])
     if len(matches) != 1:

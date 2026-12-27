@@ -218,7 +218,21 @@ def _instantiate_sites(
             "y": _optional_float(row.get("y")),
         }
 
+        if not _is_blank(row.get("terrain_elevation_m")):
+            base = float(row["terrain_elevation_m"])
+            if not isfinite(base):
+                raise ValueError(f"Site {site_id}: terrain_elevation_m must be finite")
+            site["terrain_elevation_m"] = base
+
+        if not _is_blank(row.get("platform_height_m")):
+            platform = float(row["platform_height_m"])
+            if not isfinite(platform) or platform < 0:
+                raise ValueError(f"Site {site_id}: platform_height_m must be finite and nonnegative")
+            site["platform_height_m"] = platform
+
         known_site_keys = {
+            "platform_height_m",
+            "terrain_elevation_m",
             "site_id",
             "position_id",
             "id",

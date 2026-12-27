@@ -19,6 +19,11 @@ def identity(graph, src, dst):
         spec = spec.get('spec', spec.get('formula'))
     if spec is None:
         return None
+    # Without both bases, gain may depend on a signed angle in raw Features.
+    # A geometry-only identity cannot certify that cost.
+    if (any(graph.antenna_catalog[n.extra['antenna_id']].model_id for n in (a, b))
+            and any(graph.nodes[n.extra['site_id']].site.terrain_elevation_m is None for n in (a, b))):
+        return None
     terminals = []
     for node in (a, b):
         extra = node.extra

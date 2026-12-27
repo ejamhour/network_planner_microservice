@@ -76,7 +76,8 @@ def config_table(planner, kind: str = "nodes"):
                         "antenna_azimuth_deg": antenna.azimuth_deg,
                         "antenna_downtilt_deg": antenna.downtilt_deg,
                         "antenna_beamwidth_deg": antenna.beamwidth_deg,
-                        "antenna_shadow_azimuth_deg": antenna.shadow_azimuth_deg,
+                        "antenna_shadow_opposite": antenna.shadow_opposite,
+                        "antenna_shadow_azimuth_deg": antenna.effective_shadow_azimuth_deg,
                         "antenna_shadow_width_deg": antenna.shadow_width_deg,
                         "antenna_shadow_loss_db": antenna.shadow_loss_db,
                     }

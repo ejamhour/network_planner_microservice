@@ -284,6 +284,18 @@ def _build_candidate_edge_planner(
     raise ValueError(f"Unsupported planner: {body.planner}")
 
 
+def metric_geo(runtime, cache, body):
+    return CachedGeo(
+        runtime, cache if cache is not None else FeatureCache(),
+        cache_name=getattr(body, "feature_cache_name", None),
+        feature_group=getattr(body, "feature_group", "full"),
+        base_url=_geo_base_url(body.geo_base_url),
+        user_prefix=body.geo_user_prefix,
+        pool_size=body.geo_pool_size,
+        timeout=body.geo_timeout,
+    )
+
+
 async def _compute_or_assign_metrics(
     planner: GraphPlanner,
     body: MetricComputeBody,
@@ -304,15 +316,7 @@ async def _compute_or_assign_metrics(
             "Reusable runtime is required when edge_metrics are not supplied"
         )
 
-    geo = CachedGeo(
-        runtime, cache if cache is not None else FeatureCache(),
-        cache_name=getattr(body, "feature_cache_name", None),
-        feature_group=getattr(body, "feature_group", "full"),
-        base_url=_geo_base_url(body.geo_base_url),
-        user_prefix=body.geo_user_prefix,
-        pool_size=body.geo_pool_size,
-        timeout=body.geo_timeout,
-    )
+    geo = metric_geo(runtime, cache, body)
     if reusable_metrics is not None:
         if body.batch_size is None or body.batch_offset == 0:
             planner.edge_metrics = {}

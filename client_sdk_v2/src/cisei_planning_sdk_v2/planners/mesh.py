@@ -11,6 +11,8 @@ from ..output_delivery import OutputDeliveryError
 class MeshPlanning(common.PlanningOperations):
     kind = "mesh"
 
+    extract_features = common.extract_features
+    prepare_metric_inputs = common.prepare_metric_inputs
     compute_metrics = common.compute_metrics
     get_metrics = common.get_metrics
     solve = common.solve

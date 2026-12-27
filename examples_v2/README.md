@@ -99,3 +99,16 @@ the panel's own viewers after an action and mark dependent outputs outdated.
 Widgets require a live kernel; previously displayed results in another notebook
 do not refresh automatically. This model applies to future examples; existing
 examples are retained until explicitly migrated.
+
+## Example 5.1 · AGU-S antenna orientation
+
+Use matching SDK2 and Network builds with ordered placement support. Choose one presentation of the same project.
+
+- [Step-by-step notebook](notebooks/v2_example_5_1_agu_orientacao_cells.ipynb) — run individual SDK calls and inspect the proposal before each application.
+- [Panel notebook](notebooks/v2_example_5_1_agu_orientacao_panel.ipynb) — use the buttons and tabs for the same study.
+
+Close one session before switching. Start with no numbered layers to reproduce the study. Level 0 uses the original inputs. Layer 001 adjusts Yagi pointing and 002 adjusts omni shadows. Keep both files to revisit the comparison without repeating the proposals. Move them out of `outputs/` before starting a fresh run.
+
+## Example 5.2 — AGU-S equipment replacement
+
+[Step-by-step notebook](notebooks/v2_example_5_2_agu_substituicoes.ipynb) · SDK2 0.1.13. Finish Example 5.1 and keep its numbered placements. The [POP recipe](data/v2_example_5_2_agu/pop.toml) creates two independent sectors. The [B2B recipe](data/v2_example_5_2_agu/b2b.toml) derives a second project with dedicated Yagis for two weak links. The notebook compares live gains and costs with fixed RSSI references.

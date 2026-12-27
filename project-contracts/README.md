@@ -48,8 +48,8 @@ The [TOML reference](scenario.reference.toml) uses the implemented top-level
 project-relative paths. Each declared file must exist, and the service
 determines which roles the selected operation requires. Compiler roles currently
 are `nodes`, `antenna_placements`, `poles`, `attached_equipment` and `metrics`.
-Custom antenna libraries are embedded under `antenna_library` in the scenario;
-there is no `[files].antenna_library` compiler role. Legacy `source` declarations
+Use `[files].antenna_library` for a custom YAML or JSON file, or define
+the library inline under `antenna_library`. Legacy `source` declarations
 remain supported by the builder, but SDK v2 selects companion uploads from
 `[files]`. Do not declare the same role using both forms.
 

@@ -213,3 +213,41 @@ def test_corrupt_checkpoint_blocks_activation_without_publishing_runtime(feature
     report = project.activate()
     assert not report["valid"] and report["issues"][0]["code"] == "invalid_feature_checkpoint"
     assert runtime.active_project is None and not runtime.planning_scenarios
+
+
+def test_separate_feature_and_input_stages(featured_project):
+    _, _, runtime, project = featured_project
+    calls = []
+
+    class Geo:
+        async def get_features(self, *args, **kwargs):
+            calls.append(args)
+            return {"dist_m": 42.0}
+
+    async def pool(**kwargs):
+        return Geo()
+
+    runtime.get_geo_pool = pool
+    opts = dict(geo_base_url="http://features.test", bidirectional=True, assume_symmetric_features=True)
+    graph = project.graph
+    raw = graph.extract_features(**opts)
+    assert raw["valid"] and calls
+    assert all("tx" not in row for row in raw["records"])
+    count = len(calls)
+    preview = graph.prepare_metric_inputs(**opts)
+    assert preview["valid"] and preview["complete"]
+    assert not graph.get_metrics()["valid"]
+    planner = runtime.planning_planners[project.project_id]
+    assert not planner.edge_metrics
+    first = graph.prepare_metric_inputs(batch_size=1, **opts)
+    assert first["records"] == preview["records"][:1]
+    assert graph.compute_metrics(**opts)["complete"]
+    for row in preview["records"]:
+        key = row.pop("src"), row.pop("dst")
+        assert row == planner.edge_features[key]
+        if row.get("kind") != "internal":
+            assert row["tx"]["ant_gain"] == row["reverse"]["rx"]["ant_gain"]
+            assert planner.edge_metrics[key] == 42.0
+    assert len(calls) == count
+    assert graph.prepare_metric_inputs(**opts)["valid"]
+    assert graph.get_metrics()["valid"]

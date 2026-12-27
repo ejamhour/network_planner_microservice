@@ -105,8 +105,12 @@ def test_unknown_interface_and_missing_or_external_file_fail(tmp_path):
     with pytest.raises(ValueError,match='inside the project'):load_scenario_bundle(path)
 
 
-def test_rf_evaluation_uses_instance_gain_and_height(tmp_path):
+@pytest.mark.parametrize("platform", [0, 30])
+def test_rf_evaluation_uses_instance_gain_and_height(tmp_path, platform):
     path=project(tmp_path)
+    csv = tmp_path / "nodes.csv"
+    csv.write_text("site_id,device_profile,lat,lon,mount_height_m,connected,platform_height_m\n"
+                   f"a,dual,-26,-49,7,true,{platform}\nb,dual,-26.001,-49,8,false,\n")
     placements(path,{'a:d0:i0':{'antenna_id':'sector','azimuth_deg':180,'mount_height_m':14}})
     planner=planner_from(load_scenario_bundle(path))
     calls=[]
@@ -119,7 +123,8 @@ def test_rf_evaluation_uses_instance_gain_and_height(tmp_path):
     contexts=[]
     planner.metric_functions_by_tech['mesh']=lambda c: contexts.append(c) or 1
     asyncio.run(planner.compute_edge_metrics(Geo()))
-    assert calls[0]['tx_ha']==14 and calls[0]['rx_ha']==8
+    assert calls[0]['tx_ha'] == platform + 14 and calls[0]['rx_ha'] == 8
+    assert contexts[0]['tx']['ant_height'] == platform + 14
     assert contexts[0]['tx']['ant_gain']==12
     assert contexts[0]['rx']['ant_gain']==3
 
@@ -163,3 +168,84 @@ def test_derived_project_preserves_and_tracks_placements(tmp_path):
     derived.prepare(overwrite=True)
     assert not (derived.path/'antenna_placements.toml').exists()
     assert load_scenario_bundle(derived.scenario_path)['sites'][0]['interfaces'][0]['antenna_id']=='omni'
+
+
+def test_site_base_elevations_and_independent_mounts(tmp_path, monkeypatch):
+    path = project(tmp_path)
+    csv = tmp_path / "nodes.csv"
+    csv.write_text("site_id,device_profile,lat,lon,mount_height_m,terrain_elevation_m,platform_height_m\n"
+                   "a,dual,-26,-49,7,850,30\nb,dual,-26.001,-49,8,950,\n")
+    placements(path, {"a:d0:i0": {"mount_height_m": 14}})
+    config = load_scenario_bundle(path)
+    planner = planner_from(config)
+    a, other, b = planner.rpl_nodes[:3]
+    antenna = planner.antenna_catalog["omni"]
+    antenna.model_id = "pattern"
+    calls = []
+    def capture(model, **kw):
+        calls.append((kw["src_height_m"], kw["dst_height_m"]))
+        return 0.
+    monkeypatch.setattr(planner.antenna_planner, "link_gain_dbi", capture)
+    planner._link_antenna_gain(a, b, antenna)
+    planner._link_antenna_gain(other, b, antenna)
+    planner._link_antenna_gain(b, a, antenna)
+    assert calls == [(894, 958), (887, 958), (958, 894)]
+    assert a.extra["mount_height_m"] == 14
+    assert a.extra["height_agl_m"] == 44
+    assert other.extra["height_agl_m"] == 37
+    assert planner._rpl_node_records([a])[0]["terrain_elevation_m"] == 850
+    scenario = PlanningScenario.from_config_dict(config)
+    assert scenario.to_instance_records()[0]["terrain_elevation_m"] == 850
+    assert scenario.to_instance_records()[0]["platform_height_m"] == 30
+
+
+def test_missing_base_samples_are_batched_and_reused(tmp_path):
+    path = project(tmp_path)
+    csv = tmp_path / "nodes.csv"
+    csv.write_text("site_id,device_profile,lat,lon,mount_height_m,terrain_elevation_m\n"
+                   "a,dual,-26,-49,7,0\nb,dual,-26.001,-49,8,\nc,dual,-26.001,-49,10,\n")
+    planner = planner_from(load_scenario_bundle(path))
+    calls = []
+    class Geo:
+        async def point_samples(self, points, **kwargs):
+            calls.append(points)
+            return [-3]
+    for _ in range(2):
+        asyncio.run(planner.prepare_terrain_elevations(Geo()))
+    assert calls == [[(-26.001, -49)]]
+    assert [planner.nodes[k].site.terrain_elevation_m for k in "abc"] == [0, -3, -3]
+
+
+def test_cached_elevation_angle_reverses_without_sampling(tmp_path, monkeypatch):
+    from math import radians
+    planner = planner_from(load_scenario_bundle(project(tmp_path)))
+    a, _, b = planner.rpl_nodes[:3]
+    planner.antenna_catalog["omni"].model_id = "pattern"
+    monkeypatch.setattr(planner.antenna_planner, "link_gain_dbi",
+                        lambda model, **kw: kw["elevation_deg"])
+    features = {"tx_rx_elevation_angle_rad": radians(5)}
+    forward = planner._metric_record(a, b, features)
+    reverse = planner._metric_record(b, a, features, reversed_features=True)
+    assert [forward[k]["ant_gain"] for k in ("tx", "rx")] == pytest.approx([5, -5])
+    assert [reverse[k]["ant_gain"] for k in ("tx", "rx")] == pytest.approx([-5, 5])
+
+
+def test_invalid_base_elevation_is_rejected(tmp_path):
+    path = project(tmp_path)
+    (tmp_path / "nodes.csv").write_text(
+        "site_id,device_profile,lat,lon,mount_height_m,terrain_elevation_m\n"
+        "a,dual,-26,-49,7,infinity\nb,dual,-26.001,-49,8,10\n")
+    with pytest.raises(ValueError):
+        load_scenario_bundle(path)
+
+
+def test_colocated_devices_have_independent_platforms(tmp_path):
+    path = project(tmp_path)
+    (tmp_path / "nodes.csv").write_text(
+        "site_id,device_profile,lat,lon,terrain_elevation_m,platform_height_m,mount_height_m\n"
+        "a,dual,-26,-49,850,0,7\nb,dual,-26,-49,850,30,2\n")
+    planner = planner_from(load_scenario_bundle(path))
+    a, _, b = planner.rpl_nodes[:3]
+    assert a.pos_utm == b.pos_utm
+    assert a.extra["device_id"] != b.extra["device_id"]
+    assert [a.extra["height_agl_m"], b.extra["height_agl_m"]] == [7, 32]

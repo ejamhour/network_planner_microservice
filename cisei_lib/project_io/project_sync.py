@@ -17,6 +17,7 @@ from zipfile import BadZipFile, ZIP_STORED, ZipFile
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .mesh_state import MeshStateConflict
+from .placement_layers import LEGACY, PREFIX, layer_name, layer_number, layer_paths
 
 MANIFEST_NAME = ".sync-manifest.json"
 CHUNK_SIZE = 1024 * 1024
@@ -39,6 +40,7 @@ class SyncManifest(BaseModel):
     project_path: str
     scenario_file: str
     files: list[SyncFile]
+    placement_layers: list[SyncFile] | None = None
 
 
 def sync_archive(store, project_id, recovery_token, archive_path):
@@ -73,7 +75,16 @@ def _stage_archive(store, archive, identity, workspace, staging):
     manifest = SyncManifest.model_validate_json(archive.read(MANIFEST_NAME))
     if manifest.project_path != identity["project_path"]:
         raise SyncInputError("Upload belongs to a different project directory")
-    inventory = [entry.path for entry in manifest.files]
+    layers = manifest.placement_layers or []
+    project_prefix = manifest.project_path + "/"
+    for entry in layers:
+        if not entry.path.startswith(project_prefix):
+            raise SyncInputError("Placement layer outside project")
+        layer_number(entry.path[len(project_prefix):])
+    if any(e.path.casefold().startswith((project_prefix + PREFIX).casefold()) for e in manifest.files):
+        raise SyncInputError("Declare numbered overrides in placement_layers")
+    entries = manifest.files + layers
+    inventory = [entry.path for entry in entries]
     if len(set(inventory)) != len(inventory) or set(names) != {MANIFEST_NAME, *inventory}:
         raise SyncInputError("Archive files must match the manifest exactly")
     scenario = store._relative_path(manifest.scenario_file)
@@ -81,7 +92,7 @@ def _stage_archive(store, archive, identity, workspace, staging):
         raise SyncInputError("The project scenario must be included in the upload")
     destinations = []
     seen = set()
-    for entry in manifest.files:
+    for entry in entries:
         try:
             relative = store._relative_path(entry.path)
         except ValueError as exc:
@@ -130,6 +141,32 @@ def _commit_batch(directory, workspace, staging, manifest, destinations):
         connection.execute("CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         state = dict(connection.execute("SELECT key, value FROM state"))
         report_files = []
+        layer_names = {e.path for e in manifest.placement_layers or []}
+        deleted = []
+        if manifest.placement_layers is not None:
+            folder = workspace / manifest.project_path
+            if folder.resolve() != folder or not folder.is_relative_to(workspace):
+                raise SyncInputError("Invalid layer directory")
+            legacy = folder / LEGACY
+            if legacy.exists():
+                first = (PurePosixPath(manifest.project_path) / layer_name(1)).as_posix()
+                if legacy.resolve() != legacy or not legacy.is_file() or not any(
+                        entry.path == first and entry.sha256 == sha256(legacy.read_bytes()).hexdigest()
+                        for entry in manifest.placement_layers):
+                    raise SyncInputError("Server legacy placements differ from layer 001. Preserve both before migration.")
+                backup = staging / "backup" / LEGACY
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(legacy, backup)
+                applied.append((legacy, backup))
+                deleted.append(legacy.relative_to(workspace).as_posix())
+            for path in layer_paths(folder).values():
+                name = path.relative_to(workspace).as_posix()
+                if name not in layer_names:
+                    backup = staging / "backup" / name
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(path, backup)
+                    applied.append((path, backup))
+                    deleted.append(name)
         for entry, target, staged in destinations:
             # Recheck under the commit lock before touching a workspace path.
             if not target.resolve().is_relative_to(workspace) or target.resolve() != target:
@@ -153,21 +190,22 @@ def _commit_batch(directory, workspace, staging, manifest, destinations):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(staged, target)
                 applied.append((target, backup if present else None))
-            connection.execute("INSERT OR REPLACE INTO inputs VALUES (?, ?, ?)",
+            if entry.path not in layer_names:
+                connection.execute("INSERT OR REPLACE INTO inputs VALUES (?, ?, ?)",
                                (entry.path, entry.sha256, entry.size))
             report_files.append({"path": entry.path, "size": entry.size, "sha256": entry.sha256, "action": action})
         all_inputs = list(connection.execute("SELECT path, sha256, size FROM inputs ORDER BY path"))
         fingerprint = sha256(json.dumps({"scenario_file": manifest.scenario_file, "files": all_inputs}, separators=(",", ":")).encode()).hexdigest()
-        changed = fingerprint != state.get("input_hash") or any(row["action"] != "unchanged" for row in report_files)
+        changed = bool(deleted) or fingerprint != state.get("input_hash") or any(row["action"] != "unchanged" for row in report_files)
         revision = int(state.get("input_revision", "0")) + int(changed)
         for key, value in {"input_hash": fingerprint, "input_revision": str(revision),
                            "scenario_file": manifest.scenario_file}.items():
             connection.execute("INSERT OR REPLACE INTO state VALUES (?, ?)", (key, value))
         connection.commit()
         return {"project_id": directory.name, "input_revision": revision, "input_hash": fingerprint,
-                "inputs_changed": changed, "files": report_files}
+                "inputs_changed": changed, "files": report_files, "removed_layers": deleted}
     except BaseException:
-        # Restore files if a commit/write fails. Files not mentioned by sync are never removed.
+        # Restore files if a commit/write fails. Include deletions from an explicit layer inventory.
         for target, backup in reversed(applied):
             if not target.resolve().is_relative_to(workspace):
                 raise SyncInputError("Cannot roll back a destination outside the workspace")

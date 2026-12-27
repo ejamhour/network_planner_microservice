@@ -2,6 +2,10 @@
 import requests
 
 
+class StaleAntennaProposal(ValueError):
+    """The server rejected an antenna preview after the project changed."""
+
+
 class PathEvaluationUnavailable(ValueError):
     """A read-only path report requires a saved evaluation first."""
 

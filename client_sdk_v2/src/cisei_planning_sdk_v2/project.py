@@ -128,7 +128,7 @@ class Project:
         return _checked(self._outputs.request("post", "build", artifact_operation=True), raise_on_error)
 
     def activate(self, *, debug=None, raise_on_error=False):
-        """Load saved state; optional diagnostics inherit context.debug."""
+        """Load the latest build, reusing the active project only while its compilation is current."""
         from .context import context_for
         debug = context_for(self).debug if debug is None else debug
         options = {'params': {'debug': 'true'}} if debug else {}
@@ -146,24 +146,24 @@ class Project:
         """Static Graph planning interface; accessing it performs no API call."""
         return GraphPlanning(self)
 
-    def export_placements(self):
-        """Export and automatically save placements; expose local text for callers."""
-        report = self._outputs.request("post", "antenna_placements/export", worker=True,
-                                       artifact_operation=True)
-        if report["valid"]:
-            from .output_delivery import _destination
-            report = {**report, "content": _destination(self.path, report["file"]).read_text(encoding="utf-8")}
-        return report
+    def update_placement_source(self, content):
+        """Write accepted TOML locally, preserving the first original in backups/."""
+        from .placement_files import change_source
+        return change_source(self, content)
 
-    def save_placements(self, path=None):
-        """Save the server-produced placement TOML locally; never rewrite inputs implicitly."""
-        from .artifacts import copy_artifact
-        report = self.export_placements()
-        if report["valid"]:
-            source = self.path / report["file"]
-            saved = source if path is None else copy_artifact(source, path)
-            report = {**report, "local_path": str(saved)}
-        return report
+    def restore_placement_source(self):
+        """Restore the original local placement file without consuming its backup."""
+        from .placement_files import change_source
+        return change_source(self, restore=True)
+
+    def preview_placements(self):
+        """Request the current merged placement TOML without modifying files."""
+        return self._outputs.request("post", "antenna_placements/consolidate", worker=True)
+
+    def consolidate_placements(self):
+        """Back up and promote all synchronized layers, rebuild and verify."""
+        from .placement_layers import consolidate
+        return consolidate(self)
 
     @cached_property
     def cell(self):
@@ -178,6 +178,15 @@ class Project:
 
 def _checked(report, raise_on_error):
     if raise_on_error and report.get("valid") is False:
+        from .errors import StaleAntennaProposal
+        for issue in report.get("issues", []):
+            code = issue.get("code")
+            if code in ("stale_directional_proposal", "stale_omni_proposal"):
+                family = "directional" if code == "stale_directional_proposal" else "omni"
+                raise StaleAntennaProposal(
+                    f"The project changed. Run tune_{family}_antennas() again "
+                    "and review the new proposal before applying it."
+                )
         raise ValueError("; ".join(i.get("message", str(i)) for i in report.get("issues", []))
                          or "Project operation failed")
     return report

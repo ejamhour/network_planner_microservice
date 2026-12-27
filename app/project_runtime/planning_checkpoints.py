@@ -16,15 +16,12 @@ from cisei_lib.planners import GraphPlanner, CellPlanner, PlanningScenario
 from cisei_lib.planners.graph.geo_rpl_agnostic import GeoRPL
 from cisei_lib.planners.mesh.mesh_planner import MeshPlanner
 from cisei_lib.project_io.mesh_inputs import prepare_mesh_inputs
-from cisei_lib.project_io.operation_outputs import OutputIsInput
 from cisei_lib.project_io.output_files import (file_identity, read_published_json,
     write_json_output, verified_published_file, restore_published_file)
-from cisei_lib.project_io.placements import save_placements
 from cisei_lib.project_io.compiled_scenario import read_project_equipment
 
 CHECKPOINT = "outputs/planning/checkpoint.json"
 MESH_REPORT = "outputs/mesh_preparation.json"
-PLACEMENTS = "outputs/antenna_placements.toml"
 
 
 def project_equipment(runtime, outputs):
@@ -113,7 +110,7 @@ def prepare_planning_artifacts(runtime, outputs, inputs, *, proposal=None, new_c
             return [], [], []
         dependencies.append(reference)
         dependencies.extend(item for item in compiled["outputs"]["files"] + compiled["outputs"].get("requires", [])
-                            if item["role"] == "applied_placements")
+                            if item["role"] == "placement_layer")
     else:
         compiled_hash = file_identity(outputs.folder / "compiled_scenario.json")[1]
         files.append(("compiled_scenario.json", "compiled_scenario", "application/json"))
@@ -153,17 +150,10 @@ def prepare_planning_artifacts(runtime, outputs, inputs, *, proposal=None, new_c
         files.append((MESH_REPORT, "mesh_preparation", "application/json"))
     if state is not None and state.solution_hash is not None:
         files.append(("result.json", "result", "application/json"))
-    placements = PLACEMENTS
-    try:
-        outputs.destination(placements)
-    except OutputIsInput:
-        placements = "outputs/planning/antenna_placements.toml"
-    document["placements_file"] = placements
-    files.extend([(CHECKPOINT, "planning_checkpoint", "application/json"), (placements, "placements", "application/toml")])
+    files.append((CHECKPOINT, "planning_checkpoint", "application/json"))
     destinations = {name: outputs.destination(name) for name, _, _ in files}
     if mesh_result is not None:
         write_json_output(destinations[MESH_REPORT], mesh_result)
-    save_placements(graph.scenario, destinations[placements])
     write_json_output(destinations[CHECKPOINT], document)
     return files, dependencies, keys
 
@@ -291,6 +281,13 @@ def restore_planning(runtime_inputs, outputs, store, identity, base_scenario, co
             verified_published_file(outputs, descriptor)
     graph = _restore_graph(document)
     kind = document["planner"]
+    if kind == "graph":
+        # Checkpoints omit scenario edges and store runtime candidates separately.
+        # Orientation uses the installed topology from the matching compilation.
+        graph.scenario.candidate_edges = list(base_scenario.candidate_edges)
+        graph.scenario.candidate_edge_attrs = {
+            edge: dict(attrs) for edge, attrs in base_scenario.candidate_edge_attrs.items()
+        }
     if kind not in {"graph", "cell", "mesh"}:
         raise ValueError("Invalid checkpoint planner")
     options = document["candidate_options"]

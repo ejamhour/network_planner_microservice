@@ -6,6 +6,7 @@ metric compilation, and planner-specific rule semantics belong to later stages.
 from math import isfinite, isnan
 
 from pydantic import ValidationError
+from cisei_lib.planners.shared.planner_classes import validate_feeder_loss
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 from cisei_lib.planners.mesh.options import MeshNetworkOptions
@@ -16,11 +17,12 @@ from cisei_lib.planners.shared.input_values import parse_max_links, connectivity
 from cisei_lib.planners.shared.antenna_planner import antenna_library_issues
 
 from .diagnostics import ProjectIssue
+from .placements.syntax import shadow_direction_issue
 
 INTERFACE_REQUIRED = ("tech", "freq_mhz", "tx_power_dbm", "antenna_id")
 NUMERIC = {"freq_mhz", "tx_power_dbm", "gain_dbi", "azimuth_deg", "downtilt_deg",
            "beamwidth_deg", "shadow_azimuth_deg", "shadow_width_deg", "shadow_loss_db",
-           "mount_height_m", "lat", "lon", "x", "y", "rank"}
+           "terrain_elevation_m", "platform_height_m", "mount_height_m", "lat", "lon", "x", "y", "rank"}
 STRINGS = {"site_id", "device_id", "interface_id", "tech", "antenna_id", "model_id",
            "kind", "medium", "working_crs", "src", "dst", "profile_column", "source"}
 FLAGS = {"connected", "can_route", "can_relay", "auto_tune"}
@@ -52,6 +54,11 @@ def scenario_syntax_issues(config):
             if key in STRINGS:
                 if not isinstance(item, str) or not item.strip():
                     issue(field, "Expected a nonempty string", "invalid_type")
+            elif key == "feeder_loss_db":
+                try:
+                    validate_feeder_loss(item)
+                except ValueError as exc:
+                    issue(field, str(exc))
             elif key == "max_links":
                 try:
                     parse_max_links(item)
@@ -112,6 +119,8 @@ def scenario_syntax_issues(config):
             required = INTERFACE_REQUIRED if name == "interfaces" else ("interfaces",) if name == "devices" else ()
             if not fields(entry, path, required):
                 continue
+            if name == "antennas" and (message := shadow_direction_issue(entry)):
+                issue(path + ".shadow_opposite", message)
             if name == "devices" and "interfaces" in entry:
                 refs = entry["interfaces"]
                 if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or not ref.strip() for ref in refs):

@@ -128,7 +128,7 @@ def test_restore_solved_graph_after_server_deletion(runtime_session, tmp_path, m
     monkeypatch.setattr(GraphPlanner, "run_rpl", forbidden)
     report = restored.restore()
     assert report["valid"], report
-    assert all(report["restored"][key] for key in ("compiled", "features", "planning", "result", "placements"))
+    assert all(report["restored"][key] for key in ("compiled", "features", "planning", "result"))
     assert restored.project_id != old_id
     status = restored.status()
     assert status["scope"] == "storage" and restored._client.user_id is None
@@ -318,3 +318,36 @@ def test_saved_result_remains_retrievable_when_current_checkpoint_is_partial(run
     assert restored.graph.get_result()["valid"]
     assert restored.activate()["checkpoint_restored"]
     assert restored.graph.get_solution()["issues"][0]["code"] == "solution_missing"
+
+
+def test_legacy_example_one_restores_after_migration(runtime_session, tmp_path):
+    _, api, _ = runtime_session
+    sdk = sdk_for(tmp_path / "client", api)
+    name = "v2_example_1_lte_planning"
+    folder = sdk.workspace / "projects" / name
+    root = Path(__file__).resolve().parents[1]
+    relative = "examples_v2/projects/" + name
+    git = ["git", "-c", f"safe.directory={root}"]
+    paths = subprocess.check_output(git + ["ls-files", "-z", "--", relative], cwd=root)
+    for path in filter(None, paths.decode().split("\0")):
+        dest = folder / Path(path).relative_to(relative)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(subprocess.check_output(git + ["show", ":" + path], cwd=root))
+    legacy = folder / "outputs/applied_antenna_placements.toml"
+    original = legacy.read_bytes()
+    project = sdk.open_project(folder)
+    with pytest.warns(UserWarning, match="Migrated legacy"):
+        project.sync()
+    assert not legacy.exists()
+    assert (folder / "outputs/antenna_placements_001.toml").read_bytes() == original
+    assert next(folder.glob("backups/*/outputs/applied_antenna_placements.toml")).read_bytes() == original
+    project.sync()
+    restored = project.restore(if_available=True)["restored"]
+    assert all(restored[k] for k in ("features", "compiled", "planning", "result"))
+    assert project.build(if_needed=True)["skipped"]
+    assert project.activate()["valid"]
+    assert project.cell.get_solution()["valid"]
+    reset = project.cell.remove_sector_orientations()
+    assert reset["valid"] and reset["removed"]
+    assert (Path(reset["backup"]) / "outputs/antenna_placements_001.toml").read_bytes() == original
+    assert not project.preview_placements()["placement_layers"]

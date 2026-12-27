@@ -57,11 +57,24 @@ def sync_project(project, *, files=None):
         source = Path(os.path.abspath(scenario.parent / name))
         source = _checked_source(source, client.workspace)
         selected[source.relative_to(client.workspace).as_posix()] = source
-    manifest = {"version": 1, "project_path": project.project_path,
+    from .placement_layers import layer_files, migrate_legacy
+    legacy = project.path / "outputs/applied_antenna_placements.toml"
+    if legacy in selected.values():
+        raise ValueError("A declared input cannot also be a legacy placement override")
+    backup = None
+    if legacy.exists():
+        with project._outputs._call_lock():
+            backup = migrate_legacy(project.path)
+    if backup:
+        warnings.warn(f"Migrated legacy placements to layer 001. Original saved in {backup}", stacklevel=2)
+    layers = {p.relative_to(client.workspace).as_posix(): p for p in layer_files(project.path)}
+    if selected.keys() & layers.keys():
+        raise ValueError("Working layers cannot be permanent inputs")
+    manifest = {"placement_layers": [], "version": 1, "project_path": project.project_path,
                 "scenario_file": scenario.relative_to(client.workspace).as_posix(), "files": []}
     with TemporaryFile(mode="w+b") as payload:
         with ZipFile(payload, mode="w", compression=ZIP_STORED, allowZip64=True) as archive:
-            for relative, source in sorted(selected.items()):
+            for relative, source in sorted((selected | layers).items()):
                 digest = sha256()
                 size = 0
                 with archive.open(relative, "w", force_zip64=True) as destination:
@@ -75,7 +88,7 @@ def sync_project(project, *, files=None):
                                 destination.write(chunk)
                                 digest.update(chunk)
                                 size += len(chunk)
-                manifest["files"].append({"path": relative, "size": size, "sha256": digest.hexdigest()})
+                manifest["placement_layers" if relative in layers else "files"].append({"path": relative, "size": size, "sha256": digest.hexdigest()})
             archive.writestr(SYNC_MANIFEST_NAME, json.dumps(manifest))
         # Record ownership before dispatch; even a lost sync response must not
         # allow generated outputs to overwrite the uploaded source files.
@@ -89,6 +102,13 @@ def sync_project(project, *, files=None):
             headers={"X-Project-Token": project._recovery_token, "Content-Type": "application/zip"},
             data=payload, allow_redirects=False,
         )["data"]
+    # A removed number can be allocated again after a successful explicit sync.
+    with project._outputs._journal() as journal:
+        for (name,) in journal.execute(
+                "SELECT path FROM files WHERE project=? AND path GLOB 'outputs/antenna_placements_[0-9]*.toml'",
+                (project.project_id,)).fetchall():
+            if f"{project.project_path}/{name}" not in layers:
+                journal.execute("DELETE FROM files WHERE project=? AND path=?", (project.project_id, name))
     project.sync_report = report
     return report
 
@@ -131,7 +151,15 @@ def backup_generated_outputs(folder):
         raise ValueError("Invalid generated-output backup path")
     backup.mkdir(parents=True)
     for source in sources:
-        source.rename(backup / source.name)
+        if source.name == "outputs":
+            from .placement_layers import layer_files
+            keep = set(layer_files(folder))
+            (backup / source.name).mkdir()
+            for child in source.iterdir():
+                if child not in keep:
+                    child.rename(backup / source.name / child.name)
+        else:
+            source.rename(backup / source.name)
     print(f"Previous generated outputs preserved in {backup}", flush=True)
 
 
@@ -220,9 +248,9 @@ def restore_project(project, *, source_project_id=None, archive=None):
                 extras[item["path"]] = {"file": item, "input_hash": proposal_inventory["input_hash"], "input_revision": proposal_inventory["input_revision"]}
     for group, inventory in groups.items():
         for item in inventory["files"] + inventory.get("requires", []):
-            if (group == "compiled" and item["role"] in {"compiled_scenario", "applied_placements"}
+            if (group == "compiled" and item["role"] in {"compiled_scenario", "placement_layer"}
                     or group == "features" and item["role"] in {"feature_cache", "feature_cache_index"}
-                    or group == "planning" and item["role"] not in {"compiled_scenario", "feature_cache", "feature_cache_index", "applied_placements"}):
+                    or group == "planning" and item["role"] not in {"compiled_scenario", "feature_cache", "feature_cache_index", "placement_layer"}):
                 names.add(item["path"])
     names.update(extras)
     objects = {}
@@ -268,6 +296,13 @@ def _portable_restore_inventory(project, source_project_id=None):
     inventory = document['inventory']
     if source_project_id is not None and inventory['project_id'] != source_project_id:
         raise ValueError('Portable restore inventory belongs to another source project')
+    # A legacy export was a derived view. It is not an input or a prerequisite
+    # for recovering a portable snapshot (including on CRLF checkouts).
+    for group in ("files", "requires"):
+        if group in inventory:
+            inventory[group] = [item for item in inventory[group]
+                                if not (item["role"] == "placements" and
+                                        item["path"] == "outputs/antenna_placements.toml")]
     verified = []
     seen = set()
     for item in inventory['files'] + inventory.get('requires', []):
@@ -275,6 +310,10 @@ def _portable_restore_inventory(project, source_project_id=None):
         if name.casefold() in seen:
             raise ValueError('Duplicate portable artifact path')
         seen.add(name.casefold())
+        # Editable layers are already synchronized. Their current inventory is
+        # checked against the saved compilation by the server.
+        if item["role"] in {"placement_layer", "applied_placements"}:
+            continue
         source = _destination(project.path, name)
         if not source.is_file() or _digest(source) != (item['size'], item['sha256']):
             raise SavedArtifactsUnavailable(f'Portable saved artifact is missing or changed: {name}')

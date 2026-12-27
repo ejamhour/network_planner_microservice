@@ -118,9 +118,15 @@ class MeshLinkPlanner(LinkPlanner):
                 raise ValueError('Mesh search requires distinct site coordinates')
             self.position_nodes[pos] = node
             if site_id not in (src_site, dst_site):
-                self.add_pole(Pole(site_id, *pos, ant_h=node.extra['mount_height_m']))
+                self.add_pole(Pole(site_id, *pos, ant_h=node.extra['height_agl_m'],
+                                   elevation=site.site.terrain_elevation_m))
             else:
-                self.add_node(PlannerNode(site_id, *pos, ant_h=node.extra['mount_height_m']))
+                self.add_node(PlannerNode(site_id, *pos, ant_h=node.extra['height_agl_m']))
+
+    async def _populate_pole_elevations(self, poles):
+        ids = poles["pole_id"].tolist()
+        await self.input_graph.prepare_terrain_elevations(self.geo, ids)
+        poles["elevation"] = [self.input_graph.nodes[key].site.terrain_elevation_m for key in ids]
 
     @staticmethod
     def is_candidate(site_node):
@@ -135,6 +141,9 @@ class MeshLinkPlanner(LinkPlanner):
             if site_id not in site_ids:
                 continue
             node = self.resolved[site_id]
+            base = self.input_graph.nodes[site_id].site.terrain_elevation_m
+            if base is not None:
+                site['terrain_elevation_m'] = base
             site['interfaces'] = [i for i in site['interfaces'] if i['interface_id'] == node.node_id]
             site['devices'] = [d for d in site['devices'] if d['device_id'] == node.extra['device_id']]
             selected.append(site)
@@ -157,11 +166,17 @@ class MeshLinkPlanner(LinkPlanner):
                 raise RuntimeError(f'Feature extraction failed for {tx.node_id} -> {rx.node_id} '
                                    f'(tx={tx_pos}, rx={rx_pos}): {exc}') from exc
 
+        if (any(self.input_graph.antenna_catalog[n.extra['antenna_id']].model_id for n in (src, dst))
+                and any(self.input_graph.nodes[n.extra['site_id']].site.terrain_elevation_m is not None
+                        for n in (src, dst))):
+            await self.input_graph.prepare_terrain_elevations(
+                self.geo, [src.extra['site_id'], dst.extra['site_id']])
         raw = await extract(src, dst, src_pos, dst_pos, src_ha, dst_ha)
         reverse = raw if self.assume_symmetric_features else await extract(
             dst, src, dst_pos, src_pos, dst_ha, src_ha)
         values = [float(self.metric(self.input_graph._metric_record(src, dst, raw))),
-                  float(self.metric(self.input_graph._metric_record(dst, src, reverse)))]
+                  float(self.metric(self.input_graph._metric_record(
+                      dst, src, reverse, reversed_features=self.assume_symmetric_features)))]
         if any(not isfinite(v) or v < 1 for v in values):
             raise ValueError('Mesh search requires finite edge costs >= 1')
         evaluated = metric_reuse.record(self.input_graph, src.node_id, dst.node_id, max(values), symmetric=self.assume_symmetric_features, source=getattr(self.geo,'pool_options',{}).get('base_url'))

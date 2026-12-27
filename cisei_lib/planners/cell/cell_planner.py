@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from math import atan2, degrees, sqrt
+from math import atan2, degrees
 from typing import Any
 
 from cisei_lib.planners.shared.candidate_degree import select_degree_edges
@@ -244,28 +244,19 @@ class CellPlanner:
                 continue
 
             previous_rotation = self.sector_rotation_by_site.get(site_id, 0.0)
-            current_rotation = 0.0  # Profiles already contain applied azimuths.
-            current = self._rotation_score(
-                sectors,
-                clients,
-                current_rotation,
-                uncovered_weight=uncovered_weight,
-                imbalance_weight=imbalance_weight,
-            )
-
-            best = current
-            steps = int(360.0 / step_deg)
-            for index in range(steps):
-                rotation = (index * step_deg) % 360.0
-                candidate = self._rotation_score(
-                    sectors,
-                    clients,
-                    rotation,
-                    uncovered_weight=uncovered_weight,
-                    imbalance_weight=imbalance_weight,
-                )
-                if candidate["score"] < best["score"]:
-                    best = candidate
+            # All sector interfaces at this site share one projected origin.
+            antennas = [self.graph.antenna_catalog[n.extra["antenna_id"]] for n in sectors]
+            eligible = [[self.graph._compatible(n, c) for c in clients] for n in sectors]
+            bearings = [self._bearing_deg(sectors[0].pos_utm, client.pos_utm)
+                        if any(row[i] for row in eligible) else 0.0
+                        for i, client in enumerate(clients)]
+            result = self.graph.antenna_planner.suggest_sector_orientation(
+                bearings, azimuths_deg=[a.azimuth_deg for a in antennas],
+                beamwidths_deg=[a.beamwidth_deg for a in antennas],
+                tunable=[a.auto_tune for a in antennas], eligible=eligible,
+                step_deg=step_deg, uncovered_weight=uncovered_weight,
+                imbalance_weight=imbalance_weight)
+            current, best = result["before"], result["after"]
 
             if apply:
                 self.apply_sector_rotation({site_id: previous_rotation + best["rotation_deg"]})
@@ -476,7 +467,7 @@ class CellPlanner:
                         if antenna is not None and antenna.model_id is None
                         else None
                     ),
-                    "antenna_height_m": sector.extra.get("mount_height_m"),
+                    "antenna_height_m": sector.extra.get("height_agl_m"),
                     "azimuth_deg": self._effective_azimuth(sector),
                     "base_azimuth_deg": (
                         antenna.azimuth_deg if antenna is not None else None
@@ -644,97 +635,6 @@ class CellPlanner:
             for node in self._primary_cell_nodes()
             if node.extra.get("site_id") == site_id
         ]
-
-    def _rotation_score(
-        self,
-        sectors,
-        clients,
-        rotation_deg: float,
-        *,
-        uncovered_weight: float,
-        imbalance_weight: float,
-    ) -> dict[str, Any]:
-        """
-        Score one common sector rotation against all primary client nodes.
-
-        Coverage is based on geometry and interface compatibility. The score
-        combines uncovered-client ratio and sector-load imbalance using the
-        weights supplied by ``suggest_sector_rotation``.
-        """
-        loads = [0 for _ in sectors]
-        covered_clients = set()
-        azimuths = []
-
-        for sector_index, sector in enumerate(sectors):
-            antenna = self.graph.antenna_catalog.get(sector.extra.get("antenna_id"))
-            if antenna is None or antenna.azimuth_deg is None:
-                azimuths.append(None)
-                continue
-
-            azimuth = (float(antenna.azimuth_deg) + (rotation_deg if antenna.auto_tune else 0.0)) % 360.0
-            azimuths.append(azimuth)
-
-            for client in clients:
-                if not self.graph._compatible(sector, client):
-                    continue
-                bearing = self._bearing_deg(sector.pos_utm, client.pos_utm)
-                if self._bearing_inside(azimuth, antenna.beamwidth_deg, bearing):
-                    loads[sector_index] += 1
-                    covered_clients.add(client.node_id)
-
-        uncovered = len(clients) - len(covered_clients)
-        empty = sum(1 for load in loads if load == 0)
-        imbalance = self._stdev(loads)
-        uncovered_ratio = uncovered / len(clients) if clients else 0.0
-        mean_load = sum(loads) / len(loads) if loads else 0.0
-        imbalance_ratio = imbalance / mean_load if mean_load > 0 else 0.0
-        score = (
-            uncovered_weight * uncovered_ratio
-            + imbalance_weight * imbalance_ratio
-        )
-
-        return {
-            "rotation_deg": rotation_deg,
-            "score": score,
-            "loads": loads,
-            "azimuths": azimuths,
-            "covered_clients": len(covered_clients),
-            "uncovered_clients": uncovered,
-            "uncovered_ratio": uncovered_ratio,
-            "imbalance_ratio": imbalance_ratio,
-            "empty_sectors": empty,
-        }
-
-    # Internal geometry and statistics helpers -------------------------------
-
-    @staticmethod
-    def _bearing_inside(
-        azimuth_deg: float | None,
-        beamwidth_deg: float | None,
-        bearing_deg: float,
-    ) -> bool:
-        """
-        Return whether ``bearing_deg`` falls inside an azimuth/beamwidth sector.
-
-        Missing azimuth or beamwidth means the interface is unconstrained for
-        candidate selection.
-        """
-        if azimuth_deg is None or beamwidth_deg is None:
-            return True
-
-        delta = abs((bearing_deg - azimuth_deg + 180.0) % 360.0 - 180.0)
-        return delta <= beamwidth_deg / 2.0
-
-    @staticmethod
-    def _stdev(values: list[int]) -> float:
-        """
-        Return the population standard deviation for sector load counts.
-        """
-        if not values:
-            return 0.0
-
-        mean = sum(values) / len(values)
-        return sqrt(sum((value - mean) ** 2 for value in values) / len(values))
 
     def _candidate_edges_by_source(self) -> dict[str, list[dict[str, Any]]]:
         """

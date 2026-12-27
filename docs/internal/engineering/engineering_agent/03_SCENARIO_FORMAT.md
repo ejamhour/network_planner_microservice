@@ -29,7 +29,7 @@ Reusable scenario antenna profiles. Recognized fields are:
 - `gain_dbi` — defaults to 0;
 - `height_m` — defaults to 7;
 - `azimuth_deg`, `downtilt_deg`, and `beamwidth_deg`;
-- `shadow_azimuth_deg`, `shadow_width_deg`, and `shadow_loss_db`.
+- `shadow_azimuth_deg` or `shadow_opposite = true` (boresight + 180 degrees), with `shadow_width_deg` and `shadow_loss_db`. Placements can override the profile direction mode.
 
 Additional fields are preserved as metadata. Interfaces reference these
 profiles through `antenna_id`.

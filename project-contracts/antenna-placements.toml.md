@@ -3,6 +3,90 @@
 Installation data accompanies device and antenna profiles. Each placement addresses one **interface ID**, allowing two
 radios on one device to have different antennas, heights and orientations.
 
+## Ordered working layers
+
+This is the target contract for Graph, Cell and other placement consumers.
+These rules supersede the legacy
+single-override, reset and export behavior described below.
+
+| Project-relative file | Role |
+| --- | --- |
+| Input declared in `scenario.toml`, typically `antenna_placements.toml` | Permanent baseline, level 0 |
+| `outputs/antenna_placements_001.toml` | First working change, for example directional pointing |
+| `outputs/antenna_placements_002.toml` | Next working change, for example omni shadows |
+
+### Compilation and comparison
+
+- Level 0 resolves the normal project inputs and defaults, including the
+  optional placement input. Only numbered files directly under `outputs/`
+  are working layers. Use positive decimal numbers padded to at least three
+  digits. Zero is reserved. Reject duplicate numeric levels and malformed
+  numbered names. Gaps are valid. Never renumber surviving files.
+- Compile all synchronized layers by default, in ascending numeric order.
+  An explicit level N includes all layers numbered at most N. The level
+  is a cutoff, not a count. For example, with 001 and 003 present, level 2
+  includes only 001. With no layers, the default equals level 0.
+- Each layer uses the same placement TOML syntax and contains only changed
+  fields. Merge by interface ID and then by field. Later values win, including
+  explicit zero and false. Omitted fields retain their earlier values.
+  Validate references and effective settings on the server. Fail without
+  publishing partial changes if the requested configuration is invalid.
+- Gain comparisons can select a level without changing the active compilation,
+  files, metrics or solution. The same baseline and layer files reproduce
+  each comparison. No saved gain snapshots are required.
+
+### Working changes and synchronization
+
+Preview leaves the configuration unchanged. Applying an accepted change
+publishes a new delta at the highest existing number plus one (001 initially).
+Never overwrite an existing layer. The server validates the proposal against
+the current configuration and rebuilds the working configuration. The SDK
+delivers the numbered file to the workspace. Users may also author or edit
+layers locally. The server never rewrites a permanent source file.
+
+On explicit synchronization the SDK sends the complete working-layer inventory
+with file identities separately from permanent inputs. An empty inventory
+clears working layers. An omitted inventory is not a deletion request.
+The server must reconcile additions, edits and deletions before recompiling.
+Removing the last layer undoes that step. Removing any intermediate layer
+retains later deltas. Removing all layers resets the working configuration.
+A local edit alone does not mutate an already active server session.
+
+Record the baseline identity and ordered layer numbers and hashes used for
+compilation. Rebuild affected candidates and invalidate dependent proposals,
+costs and solutions when the effective configuration changes. Reuse compatible
+raw geographic features. Recovery must never resurrect deleted layers or
+replace newer edits with a checkpoint or an earlier delivery.
+
+### Optional consolidation
+
+1. On explicit request the server resolves the baseline and all synchronized
+   layers into one reusable placement input using original profile IDs.
+   The SDK verifies that the local files still match the reviewed versions.
+2. Before replacement, the SDK creates a fresh backup set under
+   `backups/<unique-id>/`, preserving relative paths and exact bytes of the
+   baseline and every layer. Preserve the original scenario declaration if
+   it must change and record an absent baseline. Never overwrite a backup
+   on reopen, repeated edits or subsequent consolidation.
+3. The SDK writes the merged input, declaring it if needed, and removes only
+   the included layers. Synchronize and compile at level 0. Verify that the
+   effective installation is unchanged. Stage changes so a failed backup
+   leaves sources untouched and a failed consolidation can be rolled back.
+   Do not report success until verification completes.
+4. After consolidation, reset returns to the new baseline. Recovering the
+   previous baseline and layers requires the matching backup set.
+
+There is no separate export step. Archive the files using ordinary file
+management. Neither `outputs/applied_antenna_placements.toml` nor the old
+unnumbered snapshot participates in layer discovery. On synchronization SDK2
+backs up a legacy override under a unique backup directory and migrates its
+exact bytes to layer 001. Conflicting copies must be resolved explicitly.
+Restoration accepts a legacy compilation only when the sole layer is 001
+and its hash matches the legacy override. When the layer inventory changes,
+skip the obsolete compilation and dependent planning state, restore compatible
+features and rebuild from synchronized files. Preserve the
+originals and verify equivalent placements before retiring them.
+
 ## Project files
 
 Declare the input file explicitly in scenario.toml:
@@ -54,9 +138,50 @@ other interfaces of the same device, retain their existing values.
 - `downtilt_deg`: installation tilt in degrees, positive downward. `tilt_deg`
   is an accepted alias; specifying both is rejected.
 - `beamwidth_deg`: optional sector width, greater than zero and at most 360.
+- `shadow_opposite`: optional boolean on an antenna profile or placement.
+  When true, the shadow center follows the current boresight at
+  `(azimuth_deg + 180) % 360`. An unset azimuth leaves this shadow inactive.
+  North (0 degrees) gives a south-facing shadow (180 degrees).
 - `shadow_azimuth_deg`, `shadow_width_deg`, `shadow_loss_db`: installation
   modifiers supported by the existing antenna evaluator. Width is in (0, 360];
   loss is nonnegative dB.
+
+### Shadow direction and rotation
+
+For a library-backed directional antenna, the following profile places the
+shadow at 225 degrees. It follows later rotations, independently of whether
+the profile allows automatic tuning.
+
+```toml
+# scenario.toml
+[antennas.pop_sector]
+kind = "sector"
+model_id = "commscope_rv_65s_fvb"
+azimuth_deg = 45.0
+shadow_opposite = true
+shadow_width_deg = 60.0
+shadow_loss_db = 6.0
+```
+
+```toml
+# antenna_placements.toml
+[placements."POP:d0:i0"]
+antenna_id = "pop_sector"
+azimuth_deg = 270.0
+shadow_opposite = true  # Shadow at 90 degrees
+
+[placements."POP:d0:i1"]
+antenna_id = "pop_sector"
+shadow_azimuth_deg = 0.0  # Fixed north, even after rotation
+```
+
+A placement can replace either inherited direction mode with the other.
+Setting `shadow_opposite = false` disables an inherited opposite shadow.
+It leaves an explicit shadow direction intact. A single table cannot set
+both `shadow_opposite = true` and `shadow_azimuth_deg`. Export preserves
+the boolean instead of freezing a derived azimuth. With neither direction
+configured, the evaluator applies no shadow. The rectangular sector defaults
+to 60 degrees wide and 8 dB loss. Fixed-gain profiles retain constant gain.
 
 During compilation, omitted orientation/shadow fields use the selected antenna
 profile, and omitted height retains the interface/device value. Loading a saved
@@ -143,6 +268,8 @@ during compilation. Current support is Cell azimuth tuning only. Explicit
 prune_empty is separate equipment removal, not enabled by auto_tune; its default
 remains false. Users can still edit fixed placements explicitly through inputs.
 
+### Legacy Cell application (pending migration)
+
 After Cell candidate generation, `project.cell.tune_sectors(apply_rotation=False)`
 previews suggested rotations. `project.cell.apply_sector_orientations()` searches
 for eligible changes, writes the generated overrides to
@@ -159,7 +286,7 @@ Features requests still reuse the cache. The SDK receives the new compilation
 and the generated file or its removal with the operation's outputs. The planning
 checkpoint resumes this compilation.
 
-## Generated placement output
+## Legacy generated placement output (pending removal)
 
 Output uses the same [placements."<interface_id>"] syntax as input. It is a
 complete effective snapshot of every antenna-bearing interface, including
@@ -195,3 +322,92 @@ missing nodes. The full effective export is for inspection or explicit promotion
 Only the reserved applied-override file is a generated compiler input. Profiles
 that retain auto_tune=true may be adjusted again in later tuning; select a fixed
 profile when the installation must remain fixed. There is no hidden lock.
+
+## Directional pointing proposal
+
+After activation and Graph candidate generation, call
+`POST /projects/{project_id}/graph/tune-directional-antennas` through the
+normal authorized worker operation protocol. The SDK equivalent is:
+
+```python
+proposal = project.graph.tune_directional_antennas(
+    targets={"leaf:d0:i0": "parent:d0:i0"}, adjust_downtilt=True)
+```
+
+Omit `targets` to select active directional interfaces with exactly one distinct
+installed RF neighbor. Both edge directions count. Internal links and duplicate
+directions do not increase the count. Each splitter branch is independent.
+The installed topology must use parent-to-child edges marked
+`origin = "installed_network"`. Explicit pairs can include relays. Each
+source must be directional and have one compatible, distinct RF peer.
+Only the source is pointed. Angles are clockwise from grid north and
+positive downward for tilt. False preserves the existing tilt. For 3D,
+Network uses terrain plus platform and mounting heights, or a signed
+computed link angle if both terrain elevations are absent. Otherwise it
+samples missing terrain in a batch using the configured Features service
+(optional `geo_base_url` and `geo_timeout`). No propagation computation is requested.
+
+On success, `targets` lists the selected pairs, `changes` contains only
+the new angles, and `content` is the complete proposed placement TOML.
+The operation does not change inputs, active placements or solutions.
+Review the proposal before applying it.
+
+### Legacy directional application (pending migration)
+
+The server assigns a project-scoped
+`proposal_id` and records the input revision and compilation hash. Apply by ID
+to reuse the exact reviewed angles without a second terrain request.
+
+```python
+applied = project.graph.apply_directional_antennas(proposal["proposal_id"])
+# To undo generated directional changes later:
+reset = project.graph.reset_directional_antennas()
+```
+
+The worker accepts `POST /projects/{project_id}/graph/directional-antennas/apply`
+with `{"proposal_id": "<preview operation ID>"}` and
+`POST /projects/{project_id}/graph/directional-antennas/reset` without a body.
+Unknown, failed, unrelated and stale previews cannot be applied. On success,
+the server merges the approved fields into `outputs/applied_antenna_placements.toml`,
+recompiles and rebuilds Graph candidates. An azimuth-only change retains an
+existing tilt. The SDK delivers the new compilation, checkpoint and placement
+files for later restore. Recompute metrics and solve again before using routes.
+Source TOML files and reusable propagation features are preserved.
+
+Reset clears generated directional settings across the project, including
+earlier applications. It keeps independent sector overrides and restores
+the source placements. It does not undo just the latest application.
+
+## Graph omni pole shadow tuning
+
+The following SDK v2 example shows the legacy apply and reset calls.
+The ordered working layers contract above governs their replacement.
+
+```python
+preview = project.graph.tune_omni_antennas(shadow_width_deg=60, shadow_loss_db=8)
+if preview["valid"]:
+    print(preview["shadows"])
+    # After reviewing the proposal
+    project.graph.apply_omni_antennas(preview["proposal_id"])
+    # To restore the original omni settings later
+    project.graph.reset_omni_antennas()
+```
+
+Graph POST routes are `tune-omni-antennas`, `omni-antennas/apply` and
+`omni-antennas/reset`. Apply accepts only a current omni proposal ID.
+
+By default, Graph selects active patterned omnis with installed RF neighbors
+in either direction. Internal connections are excluded. To specify neighbors,
+pass `targets={source_id: [peer_id, ...]}`. Optional
+`weights={source_id: {peer_id: weight}}` assigns nonnegative costs, default 1.
+Each source minimizes shadowed weight, then neighbor count, then maximizes
+angular clearance. Equal azimuths retain independent neighbor weights.
+
+Explicit width and loss override source settings for the proposal. Missing
+values default to 60 degrees and 8 dB. The current installation has zero
+shadow loss when no shadow direction is configured. The proposal sets an
+explicit shadow direction and disables shadow_opposite. Each source report
+in `shadows` includes neighbor bearings, before and after losses, local gain
+changes in dB, affected IDs and minimum boundary clearance. To inspect both
+ends together, call prepare_metric_inputs after applying. Reset preserves
+directional pointing. Recompute costs before solving again.

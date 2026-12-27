@@ -11,6 +11,8 @@ relative to the project and must stay within it. SDK calls that accept
 | `device_profile` | Required. References a device profile in the scenario. Use `[mesh.poles].profile_column` to name a different column. |
 | `lat`, `lon` | Geographic coordinates in WGS 84 degrees. Supply this pair or projected coordinates. |
 | `x`, `y` | Projected coordinates. Supply `[scenario].working_crs` when using projected coordinates alone. |
+| `terrain_elevation_m` | Optional terrain elevation in metres. Mesh samples missing elevations. |
+| `platform_height_m` | Optional nonnegative height above terrain in metres. Defaults to zero. Mounting heights are measured from this platform. |
 | `mount_height_m` | Optional row override in metres. The device profile can supply a default. Mesh link search needs an effective height for each radio it uses. |
 
 The SDK assigns candidate status and initial connectivity. Keep

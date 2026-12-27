@@ -21,6 +21,10 @@ from .feedback import install_notebook_feedback as _install_notebook_feedback
 _install_notebook_feedback()
 del _install_notebook_feedback
 
+from ..planners import common as _planner_operations
+from .metric_progress import metric_progress as _metric_progress
+_planner_operations._metric_progress = _metric_progress
+
 from .mesh import (add_mesh_repeaters, compute_mesh_metrics, show_parent_options,
                    show_parent_optimization, show_parent_network)
 __all__ += ["show_parent_options", "show_parent_optimization", "show_parent_network"]
@@ -39,3 +43,9 @@ def open_baseline_example(project_name, *, workspace=None, network_url=None, tim
 
 
 __all__.append("open_baseline_example")
+
+from .panels import AntennaPlanningPanel
+__all__ += ["AntennaPlanningPanel"]
+
+from .antenna import show_directional_proposal, show_omni_proposal, show_effective_gains, show_antenna_placements
+__all__ += ["show_directional_proposal", "show_omni_proposal", "show_effective_gains", "show_antenna_placements"]

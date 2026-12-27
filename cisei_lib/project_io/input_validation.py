@@ -1,6 +1,10 @@
 """Validate staged file syntax without constructing planning instances."""
 
 import csv
+import json
+import yaml
+
+from cisei_lib.planners.shared.antenna_planner import antenna_library_issues
 from dataclasses import dataclass
 from math import isfinite, isnan
 from pathlib import Path, PureWindowsPath
@@ -51,6 +55,35 @@ def prepare_inputs(folder: str | Path) -> PreparedInputs:
         raise ProjectValidationError([input_issue("scenario.toml", exc)], stage="input_validation") from exc
 
 
+def _read_antenna_library(root, name):
+    """Read project files or the shared antennas folder of a staged workspace."""
+    try:
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Expected one antenna library filename")
+        if (root.parent.name == "projects" and root.parent.parent.name == "workspace"
+                and name.startswith("../../antennas/")):
+            workspace = root.parent.parent
+            directory = workspace / "antennas"
+            if directory.resolve() != directory:
+                raise ValueError("Invalid shared antenna directory")
+            path = _companion_path(directory, name[len("../../antennas/"):])
+        else:
+            path = _companion_path(root, name)
+        if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
+            raise ValueError("Expected a YAML or JSON antenna library")
+        text = path.read_text(encoding="utf-8-sig")
+        doc = json.loads(text) if path.suffix.lower() == ".json" else yaml.safe_load(text)
+        # Compiled scenarios use string keys, including numeric pattern angles.
+        doc = json.loads(json.dumps(doc, allow_nan=False))
+    except (OSError, ValueError, TypeError, yaml.YAMLError, RecursionError) as exc:
+        raise ProjectValidationError([input_issue(str(name), exc)]) from exc
+    issues = [ProjectIssue(name, "invalid_antenna_library", message, field=field)
+              for field, message in antenna_library_issues(doc)]
+    if issues:
+        raise ProjectValidationError(issues)
+    return doc
+
+
 def _read_inputs(folder):
     root = Path(folder).resolve()
     source = root / "scenario.toml"
@@ -68,8 +101,12 @@ def _read_inputs(folder):
     files = config.pop("files", {})
     if not isinstance(files, dict):
         raise ValueError("scenario.toml: [files] must be a table")
-    if set(files) - {"nodes", "antenna_placements", "poles", "attached_equipment", "metrics", "failures"}:
+    if set(files) - {"antenna_library", "nodes", "antenna_placements", "poles", "attached_equipment", "metrics", "failures"}:
         raise ValueError("scenario.toml: unsupported role in [files]")
+    if "antenna_library" in files:
+        if "antenna_library" in config:
+            raise ValueError("Declare antenna_library either in [files] or inline, not both")
+        config["antenna_library"] = _read_antenna_library(root, files["antenna_library"])
     if 'failures' in files:
         from .failure_inputs import read_failures
         try:

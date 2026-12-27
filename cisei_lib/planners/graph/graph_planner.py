@@ -5,7 +5,7 @@ import networkx as nx
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from importlib.resources import files
-from math import hypot, isfinite
+from math import degrees, hypot, isfinite
 from pathlib import Path
 from typing import Any
 
@@ -398,6 +398,36 @@ class GraphPlanner:
         self.metric_functions_by_tech = compiled
         return dict(compiled)
 
+    async def prepare_terrain_elevations(self, geo, site_ids=None):
+        """Fill missing terrain elevations in memory, once per distinct location."""
+        elevations = await self.terrain_elevations(geo, site_ids)
+        for key, elevation in elevations.items():
+            self.nodes[key].site.terrain_elevation_m = elevation
+
+    async def terrain_elevations(self, geo, site_ids=None):
+        """Resolve terrain without mutating the active project during previews."""
+        pending = {}
+        result = {}
+        for key in self.nodes if site_ids is None else site_ids:
+            site = self.nodes[key].site
+            if site.terrain_elevation_m is None:
+                pending.setdefault(tuple(site.geo_pos), []).append(key)
+            else:
+                result[key] = site.terrain_elevation_m
+        if not pending:
+            return result
+        # An omitted HTTP query value defaults to zero, a valid elevation.
+        nodata = -99999.0
+        elevations = await geo.point_samples(list(pending), ds_string="DTM", nodata_value=nodata)
+        if len(elevations) != len(pending) or any(
+            z is None or float(z) == nodata or not isfinite(float(z)) for z in elevations
+        ):
+            raise ValueError("Missing DTM sample. Supply terrain_elevation_m for uncovered sites.")
+        for sites, z in zip(pending.values(), elevations):
+            for key in sites:
+                result[key] = float(z)
+        return result
+
     async def compute_edge_metrics(
         self,
         geo,
@@ -430,33 +460,94 @@ class GraphPlanner:
         and ``geo.close()``. Leave it false when the caller manages a reused
         ``AsyncGeoServicePool``.
         """
-        self._sync_interfaces()
         if metric_specs_by_tech is not None:
             self.compile_metric_specs_by_tech(metric_specs_by_tech)
 
+        edge_features = await self.prepare_metric_inputs(
+            geo, candidate_edges, manage_geo=manage_geo, bidirectional=bidirectional,
+            assume_symmetric_features=assume_symmetric_features)
+        edge_metrics = self.evaluate_metric_inputs(edge_features)
+        candidate_edges = list(edge_features)
+        if accumulate:
+            self.edge_metrics.update(edge_metrics)
+            self.edge_features.update(edge_features)
+        else:
+            self.candidate_edges = candidate_edges
+            self.edge_metrics = edge_metrics
+            self.edge_features = edge_features
+        self.rpl = None
+        return dict(edge_metrics)
+
+    def evaluate_metric_inputs(self, records):
+        """Evaluate prepared records without geography or antenna recalculation."""
+        nodes = {n.node_id: n for n in self.rpl_nodes}
+        costs = {}
+        for (src, dst), record in records.items():
+            if record.get("kind") == "internal":
+                costs[src, dst] = float(self._edge_attrs(src, dst).get("metric", 0.0))
+                continue
+            tech = nodes[src].extra["tech"]
+            formula = self.metric_functions_by_tech.get(tech)
+            if formula is None:
+                raise ValueError(f"No metric function registered for tech: {tech}")
+            cost = float(formula(record))
+            if "reverse" in record:
+                reverse = float(formula(record["reverse"]))
+                if not isfinite(cost) or not isfinite(reverse):
+                    raise ValueError(f"Nonfinite bidirectional metric for {src} -> {dst}")
+                cost = max(cost, reverse)
+            costs[src, dst] = cost
+        return costs
+
+    async def prepare_metric_inputs(self, geo, candidate_edges=None, **options):
+        """Build a fresh snapshot without publishing costs or changing a solution."""
+        records = await self.extract_features(geo, candidate_edges, **options)
+        nodes = {n.node_id: n for n in self.rpl_nodes}
+        for (src, dst), raw in records.items():
+            if raw.get("kind") == "internal":
+                continue
+            a, b = nodes[src], nodes[dst]
+            record = self._metric_record(a, b, raw["features"])
+            if "reverse" in raw:
+                reused = raw.get("reverse_features_reused", False)
+                record["reverse"] = self._metric_record(
+                    b, a, raw["reverse"]["features"], reversed_features=reused)
+                if reused:
+                    record["reverse_features_reused"] = True
+            records[src, dst] = record
+        return records
+
+    async def extract_features(self, geo, candidate_edges=None, *, manage_geo=False,
+                               bidirectional=False, assume_symmetric_features=False):
+        """Fetch raw candidate geography without applying antenna gains or costs."""
+        self._sync_interfaces()
         if candidate_edges is None:
             candidate_edges = self._candidate_edges_or_build()
         candidate_edges = list(candidate_edges)
         self._validate_active_edges(candidate_edges)
-        if candidate_edges and not self.metric_functions_by_tech:
-            raise RuntimeError("No metric functions were registered")
-
         rpl_by_id = {node.node_id: node for node in self.rpl_nodes}
-        edge_metrics = {}
         edge_features = {}
 
         if manage_geo and candidate_edges:
             await geo.start()
 
         try:
+            # Only patterned antennas require vertical geometry. Internal edges stay offline.
+            geometry_sites = set()
+            for src, dst in candidate_edges:
+                if self._edge_attrs(src, dst).get("kind") == "internal":
+                    continue
+                pair = [rpl_by_id[src], rpl_by_id[dst]]
+                if any(self.antenna_catalog[n.extra["antenna_id"]].model_id for n in pair):
+                    geometry_sites.update(n.extra["site_id"] for n in pair)
+            if any(self.nodes[key].site.terrain_elevation_m is not None for key in geometry_sites):
+                await self.prepare_terrain_elevations(geo, geometry_sites)
             for src, dst in candidate_edges:
                 src_node = rpl_by_id[src]
                 dst_node = rpl_by_id[dst]
                 edge_attrs = self._edge_attrs(src, dst)
 
                 if edge_attrs.get("kind") == "internal":
-                    metric = float(edge_attrs.get("metric", 0.0))
-                    edge_metrics[(src, dst)] = metric
                     edge_features[(src, dst)] = {
                         "kind": "internal",
                         "rule": edge_attrs.get("rule"),
@@ -469,12 +560,6 @@ class GraphPlanner:
                     raise ValueError(
                         f"Tech mismatch for edge {src} -> {dst}: "
                         f"{src_tech} != {dst_tech}"
-                    )
-
-                metric_function = self.metric_functions_by_tech.get(src_tech)
-                if metric_function is None:
-                    raise ValueError(
-                        f"No metric function registered for tech: {src_tech}"
                     )
 
                 src_freq_mhz = src_node.extra["freq_mhz"]
@@ -496,8 +581,8 @@ class GraphPlanner:
                         f"Unknown antenna_id for {dst}: {dst_antenna_id}"
                     )
 
-                src_height = src_node.extra.get("mount_height_m")
-                dst_height = dst_node.extra.get("mount_height_m")
+                src_height = src_node.extra.get("height_agl_m")
+                dst_height = dst_node.extra.get("height_agl_m")
                 if src_height is None:
                     raise ValueError(f"Missing mount height for interface {src}")
                 if dst_height is None:
@@ -523,12 +608,7 @@ class GraphPlanner:
                 features = dict(features)
                 features.setdefault("freq_mhz", src_freq_mhz)
 
-                metric_record = self._metric_record(
-                    src_node,
-                    dst_node,
-                    features,
-                )
-                edge_metrics[(src, dst)] = float(metric_function(metric_record))
+                record = {"features": features}
                 if bidirectional:
                     try:
                         reverse = features if assume_symmetric_features else await geo.get_features(
@@ -538,29 +618,15 @@ class GraphPlanner:
                         raise RuntimeError(f'Feature extraction failed for {dst} -> {src}: {exc}') from exc
                     reverse = dict(reverse)
                     reverse.setdefault('freq_mhz', src_freq_mhz)
-                    reverse_record = self._metric_record(dst_node, src_node, reverse)
-                    reverse_cost = float(metric_function(reverse_record))
-                    if not isfinite(reverse_cost) or not isfinite(edge_metrics[(src, dst)]):
-                        raise ValueError(f'Nonfinite bidirectional metric for {src} -> {dst}')
-                    edge_metrics[(src, dst)] = max(edge_metrics[(src, dst)], reverse_cost)
-                    metric_record['reverse'] = reverse_record
+                    record["reverse"] = {"features": reverse}
                     if assume_symmetric_features:
-                        metric_record['reverse_features_reused'] = True
-                edge_features[(src, dst)] = metric_record
-
+                        record["reverse_features_reused"] = True
+                edge_features[(src, dst)] = record
         finally:
             if manage_geo and candidate_edges:
                 await geo.close()
 
-        if accumulate:
-            self.edge_metrics.update(edge_metrics)
-            self.edge_features.update(edge_features)
-        else:
-            self.candidate_edges = candidate_edges
-            self.edge_metrics = edge_metrics
-            self.edge_features = edge_features
-        self.rpl = None
-        return dict(edge_metrics)
+        return edge_features
 
     # RPL execution ----------------------------------------------------------
 
@@ -1077,8 +1143,7 @@ class GraphPlanner:
             record["metric"] = metric
         return record
 
-    @staticmethod
-    def _rpl_node_records(nodes: Iterable[RPLNode]) -> list[dict[str, Any]]:
+    def _rpl_node_records(self, nodes: Iterable[RPLNode]) -> list[dict[str, Any]]:
         """
         Convert RPL nodes to JSON-ready records.
 
@@ -1087,6 +1152,7 @@ class GraphPlanner:
         """
         records = []
         for node in nodes:
+            antenna = self.antenna_catalog.get(node.extra.get("antenna_id"))
             x = y = None
             if node.pos_utm is not None:
                 x, y = node.pos_utm
@@ -1100,6 +1166,10 @@ class GraphPlanner:
                     "freq_mhz": node.extra.get("freq_mhz"),
                     "tx_power_dbm": node.extra.get("tx_power_dbm"),
                     "antenna_id": node.extra.get("antenna_id"),
+                    "effective_shadow_azimuth_deg": antenna.effective_shadow_azimuth_deg if antenna else None,
+                    "terrain_elevation_m": self.nodes[node.extra["site_id"]].site.terrain_elevation_m,
+                    "platform_height_m": node.extra.get("platform_height_m", 0.0),
+                    "height_agl_m": node.extra.get("height_agl_m"),
                     "mount_height_m": node.extra.get("mount_height_m"),
                     "max_links": node.extra.get("max_links"),
                     "connected": node.connected,
@@ -1185,6 +1255,8 @@ class GraphPlanner:
         src_node: RPLNode,
         dst_node: RPLNode,
         features: Mapping[str, Any],
+        *,
+        reversed_features: bool = False,
     ) -> dict[str, Any]:
         """
         Build the record consumed by a compiled metric function.
@@ -1195,6 +1267,10 @@ class GraphPlanner:
         """
         src_antenna = self.antenna_catalog[src_node.extra["antenna_id"]]
         dst_antenna = self.antenna_catalog[dst_node.extra["antenna_id"]]
+        angle = features.get("tx_rx_elevation_angle_rad")
+        elevation = None
+        if angle is not None and (src_antenna.model_id or dst_antenna.model_id):
+            elevation = degrees(float(angle)) * (-1 if reversed_features else 1)
 
         return {
             "tx": self._metric_terminal_record(
@@ -1202,12 +1278,14 @@ class GraphPlanner:
                 dst_node,
                 src_antenna,
                 include_power=True,
+                elevation_deg=elevation,
             ),
             "rx": self._metric_terminal_record(
                 dst_node,
                 src_node,
                 dst_antenna,
                 include_power=False,
+                elevation_deg=None if elevation is None else -elevation,
             ),
             "features": dict(features),
         }
@@ -1219,6 +1297,7 @@ class GraphPlanner:
         antenna: AntennaSpec,
         *,
         include_power: bool,
+        elevation_deg: float | None = None,
     ) -> dict[str, Any]:
         """
         Build the ``tx`` or ``rx`` terminal section of a metric record.
@@ -1227,10 +1306,10 @@ class GraphPlanner:
         direction. If the antenna profile has ``model_id`` the library pattern
         is used; otherwise the fixed ``gain_dbi`` fallback is used.
         """
-        ant_gain = self._link_antenna_gain(node, peer_node, antenna)
+        ant_gain = self._link_antenna_gain(node, peer_node, antenna, elevation_deg=elevation_deg)
         record = {
             "ant_gain": ant_gain,
-            "ant_height": float(node.extra["mount_height_m"]),
+            "ant_height": float(node.extra["height_agl_m"]),
             "ant_type": str(antenna.kind),
         }
 
@@ -1250,6 +1329,8 @@ class GraphPlanner:
         node: RPLNode,
         peer_node: RPLNode,
         antenna: AntennaSpec,
+        *,
+        elevation_deg: float | None = None,
     ) -> float:
         """
         Return antenna gain from one interface toward its peer.
@@ -1259,20 +1340,36 @@ class GraphPlanner:
         fixed ``gain_dbi``.
         """
         if antenna.model_id is None:
-            return float(antenna.gain_dbi)
+            return self._gain_at_geometry(node, peer_node, antenna, elevation_deg)
 
         if node.pos_utm is None:
             raise ValueError(f"Missing position for node {node.node_id}")
         if peer_node.pos_utm is None:
             raise ValueError(f"Missing position for node {peer_node.node_id}")
 
-        return self.antenna_planner.link_gain_dbi(
+        src_base = self.nodes[node.extra["site_id"]].site.terrain_elevation_m
+        dst_base = self.nodes[peer_node.extra["site_id"]].site.terrain_elevation_m
+        if (src_base is None) != (dst_base is None):
+            raise ValueError("Prepare terrain elevations at both link endpoints before computing gain")
+        # Explicit terrain elevations take precedence over terrain-derived feature angles.
+        # Legacy inputs with neither source use a common reference plane.
+        return self._gain_at_geometry(
+            node, peer_node, antenna, elevation_deg if src_base is None else None,
+            src_base or 0.0, dst_base or 0.0,
+        )
+
+    def _gain_at_geometry(self, node, peer_node, antenna, elevation_deg, src_base=0.0, dst_base=0.0):
+        """Evaluate an already resolved link angle or endpoint base elevations."""
+        if antenna.model_id is None:
+            return float(antenna.gain_dbi) - node.extra.get("feeder_loss_db", 0.0)
+        gain = self.antenna_planner.link_gain_dbi(
             antenna.model_id,
             frequency_mhz=float(node.extra["freq_mhz"]),
             src_pos=node.pos_utm,
             dst_pos=peer_node.pos_utm,
-            src_height_m=float(node.extra["mount_height_m"]),
-            dst_height_m=float(peer_node.extra["mount_height_m"]),
+            elevation_deg=elevation_deg,
+            src_height_m=(src_base or 0.0) + float(node.extra["height_agl_m"]),
+            dst_height_m=(dst_base or 0.0) + float(peer_node.extra["height_agl_m"]),
             azimuth_deg=(
                 float(antenna.azimuth_deg)
                 if antenna.azimuth_deg is not None
@@ -1286,13 +1383,14 @@ class GraphPlanner:
             modifier={
                 key: value
                 for key, value in {
-                    "shadow_azimuth_deg": antenna.shadow_azimuth_deg,
+                    "shadow_azimuth_deg": antenna.effective_shadow_azimuth_deg,
                     "shadow_width_deg": antenna.shadow_width_deg,
                     "shadow_loss_db": antenna.shadow_loss_db,
                 }.items()
                 if value is not None
             },
         )
+        return gain - node.extra.get("feeder_loss_db", 0.0)
 
     # Internal rule and value helpers ----------------------------------------
 

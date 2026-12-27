@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from importlib.resources import files
-from math import atan2, cos, degrees, hypot, isfinite, radians, sin
+from math import atan2, cos, degrees, fsum, hypot, isfinite, radians, sin
 from pathlib import Path
 from typing import Any
 
@@ -276,6 +276,7 @@ class AntennaPlanner:
         dst_pos: tuple[float, float],
         src_height_m: float = 0.0,
         dst_height_m: float = 0.0,
+        elevation_deg: float | None = None,
         azimuth_deg: float = 0.0,
         downtilt_deg: float = 0.0,
         modifier: Mapping[str, Any] | None = None,
@@ -298,6 +299,8 @@ class AntennaPlanner:
             Source antenna installation height in meters.
         dst_height_m:
             Destination antenna installation height in meters.
+        elevation_deg:
+            Optional signed link elevation in degrees, overriding height geometry.
         azimuth_deg:
             Installed source antenna boresight in absolute world bearing.
         downtilt_deg:
@@ -311,7 +314,8 @@ class AntennaPlanner:
             Effective source antenna gain toward the destination in dBi.
         """
         bearing = bearing_deg(src_pos, dst_pos)
-        elevation = elevation_angle_deg(src_pos, dst_pos, src_height_m, dst_height_m)
+        elevation = (elevation_angle_deg(src_pos, dst_pos, src_height_m, dst_height_m)
+                     if elevation_deg is None else _finite_float(elevation_deg, "elevation_deg"))
         return self.effective_gain_dbi(
             antenna_id,
             frequency_mhz=frequency_mhz,
@@ -321,6 +325,21 @@ class AntennaPlanner:
             downtilt_deg=downtilt_deg,
             modifier=modifier,
         )
+
+    def suggest_directional_orientation(
+        self, src_pos: tuple[float, float], dst_pos: tuple[float, float], *,
+        src_height_m: float = 0.0, dst_height_m: float = 0.0,
+        elevation_deg: float | None = None,
+    ) -> dict[str, float]:
+        """Point at one projected target. A supplied elevation overrides heights."""
+        src = tuple(_finite_float(v, "src_pos") for v in src_pos)
+        dst = tuple(_finite_float(v, "dst_pos") for v in dst_pos)
+        if len(src) != 2 or len(dst) != 2 or src == dst:
+            raise ValueError("Pointing requires two distinct (x, y) positions")
+        elevation = (_finite_float(elevation_deg, "elevation_deg") if elevation_deg is not None
+                     else elevation_angle_deg(src, dst, _finite_float(src_height_m, "src_height_m"),
+                                              _finite_float(dst_height_m, "dst_height_m")))
+        return {"azimuth_deg": bearing_deg(src, dst), "downtilt_deg": -elevation}
 
     def suggest_orientation(
         self,
@@ -373,47 +392,131 @@ class AntennaPlanner:
             "target_elevations_deg": elevations,
         }
 
-    def suggest_side_pole_shadow(
-        self,
-        src_pos: tuple[float, float],
-        dst_positions: Iterable[tuple[float, float]] | tuple[float, float],
-        *,
-        shadow_width_deg: float = 60.0,
-        shadow_loss_db: float = 8.0,
+    @staticmethod
+    def suggest_sector_orientation(
+        bearings_deg: Iterable[float], *, azimuths_deg: Iterable[float | None],
+        beamwidths_deg: Iterable[float | None], tunable: Iterable[bool] | None = None,
+        eligible: Iterable[Iterable[bool]] | None = None,
+        loads: Iterable[float] | None = None, step_deg: float = 5.0,
+        uncovered_weight: float = 10.0, imbalance_weight: float = 1.0,
     ) -> dict[str, Any]:
-        """
-        Suggest side-pole shadow settings for an omni installation.
+        """Search a common horizontal rotation at one origin.
 
-        Parameters
-        ----------
-        src_pos:
-            Source projected coordinates as ``(x, y)`` in meters.
-        dst_positions:
-            One destination ``(x, y)`` tuple or an iterable of destination
-            tuples that should remain in the preferred coverage direction.
-        shadow_width_deg:
-            Width of the angular sector affected by pole shadowing.
-        shadow_loss_db:
-            Constant loss applied inside the shadow width.
-
-        Returns
-        -------
-        dict
-            Modifier fields accepted by ``effective_gain_dbi`` and suitable for
-            saving on ``AntennaSpec``: ``shadow_azimuth_deg``,
-            ``shadow_width_deg`` and ``shadow_loss_db``. The shadow center is
-            placed opposite the circular mean bearing to the destinations.
+        Rows of eligible correspond to sectors, columns to input bearings.
+        Loads are per bearing and default to one. Each overlapping sector
+        counts the full potential load. Coverage counts each bearing once.
+        A missing azimuth disables a sector, a missing width covers all angles.
+        Fixed sectors contribute to both scores without rotating.
         """
-        positions = _position_list(dst_positions)
-        target_azimuth = circular_mean_deg(
-            [bearing_deg(src_pos, dst_pos) for dst_pos in positions]
-        )
-        return {
-            "shadow_azimuth_deg": wrap_angle_deg(target_azimuth + 180.0),
-            "shadow_width_deg": _finite_float(shadow_width_deg, "shadow_width_deg"),
-            "shadow_loss_db": _finite_float(shadow_loss_db, "shadow_loss_db"),
-            "target_azimuth_deg": target_azimuth,
-        }
+        bearings = [_finite_float(v, "bearing") % 360 for v in bearings_deg]
+        axes = [None if v is None else _finite_float(v, "azimuth") % 360 for v in azimuths_deg]
+        widths = [None if v is None else _finite_float(v, "beamwidth") for v in beamwidths_deg]
+        n, m = len(axes), len(bearings)
+        moving = [True] * n if tunable is None else list(tunable)
+        demand = [1] * m if loads is None else [_finite_float(v, "load") for v in loads]
+        masks = [[True] * m for _ in axes] if eligible is None else [list(row) for row in eligible]
+        if not n or len(widths) != n or len(moving) != n or len(masks) != n:
+            raise ValueError("Provide one width, tuning flag and eligibility row per sector")
+        if any(w is not None and not 0 <= w <= 360 for w in widths):
+            raise ValueError("Beamwidth must be between 0 and 360 degrees")
+        if any(len(row) != m for row in masks) or len(demand) != m or any(v < 0 for v in demand):
+            raise ValueError("Provide one eligibility flag and nonnegative load per bearing")
+        if any(type(v) is not bool for row in [moving, *masks] for v in row):
+            raise ValueError("Tuning and eligibility flags must be boolean")
+        step = _finite_float(step_deg, "step_deg")
+        coverage = _finite_float(uncovered_weight, "uncovered_weight")
+        balance = _finite_float(imbalance_weight, "imbalance_weight")
+        if step <= 0 or coverage < 0 or balance < 0:
+            raise ValueError("Expected a positive step and nonnegative score weights")
+        candidates = [[i for i, allowed in enumerate(row) if allowed] for row in masks]
+
+        def evaluate(rotation):
+            azimuths, groups, totals = [], [], []
+            covered = set()
+            for axis, width, move, indices in zip(axes, widths, moving, candidates):
+                center = None if axis is None else (axis + (rotation if move else 0)) % 360
+                azimuths.append(center)
+                hits = [] if center is None else [
+                    i for i in indices if width is None or
+                    abs(signed_angle_delta(bearings[i], center)) <= width / 2]
+                groups.append(hits)
+                covered.update(hits)
+                totals.append(sum(demand[i] for i in hits))
+            missed = m - len(covered)
+            fraction = missed / m if m else 0.0
+            mean = sum(totals) / n
+            deviation = (sum((v - mean) ** 2 for v in totals) / n) ** 0.5
+            ratio = deviation / mean if mean else 0.0
+            return dict(rotation_deg=rotation, azimuths=azimuths, loads=totals,
+                        covered_indices=groups, covered_clients=len(covered),
+                        uncovered_clients=missed, uncovered_ratio=fraction,
+                        empty_sectors=totals.count(0), imbalance_ratio=ratio,
+                        score=coverage * fraction + balance * ratio)
+
+        current = best = evaluate(0.0)
+        # Keep the Cell search grid and the earliest rotation on tied scores.
+        for index in range(1, int(360.0 / step)):
+            candidate = evaluate(index * step)
+            if candidate["score"] < best["score"]:
+                best = candidate
+        return {"before": current, "after": best}
+
+    @staticmethod
+    def suggest_omni_shadow(
+        bearings_deg: Iterable[float], *, shadow_width_deg: float = 60.0,
+        shadow_loss_db: float = 8.0, weights: Iterable[float] | None = None,
+        objective: str = "min_shadowed",
+    ) -> dict[str, Any]:
+        """Place a constant-loss shadow using only neighbor bearings in degrees.
+
+        Minimize affected weight, then count, then maximize distance to the
+        closest sector boundary (on either side). Lowest azimuth breaks ties.
+        Duplicate bearings remain separate neighbors. Boundary points count
+        as shadowed, consistent with pole_shadow_loss_db.
+        """
+        if objective != "min_shadowed":
+            raise ValueError("Expected objective='min_shadowed'")
+        angles = [_finite_float(b, "bearing") % 360 for b in bearings_deg]
+        if not angles:
+            raise ValueError("At least one bearing is required")
+        costs = ([1.0] * len(angles) if weights is None else
+                 [_finite_float(w, "weight") for w in weights])
+        if len(costs) != len(angles) or any(w < 0 for w in costs):
+            raise ValueError("Provide one nonnegative weight per bearing")
+        width = _finite_float(shadow_width_deg, "shadow_width_deg")
+        loss = _finite_float(shadow_loss_db, "shadow_loss_db")
+        if not 0 < width <= 360 or loss < 0:
+            raise ValueError("Expected width in (0, 360] and nonnegative loss")
+        half = width / 2
+        # Membership changes only when a boundary crosses a bearing.
+        # Each open interval has constant cost and maximum clearance at its
+        # midpoint. Inclusive boundaries cannot improve a nonnegative cost.
+        events = sorted({(a + offset) % 360 for a in angles for offset in (-half, half)})
+        best = None
+        for left, right in zip(events, events[1:] + [events[0] + 360]):
+            center = ((left + right) / 2) % 360
+            distances = [abs(signed_angle_delta(a, center)) for a in angles]
+            indices = [i for i, d in enumerate(distances) if d <= half]
+            clearance = min(abs(d - half) for d in distances)
+            score = (fsum(costs[i] for i in indices), len(indices), -clearance, center)
+            if best is None or score < best:
+                best = score
+                result = dict(shadow_azimuth_deg=center, shadow_width_deg=width,
+                              shadow_loss_db=loss, shadowed_indices=indices,
+                              losses_db=[loss if d <= half else 0.0 for d in distances],
+                              minimum_clearance_deg=clearance)
+        return result
+
+    def suggest_side_pole_shadow(
+        self, src_pos: tuple[float, float],
+        dst_positions: Iterable[tuple[float, float]] | tuple[float, float], *,
+        shadow_width_deg: float = 60.0, shadow_loss_db: float = 8.0,
+    ) -> dict[str, Any]:
+        """Coordinate adapter. Keep the circular mean as a legacy diagnostic."""
+        bearings = [bearing_deg(src_pos, dst) for dst in _position_list(dst_positions)]
+        result = self.suggest_omni_shadow(bearings, shadow_width_deg=shadow_width_deg,
+                                         shadow_loss_db=shadow_loss_db)
+        return {**result, "target_azimuth_deg": circular_mean_deg(bearings)}
 
 
 def load_antenna_library(path: str | Path) -> dict[str, AntennaModel]:

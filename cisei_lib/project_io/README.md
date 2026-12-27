@@ -157,7 +157,7 @@ review before they are tightened.
 
 ## Antenna library contents and rule flags
 
-An embedded `antenna_library` is checked without constructing `AntennaModel`
+An external or embedded `antenna_library` is checked without constructing `AntennaModel`
 or `AntennaPattern`: library/model/pattern shapes, required IDs and numeric
 pattern fields, frequency-range conversion and attenuation-table conversion.
 The existing library loader calls the same checker. Empty pattern lists remain
@@ -183,7 +183,7 @@ nor planning correctness. No notebooks or remote feature requests were run.
 | Placement TOML | Shared field/type/range checks | Reference lookup in build; normal load never reapplies placements; legacy reimport remains separate |
 | Pole CSV | Header/row shape, forbidden columns, required/scalar values | Coordinate alternatives and specialized workflow requirements; references/identity in build |
 | Equipment CSV | Required columns/values, CSV shape | Device references and duplicate identity in build |
-| Embedded antenna library | Shared model/pattern shape and conversion checks | Grid suitability, range ordering; duplicate models in build |
+| Inline or external antenna library | Shared model/pattern shape and conversion checks | Grid suitability, range ordering; duplicate models in build |
 | Standalone antenna YAML/JSON | Existing configuration upload path only | No staged file role yet |
 | Inline metric declaration | Shared parsing and expression grammar | Catalog/dependency/feature/cycle checks deferred |
 | Standalone metric TOML | Existing configuration upload path only | No staged file role yet |

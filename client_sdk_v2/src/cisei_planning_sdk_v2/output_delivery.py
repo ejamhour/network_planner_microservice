@@ -217,15 +217,6 @@ class OutputDelivery:
             latest = row[0] if row else 0
             if outputs["sequence"] < latest:
                 raise ValueError("An older operation cannot replace the current checkpoint")
-            if outputs.get("state", {}).get("applied_placements_removed") is True:
-                name = "outputs/applied_antenna_placements.toml"
-                if name in descriptors or not any(item["role"] == "compiled_scenario" for item in outputs["files"]):
-                    raise ValueError("Invalid applied placements removal")
-                target = _destination(project.path, name)
-                owned = journal.execute("SELECT size, hash FROM files WHERE path=?", (name,)).fetchall()
-                if target.exists() and (_digest(target) not in owned or journal.execute(
-                        "SELECT 1 FROM sources WHERE path=?", (name,)).fetchone()):
-                    raise ValueError("Refusing to remove an unowned or edited placement file")
             for item in descriptors.values():
                 target = _destination(project.path, item["path"])
                 if journal.execute("SELECT 1 FROM sources WHERE path=?", (item["path"],)).fetchone():
@@ -235,6 +226,10 @@ class OutputDelivery:
                     raise ValueError("Case-insensitive output collision")
                 matching = target.is_file() and _digest(target) == (item["size"], item["sha256"])
                 if not matching:
+                    if item["role"] == "placement_layer" and (target.exists() or owned):
+                        raise OutputDeliveryError(operation_id, envelope["data"],
+                            "Local placement changed or was deleted. Synchronize and rebuild.",
+                            conflicting_path=item["path"])
                     if target.exists() and not owned:
                         old = journal.execute("SELECT size, hash FROM files WHERE path=?", (item["path"],)).fetchall()
                         if _digest(target) not in old:
@@ -242,11 +237,6 @@ class OutputDelivery:
                                 "An existing local file blocked delivery", conflicting_path=item["path"])
                     self._download(item, target)
                 journal.execute("INSERT OR REPLACE INTO files VALUES(?,?,?,?,?)", (project.project_id, item["path"], item["size"], item["sha256"], outputs["sequence"]))
-            if outputs.get("state", {}).get("applied_placements_removed") is True:
-                target = _destination(project.path, "outputs/applied_antenna_placements.toml")
-                target.unlink(missing_ok=True)
-                journal.execute("DELETE FROM files WHERE project=? AND path=?",
-                                (project.project_id, "outputs/applied_antenna_placements.toml"))
             journal.execute("UPDATE operations SET complete=1 WHERE project=? AND id=?", (project.project_id, operation_id))
             journal.execute("INSERT OR REPLACE INTO heads VALUES(?,?)", (project.project_id, outputs["sequence"]))
 

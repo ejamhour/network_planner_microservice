@@ -7,7 +7,7 @@ the last compiled file; technical failures retain a failed execution record.
 """
 import sqlite3
 
-from .compiled_scenario import APPLIED_PLACEMENTS
+from .placement_layers import artifacts
 from .diagnostics import ProjectIssue, ProjectReport
 from .operation_execution import OperationExecution
 from .operation_outputs import OperationOutputs
@@ -27,8 +27,7 @@ def build_project_operation(store, identity, operation_id):
             require_mesh_write(store.root / identity["project_id"])
             report = _report_for_inputs(identity, folder, state, inputs, compile_scenario=True)
             files = [(report["compiled_scenario"], "compiled_scenario", "application/json")] if report["valid"] else []
-            if report.get("applied_placements_sha256"):
-                files.append((APPLIED_PLACEMENTS, "applied_placements", "application/toml"))
+            files.extend(artifacts(report.get("placement_layers", [])))
             return outputs.publish(operation_id, request, report, files,
                 input_revision=inputs["input_revision"], input_hash=inputs["input_hash"],
                 checkpoint_keys=("compiled",) if report["valid"] else ())

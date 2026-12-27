@@ -788,3 +788,22 @@ def test_explicit_interface_height_takes_precedence_over_device_default(combined
     site = restored.site_nodes["dual_radio"]
     assert site.devices[0].mount_height_m == 4
     assert [n.extra["mount_height_m"] for n in site.rpl_nodes()] == [9, 12]
+
+
+@pytest.mark.parametrize("name", ["absent.yaml", "../outside.yaml", "broken.yaml", "wrong.csv"])
+def test_external_library_file_errors(tmp_path, name):
+    (tmp_path / "scenario.toml").write_text(f'[files]\nantenna_library = "{name}"\n')
+    (tmp_path / "broken.yaml").write_text("antennas: [")
+    (tmp_path / "wrong.csv").write_text("antennas: []")
+    with pytest.raises(ProjectValidationError) as caught:
+        validate_inputs(tmp_path)
+    assert caught.value.issues[0].file == name
+
+
+def test_external_and_inline_library_conflict(tmp_path):
+    (tmp_path / "scenario.toml").write_text(
+        '[files]\nantenna_library = "custom.yaml"\n[antenna_library]\nantennas = []\n')
+    (tmp_path / "custom.yaml").write_text("antennas: []")
+    with pytest.raises(ProjectValidationError) as caught:
+        validate_inputs(tmp_path)
+    assert "inline" in caught.value.issues[0].message

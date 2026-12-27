@@ -87,7 +87,7 @@ def select_network_groups(source, sets, *, views=None, replacements=(), profiles
 
     sets maps names to {select: SQL}. Each SELECT returns one device_id column.
     A prior group is a relation containing its selected original device records.
-    replacements contains {from_set, replace_with}; first assignment wins.
+    Each replacement uses from_set or device_id with replace_with. First assignment wins.
     No files are written and no instance is modified.
     """
     network = read_existing_network(source, result=result)
@@ -109,6 +109,13 @@ def select_network_groups(source, sets, *, views=None, replacements=(), profiles
         _check(isinstance(definition, dict) and set(definition) == {'select'}
                and isinstance(definition['select'], str) and definition['select'].strip(),
                f'Set {name} requires one nonempty select query.')
+    metadata = network.result or {}
+    parameters = {'infinity': inf, 'has_calculated_solution': bool(metadata.get('project_run'))
+                  and metadata.get('topology_origin') != 'installed'}
+
+    if not sets and not views and replacements and all(
+            isinstance(r, dict) and 'device_id' in r for r in replacements):
+        return _assign(devices, profiles, replacements, {}, {}, [], {}, {}, parameters)
     connection = sqlite3.connect(':memory:')
     schema = {}; memberships = {}; groups = {}; diagnostics = []
     try:
@@ -136,10 +143,6 @@ def select_network_groups(source, sets, *, views=None, replacements=(), profiles
         connection.create_function('distance_m', 4, _distance, deterministic=True)
         connection.commit()
         allowed_tables = set(BASE_COLUMNS) | set(STANDARD_VIEWS) | set(views)
-        metadata = network.result or {}
-        parameters = {'infinity': inf, 'has_calculated_solution': bool(metadata.get('project_run'))
-                      and metadata.get('topology_origin') != 'installed'}
-
         def authorize(action, first, second, database, origin):
             if action == sqlite3.SQLITE_SELECT:
                 return sqlite3.SQLITE_OK
@@ -193,28 +196,35 @@ def select_network_groups(source, sets, *, views=None, replacements=(), profiles
             raise ReplacementSetError(f'View {name}: {exc}. Only snapshot relations, named groups and supported read-only functions are allowed.') from exc
         finally:
             connection.set_authorizer(None)
-        assignments = []; assigned = set()
-        for index, action in enumerate(replacements):
-            _check(isinstance(action, dict) and set(action) == {'from_set', 'replace_with'},
-                   'Each replacement requires from_set and replace_with only.')
-            name, target = action['from_set'], action['replace_with']
-            _check(isinstance(name, str) and name in memberships, 'Replacement references an unknown named set.')
-            _check(isinstance(target, str) and isinstance(profiles.get(target), dict), 'Replacement references an unknown equipment profile.')
-            ids, excluded = [], []
-            for identifier in memberships[name]:
-                if identifier in assigned:
-                    excluded.append({'device_id': identifier, 'reason': 'already_assigned'})
-                elif devices[identifier].get('device_profile') == target:
-                    assigned.add(identifier)
-                    excluded.append({'device_id': identifier, 'reason': 'same_profile'})
-                else:
-                    assignments.append({'id': identifier, 'original': devices[identifier].get('device_profile'),
-                                        'replace_with': target, 'replacement_index': index})
-                    assigned.add(identifier); ids.append(identifier)
-            diagnostics.append({'stage': 'replacement', 'index': index, 'from_set': name,
-                                'replace_with': target, 'selected_ids': ids, 'excluded': excluded})
-        return {'format': 'cisei-network-selection-preview', 'version': 1, 'sets': memberships,
-                'groups': groups, 'assignments': assignments, 'diagnostics': diagnostics,
-                'views': deepcopy(views), 'schema': schema, 'parameters': {'has_calculated_solution': parameters['has_calculated_solution']}}
+        return _assign(devices, profiles, replacements, memberships, groups, diagnostics, views, schema, parameters)
     finally:
         connection.close()
+
+
+def _assign(devices, profiles, replacements, memberships, groups, diagnostics, views, schema, parameters):
+    assignments = []; assigned = set()
+    for index, action in enumerate(replacements):
+        _check(isinstance(action, dict) and set(action) in (
+            {'from_set', 'replace_with'}, {'device_id', 'replace_with'}),
+            'Use exactly one of device_id or from_set with replace_with.')
+        selector = 'device_id' if 'device_id' in action else 'from_set'
+        name, target = action[selector], action['replace_with']
+        source = devices if selector == 'device_id' else memberships
+        _check(isinstance(name, str) and name in source, f'Unknown {selector}: {name}')
+        _check(isinstance(target, str) and isinstance(profiles.get(target), dict), 'Replacement references an unknown equipment profile.')
+        ids, excluded = [], []
+        for identifier in ([name] if selector == 'device_id' else memberships[name]):
+            if identifier in assigned:
+                excluded.append({'device_id': identifier, 'reason': 'already_assigned'})
+            elif devices[identifier].get('device_profile') == target:
+                assigned.add(identifier)
+                excluded.append({'device_id': identifier, 'reason': 'same_profile'})
+            else:
+                assignments.append({'id': identifier, 'original': devices[identifier].get('device_profile'),
+                                    'replace_with': target, 'replacement_index': index})
+                assigned.add(identifier); ids.append(identifier)
+        diagnostics.append({'stage': 'replacement', 'index': index, selector: name,
+                            'replace_with': target, 'selected_ids': ids, 'excluded': excluded})
+    return {'format': 'cisei-network-selection-preview', 'version': 1, 'sets': memberships,
+            'groups': groups, 'assignments': assignments, 'diagnostics': diagnostics,
+            'views': deepcopy(views), 'schema': schema, 'parameters': {'has_calculated_solution': parameters['has_calculated_solution']}}

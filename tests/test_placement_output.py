@@ -9,6 +9,7 @@ from cisei_lib.planners import PlanningScenario, CellPlanner
 from cisei_lib.project_io.placements import apply_placement_document, effective_placements, save_placements
 from test_project_storage import storage, sdk_for
 from test_project_runtime import runtime_session
+from placement_protocol import consolidated
 
 
 def setup_config():
@@ -118,19 +119,19 @@ def test_sdk_cell_policy_and_separate_output_do_not_rewrite_inputs(runtime_sessi
     original = source.read_bytes()
     preview = project.cell.tune_sectors(apply_rotation=False)
     assert preview["valid"], preview
-    before = project.save_placements()
+    before = consolidated(project)
     assert tomlkit.parse(before["content"])["placements"]["tower:d0:i0"]["azimuth_deg"] == 0
     assert project.cell.tune_sectors()["valid"]
-    saved = project.save_placements()
-    output = tomlkit.parse(Path(saved["local_path"]).read_text()).unwrap()
+    saved = consolidated(project)
+    output = tomlkit.parse(saved["content"]).unwrap()
     assert output["placements"]["tower:d0:i0"]["azimuth_deg"] != 0
     assert output["placements"]["tower:d0:i1"]["azimuth_deg"] == 180
     project.cell.build_candidate_edges()
-    assert tomlkit.parse(project.export_placements()["content"]).unwrap() == output
+    assert tomlkit.parse(consolidated(project)["content"]).unwrap() == output
     assert source.read_bytes() == original
     server = store.root / project.project_id / "workspace" / project.project_path
     assert (server / "antenna_placements.toml").read_bytes() == original
-    assert (server / saved["file"]).read_text() == saved["content"]
+    assert (server / "outputs/antenna_placements_001.toml").is_file()
     assert project.sync()["inputs_changed"] is False  # Output is not implicitly uploaded/promoted.
     project.close()
 
@@ -140,8 +141,136 @@ def test_generated_output_refuses_to_overwrite_synced_input(runtime_session, tmp
     sdk = sdk_for(tmp_path / "client", api)
     project, source = make_project(sdk, "outputs/antenna_placements.toml")
     original = source.read_bytes()
-    assert (project.path / "outputs/planning/antenna_placements.toml").is_file()
-    report = project.save_placements()
-    assert not report["valid"] and report["issues"][0]["code"] == "placement_output_is_input"
+    assert not (project.path / "outputs/planning/antenna_placements.toml").exists()
+    assert consolidated(project)["valid"]
     assert source.read_bytes() == original
     project.close()
+
+
+@pytest.mark.parametrize("name", ["models/custom.yaml", "../../antennas/custom.yml", "custom.json"])
+def test_sdk_v2_external_antenna_library(runtime_session, tmp_path, name):
+    import json
+    import yaml
+    _, api, _ = runtime_session
+    sdk = sdk_for(tmp_path / "client", api)
+    project = sdk.open_project(sdk.workspace / "projects/external")
+    doc = tomlkit.parse(source_scenario().to_toml()).unwrap()
+    library = doc.pop("antenna_library")
+    doc["files"] = {"antenna_library": name, "antenna_placements": "placements.toml"}
+    project.scenario_path.write_text(tomlkit.dumps(doc), encoding="utf-8")
+    (project.path / "placements.toml").write_text(tomlkit.dumps(input_document()))
+    path = (project.path / name).resolve()
+    path.parent.mkdir(exist_ok=True, parents=True)
+    pattern = library["antennas"][0]["patterns"][0]
+    pattern["attenuation"] = {0: {-90: 30, 0: 0, 90: 30}, 180: {-90: 30, 0: 20, 90: 30}}
+    encode = json.dumps if name.endswith("json") else yaml.safe_dump
+    path.write_text(encode(library), encoding="utf-8")
+    project.sync()
+    validation = project.validate()
+    assert validation["valid"], validation
+    build = project.build()
+    assert build["valid"], build
+    assert project.activate()["valid"]
+    compiled = (project.path / "compiled_scenario.json").read_bytes()
+    assert b"same-model" in compiled and b"attenuation" in compiled
+    pattern["max_gain_dbi"] = 17.25
+    path.write_text(encode(library), encoding="utf-8")
+    project.sync()
+    assert project.build()["valid"]
+    assert b"17.25" in (project.path / "compiled_scenario.json").read_bytes()
+    path.write_text(encode({"antennas": [{"id": "bad", "patterns": [{}]}]}))
+    project.sync()
+    report = project.validate()
+    assert not report["valid"] and report["issues"][0]["file"] == name
+
+
+def test_opposite_shadow_tracks_rotation_and_survives_export():
+    config = source_scenario().to_config_dict()
+    config["antennas"]["automatic"].update(shadow_opposite=True, shadow_loss_db=6)
+    document = input_document()
+    iid = "tower:d0:i0"
+    document["placements"][iid]["azimuth_deg"] = 270
+    apply_placement_document(config, document)
+    cell = CellPlanner(PlanningScenario.from_config_dict(config))
+    cell.build_primary_candidates()
+    graph = cell.graph
+    nodes = {n.node_id: n for n in graph.rpl_nodes}
+    tx, rx = nodes[iid], nodes["client:d0:i0"]
+    ant = graph.antenna_catalog[tx.extra["antenna_id"]]
+    def gain():
+        return graph._link_antenna_gain(tx, rx, ant)
+    assert ant.effective_shadow_azimuth_deg == 90
+    assert graph._rpl_node_records([tx])[0]["effective_shadow_azimuth_deg"] == 90
+    blocked = gain()
+    ant.shadow_opposite = False
+    assert gain() == pytest.approx(blocked + 6)
+    ant.shadow_opposite = True
+    ant.azimuth_deg = None
+    assert ant.effective_shadow_azimuth_deg is None
+    ant.azimuth_deg = 0
+    assert ant.effective_shadow_azimuth_deg == 180
+    cell.tune_sectors(apply_rotation=True)
+    exported = effective_placements(cell.graph.scenario)
+    fields = exported["placements"][iid]
+    assert fields["shadow_opposite"] is True and "shadow_azimuth_deg" not in fields
+    rebuilt = source_scenario().to_config_dict()
+    apply_placement_document(rebuilt, tomlkit.parse(tomlkit.dumps(exported)).unwrap())
+    restored = PlanningScenario.from_config_dict(rebuilt)
+    assert effective_placements(restored) == exported
+
+
+@pytest.mark.parametrize("profile,override,expected", [
+    ({"shadow_opposite": True}, {"shadow_opposite": False}, None),
+    ({"shadow_opposite": True}, {"shadow_azimuth_deg": 0}, 0),
+    ({"shadow_azimuth_deg": 85}, {"shadow_opposite": True}, 225),
+    ({"shadow_azimuth_deg": 85}, {"azimuth_deg": 45}, 85),
+])
+def test_shadow_placement_overrides_profile(profile, override, expected):
+    config = source_scenario().to_config_dict()
+    config["antennas"]["fixed"].update(profile)
+    apply_placement_document(config, {"placements": {"tower:d0:i0": {"azimuth_deg": 45, **override}}})
+    graph = CellPlanner(PlanningScenario.from_config_dict(config)).graph
+    nodes = {n.node_id: n for n in graph.rpl_nodes}
+    def antenna(i):
+        return graph.antenna_catalog[nodes[f"tower:d0:i{i}"].extra["antenna_id"]]
+    assert antenna(0).effective_shadow_azimuth_deg == expected
+    assert antenna(1).effective_shadow_azimuth_deg == profile.get("shadow_azimuth_deg", 0)
+
+
+@pytest.mark.parametrize("bad", [{"shadow_opposite": 1}, {"shadow_opposite": "false"},
+                                 {"shadow_opposite": True, "shadow_azimuth_deg": 0}])
+def test_shadow_validation_at_both_levels(bad):
+    from cisei_lib.project_io.scenario_syntax import scenario_syntax_issues
+    config = setup_config()
+    config["antennas"]["fixed"].update(bad)
+    assert any(i.field == "antennas.fixed.shadow_opposite" for i in scenario_syntax_issues(config))
+    with pytest.raises(ValueError, match="shadow_opposite"):
+        PlanningScenario.from_config_dict(config)
+    with pytest.raises(ValueError, match="shadow_opposite"):
+        apply_placement_document(source_scenario().to_config_dict(),
+                                 {"placements": {"tower:d0:i0": bad}})
+
+
+def test_v2_opposite_shadow_survives_sector_rotation(runtime_session, tmp_path):
+    _, api, _ = runtime_session
+    sdk = sdk_for(tmp_path / "client", api)
+    project = sdk.open_project(sdk.workspace / "projects/shadow")
+    source = project.path / "antenna_placements.toml"
+    doc = tomlkit.parse(source_scenario().to_toml())
+    doc["files"] = {"antenna_placements": source.name}
+    doc["antennas"]["automatic"]["shadow_opposite"] = True
+    project.scenario_path.write_text(tomlkit.dumps(doc))
+    placement = input_document()
+    placement["placements"]["tower:d0:i1"] = {"shadow_opposite": True}
+    source.write_text(tomlkit.dumps(placement))
+    project.sync()
+    assert project.validate()["valid"]
+    assert project.build()["valid"]
+    assert project.activate()["valid"]
+    project.cell.build_candidate_edges()
+    assert project.cell.apply_sector_orientations()["valid"]
+    saved = tomlkit.parse(consolidated(project)["content"]).unwrap()["placements"]
+    assert saved["tower:d0:i0"]["azimuth_deg"] != 0
+    for iid in ("tower:d0:i0", "tower:d0:i1"):
+        assert saved[iid]["shadow_opposite"] is True
+        assert "shadow_azimuth_deg" not in saved[iid]

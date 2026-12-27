@@ -54,9 +54,50 @@ other interfaces of the same device, retain their existing values.
 - `downtilt_deg`: installation tilt in degrees, positive downward. `tilt_deg`
   is an accepted alias; specifying both is rejected.
 - `beamwidth_deg`: optional sector width, greater than zero and at most 360.
+- `shadow_opposite`: optional boolean on an antenna profile or placement.
+  When true, the shadow center follows the current boresight at
+  `(azimuth_deg + 180) % 360`. An unset azimuth leaves this shadow inactive.
+  North (0 degrees) gives a south-facing shadow (180 degrees).
 - `shadow_azimuth_deg`, `shadow_width_deg`, `shadow_loss_db`: installation
   modifiers supported by the existing antenna evaluator. Width is in (0, 360];
   loss is nonnegative dB.
+
+### Shadow direction and rotation
+
+For a library-backed directional antenna, the following profile places the
+shadow at 225 degrees. It follows later rotations, independently of whether
+the profile allows automatic tuning.
+
+```toml
+# scenario.toml
+[antennas.pop_sector]
+kind = "sector"
+model_id = "commscope_rv_65s_fvb"
+azimuth_deg = 45.0
+shadow_opposite = true
+shadow_width_deg = 60.0
+shadow_loss_db = 6.0
+```
+
+```toml
+# antenna_placements.toml
+[placements."POP:d0:i0"]
+antenna_id = "pop_sector"
+azimuth_deg = 270.0
+shadow_opposite = true  # Shadow at 90 degrees
+
+[placements."POP:d0:i1"]
+antenna_id = "pop_sector"
+shadow_azimuth_deg = 0.0  # Fixed north, even after rotation
+```
+
+A placement can replace either inherited direction mode with the other.
+Setting `shadow_opposite = false` disables an inherited opposite shadow.
+It leaves an explicit shadow direction intact. A single table cannot set
+both `shadow_opposite = true` and `shadow_azimuth_deg`. Export preserves
+the boolean instead of freezing a derived azimuth. With neither direction
+configured, the evaluator applies no shadow. The rectangular sector defaults
+to 60 degrees wide and 8 dB loss. Fixed-gain profiles retain constant gain.
 
 During compilation, omitted orientation/shadow fields use the selected antenna
 profile, and omitted height retains the interface/device value. Loading a saved
@@ -195,3 +236,87 @@ missing nodes. The full effective export is for inspection or explicit promotion
 Only the reserved applied-override file is a generated compiler input. Profiles
 that retain auto_tune=true may be adjusted again in later tuning; select a fixed
 profile when the installation must remain fixed. There is no hidden lock.
+
+## Directional pointing proposal
+
+After activation and Graph candidate generation, call
+`POST /projects/{project_id}/graph/tune-directional-antennas` through the
+normal authorized worker operation protocol. The SDK equivalent is:
+
+```python
+proposal = project.graph.tune_directional_antennas(
+    targets={"leaf:d0:i0": "parent:d0:i0"}, adjust_downtilt=True)
+```
+
+Omit `targets` to select active directional interfaces with exactly one distinct
+installed RF neighbor. Both edge directions count. Internal links and duplicate
+directions do not increase the count. Each splitter branch is independent.
+The installed topology must use parent-to-child edges marked
+`origin = "installed_network"`. Explicit pairs can include relays. Each
+source must be directional and have one compatible, distinct RF peer.
+Only the source is pointed. Angles are clockwise from grid north and
+positive downward for tilt. False preserves the existing tilt. For 3D,
+Network uses terrain plus platform and mounting heights, or a signed
+computed link angle if both terrain elevations are absent. Otherwise it
+samples missing terrain in a batch using the configured Features service
+(optional `geo_base_url` and `geo_timeout`). No propagation computation is requested.
+
+On success, `targets` lists the selected pairs, `changes` contains only
+the new angles, and `content` is the complete proposed placement TOML.
+The operation does not change inputs, active placements or solutions.
+Review the proposal before applying it. The server assigns a project-scoped
+`proposal_id` and records the input revision and compilation hash. Apply by ID
+to reuse the exact reviewed angles without a second terrain request.
+
+```python
+applied = project.graph.apply_directional_antennas(proposal["proposal_id"])
+# To undo generated directional changes later:
+reset = project.graph.reset_directional_antennas()
+```
+
+The worker accepts `POST /projects/{project_id}/graph/directional-antennas/apply`
+with `{"proposal_id": "<preview operation ID>"}` and
+`POST /projects/{project_id}/graph/directional-antennas/reset` without a body.
+Unknown, failed, unrelated and stale previews cannot be applied. On success,
+the server merges the approved fields into `outputs/applied_antenna_placements.toml`,
+recompiles and rebuilds Graph candidates. An azimuth-only change retains an
+existing tilt. The SDK delivers the new compilation, checkpoint and placement
+files for later restore. Recompute metrics and solve again before using routes.
+Source TOML files and reusable propagation features are preserved.
+
+Reset clears generated directional settings across the project, including
+earlier applications. It keeps independent sector overrides and restores
+the source placements. It does not undo just the latest application.
+
+## Graph omni pole shadow tuning
+
+After building Graph candidates, use the following SDK v2 operations.
+
+```python
+preview = project.graph.tune_omni_antennas(shadow_width_deg=60, shadow_loss_db=8)
+if preview["valid"]:
+    print(preview["shadows"])
+    # After reviewing the proposal
+    project.graph.apply_omni_antennas(preview["proposal_id"])
+    # To restore the original omni settings later
+    project.graph.reset_omni_antennas()
+```
+
+Graph POST routes are `tune-omni-antennas`, `omni-antennas/apply` and
+`omni-antennas/reset`. Apply accepts only a current omni proposal ID.
+
+By default, Graph selects active patterned omnis with installed RF neighbors
+in either direction. Internal connections are excluded. To specify neighbors,
+pass `targets={source_id: [peer_id, ...]}`. Optional
+`weights={source_id: {peer_id: weight}}` assigns nonnegative costs, default 1.
+Each source minimizes shadowed weight, then neighbor count, then maximizes
+angular clearance. Equal azimuths retain independent neighbor weights.
+
+Explicit width and loss override source settings for the proposal. Missing
+values default to 60 degrees and 8 dB. The current installation has zero
+shadow loss when no shadow direction is configured. The proposal sets an
+explicit shadow direction and disables shadow_opposite. Each source report
+in `shadows` includes neighbor bearings, before and after losses, local gain
+changes in dB, affected IDs and minimum boundary clearance. To inspect both
+ends together, call prepare_metric_inputs after applying. Reset preserves
+directional pointing. Recompute costs before solving again.

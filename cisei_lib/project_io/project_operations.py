@@ -9,7 +9,8 @@ from contextlib import contextmanager
 
 from .diagnostics import ProjectIssue, ProjectReport, ProjectValidationError
 from .input_validation import validate_inputs
-from .compiled_scenario import APPLIED_PLACEMENTS, build_scenario, read_compiled_scenario
+from .placement_layers import inventory, layer_paths
+from .compiled_scenario import build_scenario, read_compiled_scenario
 from .output_files import file_identity
 from cisei_lib.planners.shared.planning_scenario import PlanningScenario
 
@@ -69,10 +70,8 @@ def load_project_scenario(store, identity):
                     code, message = "compiled_scenario_outdated", "Compiled scenario does not match synchronized inputs. Rebuild the project."
                 else:
                     try:
-                        if digest := saved.get("applied_placements_sha256"):
-                            placement = folder / APPLIED_PLACEMENTS
-                            if placement.resolve() != placement or file_identity(placement)[1] != digest:
-                                raise ValueError("Applied orientations do not match the compiled artifact.")
+                        if saved.get("applied_placements_sha256") or saved.get("placement_layers", []) != inventory(layer_paths(folder)):
+                            raise ValueError("Placement layers differ from compilation")
                         with activation_stage('Construct compiled scenario objects'):
                             scenario = PlanningScenario.from_config_dict(data)
                     except (OSError, ValueError, TypeError, KeyError):

@@ -127,7 +127,7 @@ def test_live_hub_worker_activation_close_and_recovery(tmp_path, monkeypatch):
         cell_solution = cell_project.cell.solve()
         assert cell_solution["valid"] and cell_solution["cell"]["client_service"][0]["served"]
         assert cell_project.cell.save_result()["valid"]
-        assert cell_project.save_placements()["valid"]
+        assert cell_project.graph._request("post", "antenna_placements/consolidate")["valid"]
         assert cell_project.cell.get_solution()["antenna_placements"] == cell_solution["antenna_placements"]
         cell_project.close()
         # A closed project reopens under a new identity from its local artifacts.

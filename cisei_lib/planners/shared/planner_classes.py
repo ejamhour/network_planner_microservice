@@ -159,6 +159,12 @@ class Site:
     y: float | None = None
     kind: str = "field"
     extra: dict[str, Any] = field(default_factory=dict)
+    terrain_elevation_m: float | None = None
+    platform_height_m: float = 0.0
+
+    def __post_init__(self):
+        if not isfinite(self.platform_height_m) or self.platform_height_m < 0:
+            raise ValueError("platform_height_m must be finite and nonnegative")
 
     @property
     def position_id(self) -> str:
@@ -258,6 +264,11 @@ class Site:
             "y": self.y,
         }
 
+        if self.platform_height_m:
+            record["platform_height_m"] = self.platform_height_m
+        if self.terrain_elevation_m is not None:
+            record["terrain_elevation_m"] = self.terrain_elevation_m
+
         if self.lat is not None and self.lon is not None:
             record["pos"] = [self.lat, self.lon]
             record["geometry"] = Point(self.lon, self.lat)
@@ -291,6 +302,20 @@ class AntennaSpec:
     shadow_loss_db: float | None = None
     auto_tune: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
+    shadow_opposite: bool | None = None
+
+    def __post_init__(self):
+        if self.shadow_opposite is not None and not isinstance(self.shadow_opposite, bool):
+            raise ValueError("shadow_opposite must be a boolean")
+        if self.shadow_opposite and self.shadow_azimuth_deg is not None:
+            raise ValueError("shadow_opposite=true conflicts with shadow_azimuth_deg")
+
+    @property
+    def effective_shadow_azimuth_deg(self) -> float | None:
+        """Resolve at evaluation time so rotations never leave a stale shadow."""
+        if self.shadow_opposite:
+            return None if self.azimuth_deg is None else (float(self.azimuth_deg) + 180.0) % 360.0
+        return self.shadow_azimuth_deg
 
     def to_dict(self) -> dict[str, Any]:
         data = {
@@ -305,6 +330,8 @@ class AntennaSpec:
             "shadow_loss_db": self.shadow_loss_db,
             "auto_tune": self.auto_tune,
         }
+        if self.shadow_opposite is not None:
+            data["shadow_opposite"] = self.shadow_opposite
         if self.model_id is None or self.gain_dbi != 0.0:
             data["gain_dbi"] = self.gain_dbi
         data.update(self.extra)
@@ -342,6 +369,13 @@ class Device:
         return data
 
 
+def validate_feeder_loss(value):
+    if (isinstance(value, bool) or not isinstance(value, (float, int))
+            or not isfinite(value) or value < 0):
+        raise ValueError("feeder_loss_db must be a finite nonnegative number")
+    return float(value)
+
+
 @dataclass(slots=True)
 class RadioInterface:
     """Concrete interface; disabled interfaces remain in the scenario inventory."""
@@ -367,6 +401,8 @@ class RadioInterface:
             raise ValueError("Interface connected must be a boolean")
         if self.rank is not None and (type(self.rank) not in (int, float) or not isfinite(self.rank) or self.rank < 0):
             raise ValueError("Interface rank must be finite and nonnegative")
+        if "feeder_loss_db" in self.extra:
+            validate_feeder_loss(self.extra["feeder_loss_db"])
         if self.medium != "external" and None in (self.freq_mhz, self.tx_power_dbm, self.antenna_id):
             raise ValueError("Radio interfaces require frequency, power and antenna")
         if not isinstance(self.enabled, bool):
@@ -415,6 +451,10 @@ class RadioInterface:
             extra["device_can_route"] = device.can_route
 
         extra.update(self.extra)
+        # Resolve the interface override before applying the common platform offset.
+        mount = extra.get("mount_height_m")
+        extra["platform_height_m"] = site.platform_height_m
+        extra["height_agl_m"] = None if mount is None else site.platform_height_m + float(mount)
         extra["enabled"] = self.enabled
 
         connected = self.connected if self.connected is not None else bool(device and device.connected)

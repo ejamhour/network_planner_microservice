@@ -84,7 +84,7 @@ def test_cell_tuning_pruned_interfaces_and_solution_survive_restore(runtime_sess
     original_source = source.read_bytes()
     original_ids = {node.node_id for node in runtime.planning_planners[project.project_id].rpl_nodes}
     assert project.cell.tune_sectors(prune_empty=True)["valid"]
-    effective = project.export_placements()["content"]
+    effective = project.cell.get_candidate_edges()["antenna_placements"]
     retained = {node.node_id for node in runtime.planning_planners[project.project_id].rpl_nodes}
     assert retained < original_ids
     rotations = dict(runtime.cell_planners[project.project_id].sector_rotation_by_site)
@@ -98,7 +98,7 @@ def test_cell_tuning_pruned_interfaces_and_solution_survive_restore(runtime_sess
         assert project.activate()["checkpoint_restored"]
         assert project.cell.get_candidate_edges() == candidates
         assert runtime.cell_planners[project.project_id].sector_rotation_by_site == rotations
-        assert project.export_placements()["content"] == effective
+        assert project.cell.get_candidate_edges()["antenna_placements"] == effective
     assert {node.node_id for node in runtime.planning_planners[project.project_id].rpl_nodes} == retained
     assert source.read_bytes() == original_source
     project.cell.compute_metrics(edge_metrics=costs(candidates))
@@ -251,9 +251,9 @@ def test_changed_compiled_artifact_cannot_reuse_old_active_state(runtime_session
     assert project.graph.get_result()["issues"][0]["code"] == "result_compilation_outdated"
     stale = project.graph.compute_metrics(edge_metrics=[])
     assert not stale["valid"] and stale["issues"][0]["code"] == "active_compiled_outdated"
-    assert not project.activate()["valid"]
-    worker_disconnect(runtime)
     report = project.activate()
+    assert not report["reused"]
+    assert project.activate()["reused"]
     assert report["valid"] and not report["checkpoint_restored"]
     assert runtime.active_compiled_hash != previous
     candidates = project.graph.build_candidate_edges()

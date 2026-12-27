@@ -71,6 +71,7 @@ of paths, or tables of named paths. For example:
 ```toml
 [files]
 nodes = "inputs/nodes.csv"
+antenna_library = "../../antennas/custom.yaml"
 antenna_placements = "inputs/antenna_placements.toml"
 
 [files.metrics]
@@ -83,11 +84,11 @@ original TOML bytes and relative references are not rewritten. The service's
 global antenna/metric catalogs are unaffected. Legacy scattered source
 references are not inferred: complete `[files]` when adopting this sync path.
 The generic transfer format can select other role names, but the current
-compiler accepts only `nodes`, `antenna_placements`, `poles`, `attached_equipment`
-and `metrics`. `[files.metrics]` maps technologies to metric TOML files and is
-implemented. Do not also define the same technology inline under `[metrics]`.
-External `[files].antenna_library` is not implemented by the compiler; embed
-custom model definitions in the scenario's `antenna_library` table instead.
+compiler accepts `nodes`, `antenna_library`, `antenna_placements`, `poles`,
+`attached_equipment`, `failures` and `metrics`. The `antenna_library` role
+takes one YAML or JSON path. Do not also declare an inline library.
+`[files.metrics]` maps technologies to metric TOML files. Do not define
+the same technology inline under `[metrics]`.
 
 Only selected inputs are sent: unlisted results, HTML, cache files and other
 workspace contents are not cloned. Session credentials are rejected even when

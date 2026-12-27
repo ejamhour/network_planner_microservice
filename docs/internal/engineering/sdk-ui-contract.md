@@ -4,6 +4,65 @@ Agreed 2026-11-24. This document records the responsibility boundaries for SDK v
 UI migration. It is an architectural agreement, not a claim that the viewers or
 notebook tools have already been migrated.
 
+## Reproducibility of permanent network changes
+
+All permanent changes to the network must be reproducible from the project's
+documented, user-editable source files alone. This rule applies to every
+planner and authoring method, including manual edits, SDK calls, panels,
+notebooks and automated recommendations.
+
+The server may calculate proposals and maintain temporary planning state.
+A change becomes permanent when the accepted configuration is recorded in
+the source files. The SDK may help users review and save changes explicitly.
+A generated file may become a source file through explicit adoption as a
+documented project input. The compiler must never implicitly apply an override
+merely because a previous operation left a file in the output directory.
+
+To verify reproducibility, copy only the source files into a clean workspace,
+synchronize them to a fresh server project and compile with the same compiler
+version. The resulting network configuration must include every accepted
+permanent change without replaying decisions or requiring a previous compiled
+scenario, checkpoint, operation journal, kernel state or generated outputs.
+This requirement concerns the network configuration. Cached computations and
+historical reports may be persisted separately.
+
+A working configuration may additionally use temporary layers defined by a
+project contract. The [ordered antenna placement layers](../../../project-contracts/antenna-placements.toml.md#ordered-working-layers)
+are one such case. The SDK synchronizes their explicit inventory separately
+from permanent sources. The server resolves the selected layers. Removing
+all layers restores the baseline on recompilation. Only explicit consolidation
+promotes working changes into editable inputs, with backups managed by the SDK.
+This rule takes precedence over earlier single-override and export behavior.
+
+## Antenna orientation
+
+Server callers (Graph, Mesh or Cell) select the specialized algorithm, resolve
+eligible interfaces and neighbors, and convert topology, model parameters and
+terrain data into physical inputs. They translate results back to placements
+and evaluate network effects. Keep routing policy, IDs, file formats and
+model lookup outside orientation algorithms.
+
+AntennaPlanner orientation methods accept coordinates, heights, angles and
+numerical constraints as needed. Each method solves one geometric problem.
+Avoid dispatch by antenna model. Directional pointing takes one source and
+one target. Batch selection and iteration belong to the caller. Radiation
+pattern evaluation may separately use the antenna library.
+
+### Sector rotation
+
+`AntennaPlanner.suggest_sector_orientation` searches a common azimuth offset
+for tunable sectors at one origin. The caller supplies bearings, initial axes,
+beamwidths, optional tuning flags, sector-by-target eligibility and
+optional nonnegative load per target. Cell supplies interface compatibility,
+uses unit loads and maps the resulting rotation back to the site.
+
+Each target contributes once to overall coverage and to every eligible sector
+covering it. The score combines the uncovered fraction and the population
+standard deviation of sector loads divided by their mean. The result reports
+the starting and selected orientations with covered target indices per sector.
+An overlapping target is a candidate for multiple sectors. Exclusive traffic
+assignment and routing remain caller decisions.
+
 ## Server and client responsibilities
 
 The server is independent of the UI. It owns project interpretation, validation,

@@ -14,9 +14,6 @@ class Cell:
         self.project.calls.append(('build', kw)); self.project.graph = True
         self.project.complete = self.project.solved = False
         return {'valid': True}
-    def remove_sector_orientations(self):
-        self.project.calls.append(('reset', {})); self.project.complete = self.project.solved = False
-        return {'valid': True}
     def apply_sector_orientations(self, **kw):
         self.build_candidate_edges(**kw); self.project.calls.append(('tune', kw))
         return {'valid': True, 'rotation': []}
@@ -107,13 +104,12 @@ def test_bad_settings_fail_before_mutating_server_and_are_escaped(panel):
     assert not control.busy
 
 
-def test_changed_filters_block_stale_costs_and_reset_uses_requested_filters(panel):
+def test_changed_filters_block_stale_costs_until_rebuild(panel):
     control, project, _ = panel
     for action in ('open', 'candidates', 'metrics', 'solve'): run(control, action)
     control.distance.value = '10000'
     assert control.buttons['metrics'].disabled and control.buttons['solve'].disabled
-    run(control, 'reset')
-    assert project.calls[-2][0] == 'reset'
+    run(control, 'candidates')
     assert project.calls[-1] == ('build', dict(sector_aware=True, limit_m=10000.0, degree=None))
     assert not control.buttons['metrics'].disabled
     assert control.buttons['solve'].disabled
@@ -157,7 +153,8 @@ def test_prepare_project_reuses_original_folder_identity_and_outputs(panel, tmp_
     monkeypatch.setattr(ui, '_example_client', lambda *a: (SimpleNamespace(workspace=tmp_path), source))
     opened = []
     monkeypatch.setattr(ui, '_open_local_project', lambda client, folder: opened.append(folder) or project)
-    project.sync = project.validate = project.build = lambda: {'valid': True}
+    project.restore = lambda **kwargs: {'valid': True}
+    project.sync = project.validate = project.build = lambda **kwargs: {'valid': True}
     project.status = lambda **kw: {'operations': {'restore': {'ready': False}, 'activate': {'ready': True}}}
     assert control._prepare_project() is project
     assert control._prepare_project() is project
@@ -318,8 +315,8 @@ def test_simulation_panel_restores_shared_results_without_computation(tmp_path, 
     assert control.metrics['complete'] and control.solution['valid']
     toolbar=control.widget.children[1].children
     assert control.buttons['open'] not in toolbar
-    assert control.buttons['tune'] not in toolbar and control.buttons['reset'] not in toolbar
-    assert control.buttons['tune'].disabled and control.buttons['reset'].disabled
+    assert control.buttons['tune'] not in toolbar and 'reset' not in control.buttons
+    assert control.buttons['tune'].disabled
     assert not control.buttons['solve'].disabled
     control.feature_group.value='full'
     assert control.buttons['solve'].disabled

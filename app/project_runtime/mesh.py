@@ -323,7 +323,7 @@ async def inspect_mesh_link(request: Request, src: str, dst: str, authorized=Dep
             tx, rx = source.extra, parent.extra
             link = dict(tx=engine.graph.nodes[tx['site_id']].site.geo_pos,
                         rx=engine.graph.nodes[rx['site_id']].site.geo_pos,
-                        tx_ha=tx['mount_height_m'], rx_ha=rx['mount_height_m'], freq_mhz=tx['freq_mhz'])
+                        tx_ha=tx['height_agl_m'], rx_ha=rx['height_agl_m'], freq_mhz=tx['freq_mhz'])
             if link['tx_ha'] is None or link['rx_ha'] is None or not link['freq_mhz']:
                 raise ValueError('Set endpoint mount heights and a valid frequency before inspection.')
         except ValueError as exc:

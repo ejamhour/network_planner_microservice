@@ -1,5 +1,7 @@
 # Engineering TODO
 
+- [ ] For the next release, move examples_v2 out of the Network source repository and package the notebooks, inputs and solved projects as a versioned bundle. Evaluate publishing it as a cisei-deploy release asset. Pin the bundle version and checksum in the deployment configuration, verify it during the Network Docker build and include it in the image. Test that Jupyter can still initialize a workspace through Network over the internal Docker network without a separate download, and that saved projects restore correctly.
+
 - [ ] Review redundant candidate evaluation with `preserve_planned_links=True`. In E13_02 all 85 additional candidates had metrics. Of these, 66 connected interfaces already joined by a path of mandatory installed links. Check whether to exclude such pairs before degree selection and RF evaluation for single-parent planning. Keep candidates that can reconnect components or reuse new repeaters. Verify alternate-parent requirements and distinguish cached metrics from new Features calls.
 
 - [ ] Design a single user sign-in through Planning SDK v2 for Network and Features. Review how interactive inspectors and Network workers acting on behalf of a user obtain scoped Features access, how each service verifies identity and permissions, and how expiry, renewal, logout and worker cleanup interact. Keep credentials out of notebooks, project artifacts and logs. Current worker registration tokens manage sessions and do not establish a shared user identity.

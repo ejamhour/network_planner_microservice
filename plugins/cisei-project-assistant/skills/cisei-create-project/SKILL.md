@@ -51,8 +51,8 @@ Use `cisei_planning_sdk_v2`. Keep stable site IDs and the site's actual device /
 interface structure. Write ordinary `scenario.toml`, `[files]` companion inputs
 and documented metric files. Antenna policy is `auto_tune` on a scenario antenna
 profile, default false; it is not `auto` or a placement/model-library field.
-Custom antenna models can be embedded in `antenna_library`; an external
-`[files].antenna_library` compiler role is not implemented.
+Reference custom antenna models with `[files].antenna_library` (YAML or
+JSON). Inline `antenna_library` is also supported. Choose one source.
 
 When revising an existing study, preserve its identity unless a distinct study
 is intended. Notebook/panel variants share their project. For a derived hybrid

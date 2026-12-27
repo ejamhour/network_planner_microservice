@@ -5,34 +5,44 @@ or scenario-local definitions. The interface's
 `antenna_id` selects a scenario antenna profile. That profile's `model_id`
 selects the model.
 
-## SDK v2: embedded model definitions
+## SDK v2 external antenna libraries
 
-SDK v2 uploads raw scenario inputs and the server loads their models. For a
-custom model, embed the library in `scenario.toml`:
+Reference a YAML or JSON file in the project. For a shared library in the
+SDK workspace, use `../../antennas/custom.yaml` from a project under `projects/`.
 
 ```toml
-[[antenna_library.antennas]]
-id = "custom_omni"
-type = "omni"
+[files]
+antenna_library = "antennas/custom.yaml"
+antenna_placements = "antenna_placements.toml"
 
-[[antenna_library.antennas.patterns]]
-frequency_mhz = 450.0
-max_gain_dbi = 3.0
-
-[antennas.lte_terminal]
+[antennas.field_radio]
+kind = "omni"
 model_id = "custom_omni"
-auto_tune = false
 ```
 
-Then explicitly sync, validate, build and activate the project before generating
-candidates and computing metrics. Built-in model IDs need no embedded copy.
-The server currently does not accept `antenna_library` as a `[files]` compiler
-role. Listing a YAML path there can transfer bytes but validation/build rejects
-the unsupported role; it does not load the library.
+An illustrative azimuth-invariant pattern with a vertical cut in
+`antennas/custom.yaml` looks like this.
 
-`auto_tune` belongs to `[antennas.<profile>]`, defaults to `false`, and is not a
-model-library or placement field. It permits explicit Cell azimuth tuning;
-it does not run a search during sync/build. See the
+```yaml
+version: 1
+antennas:
+  - id: custom_omni
+    type: omni
+    patterns:
+      - frequency_mhz: 900
+        max_gain_dbi: 8.15
+        attenuation:
+          0: {-90: 30, -15: 6, 0: 0, 15: 6, 90: 30}
+```
+
+The SDK syncs the file. The server validates its contents and includes
+the model definitions in the compiled scenario. After library edits, sync,
+validate, rebuild and activate. The built-in catalog is unchanged.
+
+Existing inline `[[antenna_library.antennas]]` definitions remain supported.
+Choose one source per project. Declaring both sources fails validation.
+
+`auto_tune` belongs to the antenna profile and defaults to false. See the
 [placement and tuning contract](antenna-placements.toml.md#profile-controlled-auto-tuning).
 
 ## Legacy SDK: external YAML/JSON

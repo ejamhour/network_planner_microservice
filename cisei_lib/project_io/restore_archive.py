@@ -14,7 +14,7 @@ from zipfile import ZIP_STORED, ZipFile, BadZipFile
 from .operation_outputs import output_path
 
 MANIFEST = ".restore-manifest.json"
-ROLES = {"compiled_scenario", "planning_checkpoint", "feature_cache", "feature_cache_index", "mesh_preparation", "placements", "result", "mesh_proposal", "mesh_proposal_state", "applied_placements"}
+ROLES = {"compiled_scenario", "planning_checkpoint", "feature_cache", "feature_cache_index", "mesh_preparation", "placements", "result", "mesh_proposal", "mesh_proposal_state", "applied_placements", "placement_layer"}
 
 
 class RestoreInputError(ValueError):
@@ -94,7 +94,10 @@ def _validate_descriptor(item, folder):
         "placements": {"outputs/antenna_placements.toml", "outputs/planning/antenna_placements.toml"},
         "applied_placements": {"outputs/applied_antenna_placements.toml"},
         "mesh_proposal_state": {"outputs/mesh/proposal.json"}}
-    if item["role"] == "feature_cache":
+    if item["role"] == "placement_layer":
+        from .placement_layers import layer_number
+        layer_number(item["path"])
+    elif item["role"] == "feature_cache":
         if not re.fullmatch(r"outputs/features/[0-9a-f]{32}/[0-9]+-[0-9]+\.json", item["path"]):
             raise ValueError("Invalid feature chunk path")
     elif item["role"] == "mesh_proposal":

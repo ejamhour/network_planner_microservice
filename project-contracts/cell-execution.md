@@ -5,6 +5,13 @@ Graph execution first. The metric/solver transport protocol is implemented once
 for sibling Graph and Cell interfaces; the existing Cell engine owns its current
 candidate graph, placements and primary technology.
 
+**Placement migration.** The [ordered working layers contract](antenna-placements.toml.md#ordered-working-layers)
+supersedes the single-file placement behavior documented here. Existing
+implementations still use the legacy paths. Numbered layers must survive
+delivery and reopening without automatic promotion or restoration of deleted
+files. The permanent baseline changes only through explicit input edits or
+consolidation.
+
 ## Sequence
 
 After sync, validate, build and activate:

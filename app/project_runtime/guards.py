@@ -22,13 +22,13 @@ async def operation_prerequisite(runtime, store, identity, *, allow_pending=Fals
     except MeshStateConflict as exc:
         return exc.code, str(exc)
     if await run_in_threadpool(current_project_inputs, store, identity) != active:
-        return "active_project_outdated", "Close the project, rebuild if needed, and activate again."
+        return "active_project_outdated", "Build the synchronized inputs and activate the project again."
     publication = await run_in_threadpool(OperationOutputs(store, identity).checkpoint, "compiled")
     if publication is not None:
         descriptors = publication["outputs"]["files"] + publication["outputs"].get("requires", [])
         compiled = next((item for item in descriptors if item["role"] == "compiled_scenario"), None)
         if compiled is not None and runtime.active_compiled_hash != compiled["sha256"]:
-            return "active_compiled_outdated", "Compiled scenario changed. Close and activate the project again."
+            return "active_compiled_outdated", "Compiled scenario changed. Activate the project again."
     if any(state.get("status") == "running" and state.get("run_id") != operation_id for state in runtime.mesh_progress.values()):
         return "project_busy", "Wait for background planning to finish before starting another operation."
 

@@ -5,7 +5,7 @@ from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project, authorized_close
 from pydantic import BaseModel, ConfigDict, Field
 from cisei_lib.project_io.project_close import prepare_close, delete_closed_project, CloseBlocked
-from cisei_lib.project_io.project_operations import load_project_scenario, current_project_inputs
+from cisei_lib.project_io.project_operations import load_project_scenario
 from cisei_lib.project_io.operation_outputs import OperationOutputs
 from app.project_runtime.feature_artifacts import restore_features
 from app.project_runtime.planning_checkpoints import restore_planning
@@ -46,20 +46,20 @@ async def _activate_project(request, authorized):
         if active is not None:
             if runtime.project_cleanup_pending:
                 raise HTTPException(503, detail={"code": "project_cleanup_failed", "message": "Retry close before using this project."})
-            # Do not silently discard computed planners or features on repeat activation.
-            inputs = await run_in_threadpool(current_project_inputs, store, identity)
-            if inputs != active:
-                return {"status": "OK", "kind": "json", "data": {
-                    "valid": False, "stage": "scenario_load", **inputs,
-                    "issues": [{"code": "active_project_outdated", "severity": "error",
-                                "message": "Close the active project, rebuild if needed, and activate again."}]}}
             issue = await operation_prerequisite(runtime, store, identity, allow_pending=True)
-            if issue:
+            if not issue:
                 return {"status": "OK", "kind": "json", "data": {
-                    "valid": False, "stage": "scenario_load", **inputs,
+                    "valid": True, "stage": "scenario_load", "issues": [], **active, "reused": True}}
+            stale = {"active_project_outdated", "active_compiled_outdated"}
+            if issue[0] in stale:
+                # Reuse permits a pending proposal. Replacing the planner must not discard it.
+                issue = await operation_prerequisite(runtime, store, identity)
+            if issue and issue[0] not in stale:
+                return {"status": "OK", "kind": "json", "data": {
+                    "valid": False, "stage": "scenario_load", **active,
                     "issues": [{"code": issue[0], "severity": "error", "message": issue[1]}]}}
-            return {"status": "OK", "kind": "json", "data": {
-                "valid": True, "stage": "scenario_load", "issues": [], **active, "reused": True}}
+            if any(state.get("status") == "running" for state in runtime.mesh_progress.values()):
+                raise HTTPException(409, detail={"code": "project_busy", "message": "Wait for planning to finish."})
         from cisei_lib.project_io.operation_execution import OperationExecution
         with activation_stage('Reconcile interrupted operations'):
             await run_in_threadpool(OperationExecution(OperationOutputs(store, identity)).reconcile_background)
@@ -78,6 +78,10 @@ async def _activate_project(request, authorized):
                 return {"status": "OK", "kind": "json", "data": {**report, "valid": False, "reused": False,
                     "issues": [{"code": "invalid_planning_checkpoint", "severity": "error",
                                 "message": "Saved planning checkpoint is incomplete or invalid; activation was not performed."}]}}
+            if active is not None:
+                for name in ("planning_planners", "mesh_planners", "cell_planners", "mesh_progress",
+                             "feature_caches", "candidate_options", "planning_runs"):
+                    getattr(runtime, name).pop(identity["project_id"], None)
             if cache is not None:
                 runtime.feature_caches[identity["project_id"]] = cache
             runtime.planning_scenarios[identity["project_id"]] = scenario

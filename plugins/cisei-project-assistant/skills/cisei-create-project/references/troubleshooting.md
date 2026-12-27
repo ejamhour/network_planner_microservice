@@ -4,7 +4,7 @@
 | --- | --- |
 | Files written but project not validated | Sync raw sources, then call server validation. Writing TOML is not a completed build. |
 | Unknown profile/interface/antenna | Check spelling and hierarchy; use profile IDs in inputs, concrete interface IDs in placements/edges. Never expose generated `__placement_*` IDs as user-selected profiles. |
-| External antenna YAML listed under `[files]` fails | Embed model definitions in `antenna_library`; the compiler has no `antenna_library` file role. Legacy upload calls are not v2 methods. |
+| External antenna YAML fails | Check the file path, model IDs, frequency patterns and validation report. Remove duplicate inline library declarations. |
 | Link costs incomplete | Inspect metric `valid`, `issues`, `complete`, progress and Features reachability. It can be extraction failure or unfinished batching; it does not prove the service is absent. |
 | Terrain route unavailable | Verify the updated Features worker handles `POST /terrain_propagation`. A responding hub OpenAPI route alone does not establish that. No automatic fallback occurs. |
 | Metric needs missing descriptors | Choose full extraction or a metric explicitly compatible with terrain. Absent fields are not calculated zeros. |

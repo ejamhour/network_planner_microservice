@@ -7,7 +7,12 @@ module contains neither planner algorithms nor another planner inheritance tier.
 """
 
 
+from contextlib import nullcontext
+
 from ..context import context_for
+
+# Optional presentation hook. Headless SDK calls have no UI dependencies.
+_metric_progress = nullcontext
 
 
 class PlanningOperations:
@@ -77,6 +82,31 @@ class PlanningOperations:
     def get_candidate_edges(self):
         """Inspect this planner's current candidates; never generate them."""
         return self._request("get", "candidate_edges", params={"planner": self.kind})
+
+
+def extract_features(self, **options):
+    """Fetch candidate geography only. Accepts the same options as prepare_metric_inputs."""
+    return _preview_inputs(self, "features/extract", **options)
+
+
+def prepare_metric_inputs(self, *, placement_level=None, **options):
+    """Preview metric inputs through a layer number. Zero selects baseline, None uses all."""
+    with _metric_progress(placement_level):
+        return _preview_inputs(self, "metrics/prepare", placement_level=placement_level, **options)
+
+
+def _preview_inputs(self, endpoint, *, placement_level=None, geo_base_url=None, batch_offset=0, batch_size=None,
+                    bidirectional=None, assume_symmetric_features=None, geo_user_prefix="planning-api",
+                    geo_pool_size=1, geo_timeout=None, feature_cache_name=None, feature_group="full"):
+    context = context_for(self._project)
+    return self._request("post", f"{self.kind}/{endpoint}", artifact_operation=True, json={
+        **({"placement_level": placement_level} if placement_level is not None else {}),
+        "geo_base_url": context.features_url if geo_base_url is None else geo_base_url,
+        "geo_timeout": context.features_timeout if geo_timeout is None else geo_timeout,
+        "feature_cache_name": feature_cache_name, "feature_group": feature_group,
+        "batch_offset": batch_offset, "batch_size": batch_size,
+        "bidirectional": bidirectional, "assume_symmetric_features": assume_symmetric_features,
+        "geo_user_prefix": geo_user_prefix, "geo_pool_size": geo_pool_size})
 
 
 def compute_metrics(self, *, edge_metrics=None, complete_static_metrics=False, geo_base_url=None, batch_offset=0,

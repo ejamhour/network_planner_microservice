@@ -5,3 +5,6 @@ from .hybrid import HybridPlanningPanel
 from .mesh import MeshPlanningPanel
 
 __all__ = ['BasePlanningPanel', 'CellPlanningPanel', 'HybridPlanningPanel', 'MeshPlanningPanel']
+
+from .antenna import AntennaPlanningPanel
+__all__ += ["AntennaPlanningPanel"]

@@ -87,7 +87,7 @@ def test_prepare_conflict_explains_keep_or_backed_up_reapply(tmp_path,monkeypatc
     from cisei_planning_sdk_v2.authoring import ReplacementSetError
     p=panel(tmp_path)
     def conflict(*a,**kw):
-        raise ReplacementSetError('Prepared inputs differ; phase 2 already contains a different study.')
+        raise ReplacementSetError('Destination already contains a project.')
     monkeypatch.setattr(ui,'prepare_derived_project',conflict)
     asyncio.run(p.run('prepare'))
     assert 'Open phase 2' in p.status.value

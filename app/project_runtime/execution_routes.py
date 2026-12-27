@@ -10,6 +10,8 @@ from fastapi import APIRouter, Depends, Request, HTTPException, Header
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 from app.routes_projects import authorized_project
+from app.feature_cache import FeatureCache
+from app.planning_support import metric_geo
 from app.planning_support import MetricComputeBody, SolveBody, _metrics_response
 from cisei_lib.project_io.diagnostics import ProjectValidationError
 from cisei_lib.project_io.planning_results import load_planning_result
@@ -25,6 +27,12 @@ class MetricBody(MetricComputeBody):
     model_config = ConfigDict(extra="forbid")
     include_features: Literal[False] = False
     bidirectional: bool | None = None
+
+
+class InputBody(MetricBody):
+    placement_level: int | None = Field(default=None, ge=0, strict=True)
+    edge_metrics: None = None
+    complete_static_metrics: Literal[False] = False
 
 
 class NetworkSolveBody(SolveBody):
@@ -73,11 +81,76 @@ class FailurePathsBody(PathEvaluationBody):
     failed_links: list[tuple[str, str]]
 
 
+def _comparison_graph(store, identity, active, level, planner):
+    """Evaluate the same link set using an isolated compilation at a cutoff."""
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+    from cisei_lib.planners import GraphPlanner
+    from cisei_lib.project_io.compiled_scenario import build_scenario, load_compiled_scenario
+    from cisei_lib.project_io.project_operations import _locked_inputs
+
+    with _locked_inputs(store, identity) as (folder, _, inputs), TemporaryDirectory() as work:
+        if inputs != active:
+            raise ValueError("Project changed before comparison")
+        path = build_scenario(folder, destination=Path(work) / "compiled_scenario.json",
+                              placement_level=level)
+        graph = GraphPlanner(load_compiled_scenario(path))
+        graph.set_candidate_edges(planner.candidate_edges, attrs_by_edge=planner.candidate_edge_attrs)
+        return graph
+
+
 def execution_router(planner_kind):
     """Register the same stage protocol for an explicitly supported planner."""
     if planner_kind not in {"graph", "cell", "mesh"}:
         raise ValueError("Unsupported network execution adapter")
     router = APIRouter(tags=[f"project {planner_kind} execution"])
+
+    @router.post("/features/extract")
+    @router.post("/metrics/prepare")
+    async def preview_inputs(request: Request, body: InputBody,
+                             x_operation_id: str | None = Header(default=None, pattern=r"^[0-9a-f]{32}$"),
+                             authorized=Depends(authorized_project)):
+        store, identity, _ = authorized
+        runtime = request.app.state.runtime
+        pid = identity["project_id"]
+        prepare = request.url.path.endswith("/metrics/prepare")
+        suffix = "metrics/prepare" if prepare else "features/extract"
+        stage = f"{planner_kind}_metric_inputs" if prepare else f"{planner_kind}_features"
+
+        async def action():
+            issue = await execution_prerequisite(runtime, store, identity, planner_kind=planner_kind)
+            if issue:
+                return operation_failure(issue, stage=stage)
+            planner = runtime.planning_planners[pid]
+            mesh = runtime.mesh_planners.get(pid) if planner_kind == "mesh" else None
+            start = body.batch_offset
+            edges = planner.candidate_edges[start:None if body.batch_size is None else start + body.batch_size]
+            try:
+                if body.placement_level is not None:
+                    if not prepare:
+                        raise ValueError("placement_level requires metrics/prepare")
+                    planner = await run_in_threadpool(_comparison_graph, store, identity,
+                        runtime.active_project, body.placement_level, planner)
+                geo = metric_geo(runtime, runtime.feature_caches.setdefault(pid, FeatureCache()), body)
+                operation = planner.prepare_metric_inputs if prepare else planner.extract_features
+                records = await operation(geo, edges,
+                    bidirectional=planner_kind == "mesh" if body.bidirectional is None else body.bidirectional,
+                    assume_symmetric_features=(mesh.assume_symmetric_features if mesh else False)
+                        if body.assume_symmetric_features is None else body.assume_symmetric_features)
+            except (ValueError, KeyError, TypeError) as exc:
+                return operation_failure(("input_preparation_failed", str(exc)), stage=stage)
+            total = len(planner.candidate_edges)
+            end = start + len(edges)
+            return {"status": "OK", "kind": "json", "data": {
+                "valid": True, "stage": stage, "issues": [], **runtime.active_project,
+                "complete": end >= total, "batch": {"offset": start, "total": total,
+                    "next_offset": end if end < total else None},
+                "records": [{"src": a, "dst": b, **record} for (a, b), record in records.items()]}}
+
+        return await run_project_operation(runtime, store, identity, x_operation_id,
+            {"method": "POST", "path": f"/projects/{pid}/{planner_kind}/{suffix}",
+             "body": body.model_dump(mode="json")}, action, stage=stage,
+            capture_planning=body.placement_level is None)
 
     @router.post("/metrics/compute")
     async def compute_metrics(request: Request, body: MetricBody,

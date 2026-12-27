@@ -12,16 +12,16 @@ from test_sdk_viewers import Payload
 from test_project_runtime import runtime_session, worker_disconnect
 from test_placement_output import make_project
 from test_project_graph import costs
+from placement_protocol import consolidated, reset_layers, sync_current
 
 
 def test_reset_cell_orientations_after_resume_preserves_features(runtime_session, tmp_path):
-    _, api, runtime = runtime_session
+    store, api, runtime = runtime_session
     project, source = make_project(sdk_for(tmp_path / "client", api))
     compiled = project.path / "compiled_scenario.json"
     inputs = (compiled.read_bytes(), source.read_bytes())
-    placements = project.path / "outputs/antenna_placements.toml"
-    original = tomlkit.parse(placements.read_text()).unwrap()
-    applied = project.path / "outputs/applied_antenna_placements.toml"
+    original = tomlkit.parse(consolidated(project)["content"]).unwrap()
+    applied = project.path / "outputs/antenna_placements_001.toml"
 
     class Geo:
         async def get_features(self, *args, **kwargs):
@@ -35,12 +35,13 @@ def test_reset_cell_orientations_after_resume_preserves_features(runtime_session
     assert project.cell.apply_sector_orientations()["valid"]
     assert applied.is_file()
     assert compiled.read_bytes() != inputs[0]
-    assert tomlkit.parse(placements.read_text()).unwrap() != original
-    assert project.build()["applied_placements_sha256"]
+    assert tomlkit.parse(consolidated(project)["content"]).unwrap() != original
+    assert project.build()["placement_layers"]
     # A new remote project must restore the generated placement as a compiler dependency.
     project.close()
     project = project._client.open_project(project.path, mode="new")
     project.sync()
+    sync_current(store, project, tmp_path)
     assert project.restore()["valid"]
     assert project.activate()["checkpoint_restored"]
     cache = project.path / "outputs/features/index.json"
@@ -50,31 +51,31 @@ def test_reset_cell_orientations_after_resume_preserves_features(runtime_session
         pytest.fail("Reset and recalculation of cached links should not contact Features")
 
     runtime.get_geo_pool = no_features
-    reset = project.cell.remove_sector_orientations()
-    assert reset["valid"] and reset["reset_sites"] == ["tower"], reset
-    assert tomlkit.parse(placements.read_text()).unwrap() == original
+    reset_layers(store, project, tmp_path, runtime)
+    assert tomlkit.parse(consolidated(project)["content"]).unwrap() == original
     assert cache.read_bytes() == saved_cache
     assert not applied.exists()
     assert source.read_bytes() == inputs[1]
-    assert "applied_placements_sha256" not in json.loads(compiled.read_bytes())["build_report"]
+    assert not json.loads(compiled.read_bytes())["build_report"]["placement_layers"]
     assert project.cell.solve()["issues"][0]["code"] == "metrics_incomplete"
     worker_disconnect(runtime)
     assert project.activate()["checkpoint_restored"]
     assert project.cell.compute_metrics(geo_base_url="http://features.test")["complete"]
     solved = project.cell.solve()
     assert solved["valid"]
-    assert project.cell.reset_sector_orientations()["reset_sites"] == []
+    assert not sync_current(store, project, tmp_path)["inputs_changed"]
     assert project.cell.get_solution()["parameter_hash"] == solved["parameter_hash"]
     project.close()
     project = project._client.open_project(project.path, mode="new")
     project.sync()
+    sync_current(store, project, tmp_path)
     assert project.restore()["valid"]
     assert project.activate()["checkpoint_restored"]
     assert not applied.exists()
 
 
 def test_complete_cell_workflow_tuned_result_and_worker_independent_retrieval(runtime_session, tmp_path, monkeypatch):
-    _, api, runtime = runtime_session
+    store, api, runtime = runtime_session
     sdk = sdk_for(tmp_path / "client", api)
     project, source = make_project(sdk)
     original = source.read_bytes()
@@ -85,7 +86,7 @@ def test_complete_cell_workflow_tuned_result_and_worker_independent_retrieval(ru
     assert project.cell.evaluate(rank_threshold=2)["issues"][0]["code"] == "solution_missing"
     assert not (project.path / "evaluation.json").exists()
     snapshot = candidates["antenna_placements"]
-    assert snapshot == tomlkit.parse((project.path / "outputs/antenna_placements.toml").read_text()).unwrap()
+    assert snapshot == tomlkit.parse(consolidated(project)["content"]).unwrap()
     viewer_data = Payload(VisNetworkView.from_candidates(candidates).to_html()).value["network"]
     assert viewer_data["placements"] == snapshot
     metrics = project.cell.compute_metrics(edge_metrics=costs(candidates))
@@ -124,7 +125,7 @@ def test_complete_cell_workflow_tuned_result_and_worker_independent_retrieval(ru
         patch.setattr(engine, "run_rpl", lambda **kw: pytest.fail("Exact Cell solve should reuse saved output"))
         assert project.cell.solve()["reused"]
     # Removing applied placements requires a fresh solution on the baseline compilation.
-    assert project.cell.remove_sector_orientations()["valid"]
+    reset_layers(store, project, tmp_path, runtime)
     changed_candidates = project.cell.get_candidate_edges()
     project.cell.compute_metrics(edge_metrics=costs(changed_candidates))
     second = project.cell.solve()
@@ -132,7 +133,7 @@ def test_complete_cell_workflow_tuned_result_and_worker_independent_retrieval(ru
     assert second["parameter_hash"] != first["parameter_hash"]
     assert project.graph.get_result()["issues"][0]["code"] == "result_planner_mismatch"
     assert project.cell.get_result(parameter_hash=first["parameter_hash"])["issues"][0]["code"] == "result_parameters_mismatch"
-    exported = project.save_placements()
+    exported = consolidated(project)
     assert tomlkit.parse(exported["content"]).unwrap() == second["antenna_placements"]
     assert source.read_bytes() == original
     worker_disconnect(runtime)
@@ -147,7 +148,7 @@ def test_complete_cell_workflow_tuned_result_and_worker_independent_retrieval(ru
 
 
 def test_cell_feature_metrics_use_tuned_gain_and_preview_does_not_invalidate_solution(runtime_session, tmp_path):
-    _, api, runtime = runtime_session
+    store, api, runtime = runtime_session
     sdk = sdk_for(tmp_path / "client", api)
     spec = 'version = 1\nresult = "metric"\n[expressions]\nmetric = "tx.ant_gain"'
     project, _ = make_project(sdk, metric_spec=spec)
@@ -172,7 +173,7 @@ def test_cell_feature_metrics_use_tuned_gain_and_preview_does_not_invalidate_sol
     assert project.cell.get_solution()["valid"]
     assert project.cell.tune_sectors()["valid"]
     assert project.cell.get_solution()["valid"]
-    assert project.cell.remove_sector_orientations()["valid"]
+    reset_layers(store, project, tmp_path, runtime)
     assert project.cell.get_solution()["issues"][0]["code"] == "solution_missing"
     assert project.cell.solve()["issues"][0]["code"] == "metrics_incomplete"
     project.scenario_path.write_text(project.scenario_path.read_text() + '\n# changed\n', encoding="utf-8")

@@ -36,9 +36,9 @@ working_crs = "EPSG:31982"
 
 # Antenna models with directional gain patterns can come from the global
 # antenna catalog bundled with the network service or from a user's local
-# scenario. SDK v2 accepts embedded [[antenna_library.antennas]] model definitions;
-# see antenna-library.yaml.md. External-library upload_configuration() belongs
-# to the legacy SDK. [files].antenna_library is not a supported compiler role.
+# scenario. Reference a custom YAML or JSON library in [files] using
+# antenna_library = "antennas/custom.yaml". Inline model definitions are
+# also supported. Choose one source. See antenna-library.yaml.md.
 #
 # The interface's antenna_id selects a profile under [antennas]. That
 # profile's model_id selects a model from the global or uploaded catalog.
@@ -54,6 +54,8 @@ kind = "sector"
 model_id = "commscope_rv_65s_fvb"
 auto_tune = false # Optional; defaults to false. Keep this profile fixed during automatic tuning.
 azimuth_deg = 90.0
+# shadow_opposite = true  # Optional, follows boresight + 180 degrees.
+# Or specify shadow_azimuth_deg for an independent direction.
 beamwidth_deg = 65.0
 
 # Another profile may use the same model_id with auto_tune = true. Device/interface
@@ -71,6 +73,10 @@ gain_dbi = 3.0
 # Interface profiles require tech, freq_mhz, tx_power_dbm, and antenna_id.
 # Interfaces are enabled by default.
 [interfaces.lte_access]
+# Optional finite nonnegative loss between radio and antenna, default 0 dB.
+# Deducted once from this endpoint's ant_gain on TX and RX, including previews.
+# Keep nominal TX power and pattern gain. No shared capacity is implied.
+# feeder_loss_db = 3.01
 tech = "lte"
 freq_mhz = 915.0
 tx_power_dbm = 43.0

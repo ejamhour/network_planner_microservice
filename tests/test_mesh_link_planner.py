@@ -261,3 +261,20 @@ def test_service_rejects_pole_id_collisions_without_mutating_original():
     with pytest.raises(ValueError, match='conflicting pole ID'):
         MeshLinkPlanner(original, src_site='copel', dst_site='guaira', poles=poles, geo=Geo())
     assert len(original.site_nodes) == 3
+
+
+def test_supplied_pole_base_is_reused_in_selected_graph():
+    class SuppliedGeo(Geo):
+        async def point_samples(self, points, **kwargs):
+            pytest.fail("A supplied pole base must not be sampled again")
+
+    network = scenario()
+    network.site_nodes["barigui"].site.terrain_elevation_m = 713.5
+    network.site_nodes["barigui"].site.platform_height_m = 15
+    planner = MeshLinkPlanner(network, src_site="copel", dst_site="guaira",
+                              pole_sites=["barigui"], geo=SuppliedGeo(), search_midpoint=True,
+                              sector_exclusions=[], max_repeaters=1)
+    graph, _ = asyncio.run(planner.plan())
+    assert graph.nodes["barigui"].site.terrain_elevation_m == 713.5
+    relay = graph.nodes["barigui"].rpl_nodes()[0]
+    assert relay.extra["height_agl_m"] == relay.extra["mount_height_m"] + 15

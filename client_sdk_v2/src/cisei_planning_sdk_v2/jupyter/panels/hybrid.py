@@ -151,8 +151,8 @@ class HybridPlanningPanel(BasePlanningPanel):
             self.status.value = 'Completed: ' + escape(self.titles[self.actions.index(action)]) + '. Earlier views are snapshots, not rollback points.'
         except Exception as exc:
             self.last_error = exc
-            if action == 'prepare' and isinstance(exc, ReplacementSetError) and str(exc).startswith('Prepared inputs differ'):
-                message = ('Phase 2 already contains a different or incomplete prepared study. '
+            if action == 'prepare' and isinstance(exc, ReplacementSetError) and str(exc).startswith('Destination already contains'):
+                message = ('Phase 2 already contains a project. '
                            'To keep it, click Open phase 2. To apply this recipe, expand Settings and arguments, '
                            'check Back up and replace existing phase 2 inputs, then click Prepare phase 2 again. '
                            'No files were replaced by this attempt.')

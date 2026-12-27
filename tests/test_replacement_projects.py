@@ -74,7 +74,8 @@ def test_toml_to_project_resets_equipment_settings_and_preserves_original(set_st
     assert archived['result'] == saved
     assert before == {p.relative_to(source).as_posix(): p.read_bytes() for p in source.rglob('*') if p.is_file()}
     (destination / 'result.json').write_text('{"sentinel":true}')
-    assert prepare_derived_project(source, destination, recipe=recipe) == report
+    with pytest.raises(ReplacementSetError, match='Destination already contains'):
+        prepare_derived_project(source, destination, recipe=recipe)
     assert json.loads((destination / 'result.json').read_text()) == {'sentinel': True}
     # Server validation/build remains separate, and confirms profile height wins.
     from cisei_lib.project_io import build_scenario
@@ -93,7 +94,7 @@ def test_recipe_only_destination_and_changed_study_requires_explicit_reapply(set
     (destination / 'result.json').write_text('{}')
     recipe.write_text(recipe.read_text().replace('metric > 3.5', 'metric > 10.0'))
     original_output = (destination / 'scenario.toml').read_bytes()
-    with pytest.raises(ReplacementSetError, match='Prepared inputs differ'):
+    with pytest.raises(ReplacementSetError, match='Destination already contains'):
         prepare_replacement_project(source, destination, recipe=recipe)
     assert (destination / 'scenario.toml').read_bytes() == original_output
     reapplied = prepare_replacement_project(source, destination, recipe=recipe, reapply=True)

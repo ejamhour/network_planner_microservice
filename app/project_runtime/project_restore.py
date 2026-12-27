@@ -81,17 +81,31 @@ def _prepare_restore(stage_store, identity, inputs, manifest, objects):
             expected = {key: saved[key] for key in ("project_id", "input_revision", "input_hash")}
             if report.get("valid") is not True or report.get("inputs") != expected or item["path"] != "compiled_scenario.json":
                 raise RestoreInputError("invalid_saved_compilation", "Saved compilation provenance does not match its publication", item["path"])
-            original_compiled_hash = item["sha256"]
-            if digest := report.get("applied_placements_sha256"):
-                placement = _one(saved, "applied_placements")
-                if placement["sha256"] != digest:
-                    raise RestoreInputError("invalid_applied_placements", "Saved antenna placements do not match compilation.")
-                _copy_object(objects, outputs, placement, files)
-            report["inputs"] = dict(inputs)
-            write_json_output(path, compiled)
-            new_compiled_hash = file_identity(path)[1]
-            keys.append("compiled")
-            restored["compiled"] = True
+            from cisei_lib.project_io.placement_layers import inventory, layer_paths, artifacts
+            layers = inventory(layer_paths(outputs.folder))
+            legacy = report.pop("applied_placements_sha256", None)
+            if legacy:
+                matches = (len(layers) == 1 and layers[0]["level"] == 1
+                           and layers[0]["sha256"] == legacy)
+            else:
+                matches = layers == report.get("placement_layers", [])
+            if not matches:
+                # Only the staged copy is obsolete. Keep synchronized layers and raw features.
+                files.pop(item["path"])
+                path.unlink()
+                compiled = None
+                warnings.append(ProjectIssue("compiled_scenario.json", "placement_layers_changed",
+                    "Placement layers changed. Rebuild from synchronized files.", severity="warning"))
+            else:
+                original_compiled_hash = item["sha256"]
+                files.update((entry[0], entry) for entry in artifacts(layers))
+                if legacy:
+                    report["placement_layers"] = layers
+                report["inputs"] = dict(inputs)
+                write_json_output(path, compiled)
+                new_compiled_hash = file_identity(path)[1]
+                keys.append("compiled")
+                restored["compiled"] = True
     if "features" in groups:
         cache_inventory = groups["features"]
         _one(cache_inventory, "feature_cache_index")
@@ -117,7 +131,7 @@ def _prepare_restore(stage_store, identity, inputs, manifest, objects):
                 for entry in descriptors(saved):
                     if entry["role"] == "mesh_proposal_state" and any(extra["file"]["role"] == "mesh_proposal_state" for extra in manifest["extras"]):
                         continue
-                    if entry["role"] not in {"compiled_scenario", "feature_cache", "feature_cache_index", "applied_placements"}:
+                    if entry["role"] not in {"compiled_scenario", "feature_cache", "feature_cache_index", "applied_placements", "placement_layer"}:
                         _copy_object(objects, outputs, entry, files)
                 planning["inputs"] = dict(inputs)
                 planning["compiled_sha256"] = new_compiled_hash
@@ -138,7 +152,7 @@ def _prepare_restore(stage_store, identity, inputs, manifest, objects):
     for extra in manifest["extras"]:
         item = extra["file"]
         if item["path"] not in files and extra["input_hash"] == inputs["input_hash"]:
-            if item["role"] != "placements" and compiled is None:
+            if compiled is None:
                 continue
             if item["role"] == "result":
                 result = json.loads(artifact_object(objects, item).read_bytes())
@@ -161,7 +175,7 @@ def _prepare_restore(stage_store, identity, inputs, manifest, objects):
     if "outputs/mesh/proposal.json" in files:
         keys.append("mesh_proposal")
     roles = {entry[1] for entry in files.values()}
-    restored.update(proposal="mesh_proposal_state" in roles, result="result" in roles, placements="placements" in roles,
+    restored.update(proposal="mesh_proposal_state" in roles, result="result" in roles, placements=bool({"placement_layer", "placements"} & roles),
                     mesh_preparation="mesh_preparation" in roles)
     return list(files.values()), keys, restored, warnings, planning
 
@@ -266,7 +280,7 @@ def restore_project_archive(store, identity, operation_id, payload):
                         document = tomlkit.parse(path.read_text(encoding="utf-8")).unwrap()
                         if placement_syntax_issues(document):
                             raise RestoreInputError("invalid_saved_placements", "Saved placement output is malformed", name)
-                        if planning is not None and name == planning["placements_file"] and document != effective_placements(prepared["graph"].scenario):
+                        if planning is not None and name == planning.get("placements_file") and document != effective_placements(prepared["graph"].scenario):
                             raise RestoreInputError("invalid_saved_placements", "Saved placements disagree with effective planning state", name)
                     elif role == "result":
                         result = json.loads(path.read_bytes())
@@ -278,11 +292,12 @@ def restore_project_archive(store, identity, operation_id, payload):
                         network = result["mesh_network"]
                         controls = {key: network[key] for key in ("parent_candidates", "corridor_m", "final_degree", "segment_threshold", "assume_symmetric_features") if key in network}
                         restore_mesh_preparation(stage_store, identity, inputs, scenario, controls, result)
-                destinations = [(staged.folder / name, outputs.destination(name)) for name, _, _ in files]
+                destinations = [(staged.folder / name, outputs.destination(name)) for name, role, _ in files if role != "placement_layer"]
                 if any(target.exists() for _, target in destinations):
                     raise RestoreInputError("restore_output_conflict", "Restore would overwrite an existing server file")
                 applied = []
-                marker = begin_install(outputs, operation_id, validated["outputs"]["files"])
+                marker = begin_install(outputs, operation_id, [item for item in validated["outputs"]["files"]
+                    if item["role"] != "placement_layer"])
                 committed = False
                 try:
                     for source, target in destinations:

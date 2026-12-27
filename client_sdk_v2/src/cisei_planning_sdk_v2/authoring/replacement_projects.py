@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import tomlkit
 
+from .assemblies import expand, Wiring
 from .existing_network import read_existing_network
 from .errors import ReplacementSetError
 from .network_selection import select_network_groups
@@ -44,13 +45,16 @@ def read_replacement_recipe(path):
     path = Path(path).expanduser().absolute()
     _check(path.resolve() == path and path.is_file(), 'Recipe must be an existing non-symlink file.')
     document = tomlkit.parse(path.read_text(encoding='utf-8')).unwrap()
-    _check(not set(document) - (SECTIONS | {'sets', 'views'}), 'Unsupported recipe section.')
+    _check(not set(document) - (SECTIONS | {'sets', 'views', 'assemblies'}), 'Unsupported recipe section.')
     for section in ('scenario', 'antennas', 'antenna_library', 'interfaces', 'devices', 'metrics', 'net'):
         _check(isinstance(document.get(section, {}), dict), f'Recipe {section} must be a table.')
-    _check(isinstance(document.get('sets'), dict) and document['sets'],
-           'Use [sets.<name>] with read-only SELECT queries.')
-    _check(isinstance(document.get('replacement', []), list),
-           'Use ordered [[replacement]] actions with from_set and replace_with; old selector/rule syntax is not supported here.')
+    actions = document.get('replacement', [])
+    _check(isinstance(actions, list) and all(isinstance(a, dict) for a in actions),
+           'Use ordered [[replacement]] actions.')
+    _check(isinstance(document.get('assemblies', {}), dict), 'assemblies must be a table.')
+    _check(isinstance(document.get('sets', {}), dict) and
+           (document.get('sets') or any('device_id' in action for action in actions)),
+           'Use device_id or [sets.<name>] with read-only SELECT queries.')
     files = document.get('files', {})
     _check(isinstance(files, dict) and not set(files) - {'metrics'} and isinstance(files.get('metrics', {}), dict),
            'Recipe [files] supports only [files.metrics].')
@@ -58,17 +62,47 @@ def read_replacement_recipe(path):
     return document
 
 
+def _check_catalog(original, extension):
+    for section in ('devices', 'interfaces', 'antennas'):
+        for name, value in extension.get(section, {}).items():
+            _check(name not in original.get(section, {}) or original[section][name] == value,
+                   f'Define a new replacement profile instead of modifying {section}.{name}.')
+
+
 def preview_replacements(source, *, recipe, result=None, max_query_steps=10_000_000):
     """Read-only preview of query groups and ordered actions; writes no files."""
     network = read_existing_network(source, result=result)
     document = read_replacement_recipe(recipe)
-    profiles = _merge(network.scenario.get('devices', {}), document.get('devices', {}))
-    return select_network_groups(network, document['sets'], views=document.get('views', {}), replacements=document.get('replacement', []),
-                                 profiles=profiles, max_query_steps=max_query_steps)
+    original = network.scenario
+    if 'assemblies' in document or any('link_assignment' in r for r in document.get('replacement', [])):
+        _check_catalog(original, document)
+    config = _merge(original, document)
+    plan, _ = _resolve(network, config, max_query_steps, preview=True)
+    return plan
 
 
-def _apply_assignments(config, assignments, topology):
-    """Replace concrete devices while preserving sites and unrelated equipment."""
+def _resolve(network, config, max_query_steps=10_000_000, *, preview=False):
+    actions = config.pop('replacement', [])
+    assemblies = config.pop('assemblies', {})
+    selectors = [{k: v for k, v in action.items() if k != 'link_assignment'} for action in actions]
+    plan = select_network_groups(network, config.pop('sets', {}), views=config.pop('views', {}),
+                                 replacements=selectors, profiles={**config.get('devices', {}), **assemblies},
+                                 max_query_steps=max_query_steps)
+    assignments = {a['id']: a for a in plan['assignments']}
+    for action in assignments.values():
+        rule = actions[action['replacement_index']]
+        if 'link_assignment' in rule:
+            action['link_assignment'] = rule['link_assignment']
+    if preview and not assemblies and not any('link_assignment' in a for a in actions):
+        return plan, []
+    affected = _apply_assignments(config, assignments, network.result or {}, assemblies)
+    return plan, affected
+
+
+def _apply_assignments(config, assignments, topology, assemblies):
+    groups = {}
+    if assemblies or any('link_assignment' in a for a in assignments.values()):
+        assignments, groups = expand(config, assignments, assemblies)
     original_interfaces = {i['interface_id']: i for s in config['sites'] for i in s['interfaces']}
     original_ids = set(original_interfaces)
     changed, kept, removed = set(), set(original_ids), set()
@@ -110,10 +144,13 @@ def _apply_assignments(config, assignments, topology):
             replacement.update(device_id=did, site_id=site['site_id'], device_profile=profile_id,
                                connected=connected, can_route=profile.get('can_route', False),
                                rank=profile.get('rank', 0 if connected else None))
+            if 'mount_height_m' in assignments[did]:
+                replacement.setdefault('mount_height_m', assignments[did]['mount_height_m'])
             device.clear(); device.update(replacement)
             updated_interfaces.extend(new_interfaces)
         site['interfaces'] = updated_interfaces
     all_interfaces = {i['interface_id']: i for s in config['sites'] for i in s['interfaces']}
+    wiring = Wiring(groups, original_interfaces, all_interfaces) if groups else None
     links, affected, seen = [], [], set()
     details = {frozenset((e['src'], e['dst'])): e for e in topology.get('metric_edges', [])}
     for raw in [*config.get('net', {}).get('candidate_edges', []), *topology.get('planned_edges', [])]:
@@ -122,16 +159,25 @@ def _apply_assignments(config, assignments, topology):
         if pair in seen:
             continue
         seen.add(pair)
+        mapped = wiring and any(original_interfaces.get(i, {}).get('device_id') in groups for i in (a, b))
+        if mapped and edge.get('kind', 'rf') == 'rf':
+            _check(a in original_interfaces and b in original_interfaces, 'Unknown original RF endpoint.')
+            a, b = wiring.endpoint(a, b), wiring.endpoint(b, a)
+            edge.update(src=a, dst=b)
         reason = None
         if a not in all_interfaces or b not in all_interfaces:
             reason = 'interface_replaced'
         elif edge.get('kind', 'rf') == 'rf' and (all_interfaces[a].get('tech') != all_interfaces[b].get('tech') or all_interfaces[a].get('freq_mhz') != all_interfaces[b].get('freq_mhz')):
             reason = 'incompatible_replacement_radios'
+        if reason and mapped:
+            raise ReplacementSetError(f'Cannot preserve {a} to {b}: {reason}')
         if reason:
             affected.append({'src': a, 'dst': b, 'reason': reason}); continue
         if edge.get('kind', 'rf') != 'internal':
             edge.pop('metric', None)  # Preserve connectivity offers, not old calculated costs.
         links.append(edge)
+    if wiring:
+        wiring.finish(links)
     net = config.setdefault('net', {})
     if links:
         net['candidate_edges'] = links
@@ -143,14 +189,23 @@ def _apply_assignments(config, assignments, topology):
     return affected
 
 
+def _snapshot_bytes(document):
+    return (json.dumps(_json_values(document), sort_keys=True, allow_nan=False, indent=2)+'\n').encode()
+
+
 def prepare_replacement_project(source, destination, *, recipe, result=None,
-                                equipment_evidence=None, reapply=False):
+                                equipment_evidence=None, overwrite=False, reapply=False):
     """Derive embedded instances from an original resolved existing network.
 
+    Existing projects require explicit overwrite, even for identical inputs.
+    overwrite=True backs up existing inputs and generated outputs before replacing
+    the derived project. reapply is retained as a compatibility alias.
     Source accepts a resolved snapshot, bundle, JSON path, or project folder.
     No CSV expansion, local planning, or previous CISEI solve is required.
     """
     _check(type(reapply) is bool, 'reapply must be a boolean.')
+    _check(type(overwrite) is bool, 'overwrite must be a boolean.')
+    overwrite = overwrite or reapply
     network = read_existing_network(source, result=result)
     source_folder = network.source_path
     destination = Path(destination).expanduser().absolute()
@@ -163,20 +218,14 @@ def prepare_replacement_project(source, destination, *, recipe, result=None,
         _check(destination not in network.source_file.parents, 'Destination must not contain the original snapshot file.')
     extension = read_replacement_recipe(recipe_path); recipe_bytes = recipe_path.read_bytes()
     original = network.scenario; saved = network.result
-    for section in ('devices', 'interfaces', 'antennas'):
-        for name, value in extension.get(section, {}).items():
-            _check(name not in original.get(section, {}) or original[section][name] == value,
-                   f'Define a new replacement profile instead of modifying {section}.{name}.')
-    actions = extension.pop('replacement', [])
-    sets = extension.pop('sets')
-    views = extension.pop('views', {})
+    _check_catalog(original, extension)
+    actions = extension.get('replacement', [])
     _check(actions, 'Project preparation requires at least one replacement action.')
     _check(equipment_evidence is None, 'SQL selections use canonical snapshot records; equipment_evidence overrides are not supported.')
     config = _merge(original, extension)
     config.pop('build_report', None); config.pop('instances', None)
-    plan = select_network_groups(network, sets, views=views, replacements=actions, profiles=config.get('devices', {}))
+    plan, affected = _resolve(network, config)
     assignments = {a['id']: a for a in plan['assignments']}
-    affected = _apply_assignments(config, assignments, saved or {})
     # Resolved placements and instances are already embedded; do not reapply CSV or placement files.
     config.pop('antenna_placements', None)
     metric_files = extension.get('files', {}).get('metrics', {})
@@ -201,8 +250,10 @@ def prepare_replacement_project(source, destination, *, recipe, result=None,
     if destination.exists():
         _check(destination.is_dir() and not any(p.is_symlink() for p in destination.rglob('*')), 'Destination must be a directory without symlinks.')
         prepared = bool({p for p in destination.rglob('*') if p.is_file()} - allowed)
+    _check(not prepared or overwrite,
+           'Destination already contains a project. Open it or use overwrite=True to back up and regenerate.')
     source_document = {'scenario': original, 'result': saved}
-    source_bytes = (json.dumps(_json_values(source_document), sort_keys=True, allow_nan=False, indent=2)+'\n').encode()
+    source_bytes = _snapshot_bytes(source_document)
     report = {'format': 'cisei-replacement-set-project', 'version': 1,
               'source_project': str(source_folder) if source_folder is not None else None,
               'destination_project': str(destination), 'source_network_sha256': sha256(source_bytes).hexdigest(),
@@ -222,18 +273,8 @@ def prepare_replacement_project(source, destination, *, recipe, result=None,
         (stage / 'source_network.json').write_bytes(source_bytes)
         (stage / 'replacement_report.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
         if prepared:
-            if reapply:
-                return _reapply_prepared(stage, destination, report)
-            for path in stage.rglob('*'):
-                if path.is_file() and path.name != 'replacement_report.json':
-                    target = destination / path.relative_to(stage)
-                    _check(target.is_file() and target.read_bytes() == path.read_bytes(),
-                           'Prepared inputs differ; phase 2 already contains a different or incomplete prepared study. '
-                           'Open the existing study to review it, or explicitly back up and replace its inputs.')
-            target = destination / 'replacement_report.json'
-            _check(target.resolve() == target.absolute(), 'Report must not follow a symlink.')
-            os.replace(stage / target.name, target)
-        elif not destination.exists():
+            return _reapply_prepared(stage, destination, report)
+        if not destination.exists():
             os.rename(stage, destination)
         else:
             created = []

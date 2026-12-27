@@ -134,3 +134,34 @@ counts, edges, diagnostics and input identity. These are server-produced display
 records, not a client compilation or a solved network. The SDK's optional Graph
 notebook views consume these reports; metric reports update their latest matching
 candidate view. Solution display reads delivered `result.json` and does not solve.
+
+## Inspecting inputs before computing costs
+
+After candidate generation, Graph, Cell and Mesh expose three independent SDK v2 calls.
+
+```python
+raw = project.graph.extract_features(batch_size=20)
+prepared = project.graph.prepare_metric_inputs(batch_size=20)
+for row in prepared["records"]:
+    if row.get("kind") != "internal":
+        print(row["src"], row["dst"], row["tx"]["ant_gain"], row["rx"]["ant_gain"])
+costs = project.graph.compute_metrics(batch_size=20)
+```
+
+POST to the planner's `features/extract` or `metrics/prepare` endpoint for the
+first two operations. Both accept the geography, direction and batch options
+of `metrics/compute`, excluding supplied costs and static completion.
+Use the same cache name, feature group and geography settings across stages.
+Continue each batch with `batch_offset=report["batch"]["next_offset"]` until
+`complete` is true. Without a batch size the entire remaining range is returned.
+
+Each operation fills missing raw feature records and delivers reusable feature
+checkpoints. Extraction returns geography in `records[].features`. Preparation
+adds `tx` and `rx` with effective `ant_gain` in dBi for each RF endpoint.
+Bidirectional requests include a nested `reverse` record. Internal links have
+no antenna inputs. Neither preview marks costs ready or replaces a solution.
+
+Prepared records are snapshots. Call preparation again after a placement change.
+Computation prepares current inputs internally, so no previously returned
+snapshot can inject stale gains. Orientation-only changes preserve the raw
+geographic cache. Previously applied costs and routes require recomputation.

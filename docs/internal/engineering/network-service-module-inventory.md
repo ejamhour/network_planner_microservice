@@ -406,7 +406,7 @@ Remaining validation and compatibility decisions:
 - [ ] Review antenna frequency-range ordering, empty/inconsistent attenuation grids, nonfinite angular keys and wrapped-key collisions. Current checks reuse conversion rules and do not prove interpolation suitability. Metadata-only models without patterns remain accepted.
 - [ ] Decide when metric catalog lookup and expression dependency/feature/cycle compilation should run during construction. Successful input validation or scenario construction currently does not guarantee compilable/evaluable metrics.
 - [ ] Validate extension, replanning and baseline recipes with their prerequisites and source artifacts, including saved Mesh checkpoints. Common scenario validation does not cover these downstream workflows.
-- [ ] Settle standalone YAML/JSON library file roles and paths before staging them. Current syntax checks cover embedded antenna_library; separate libraries still use the existing configuration API.
+- [x] Support standalone YAML/JSON antenna libraries via [files].antenna_library and the shared model validator.
 - [ ] Review remaining scalar/defensive checks as contracts settle, preserving one policy implementation where possible. Shared capacity/blank/boolean/connectivity rules are done; this is an audit of the remaining rules.
 - [ ] Retire the legacy parsed Mesh Link validator after its consumers migrate. Its published compatibility contract still rejects placement references; do not expand the superseded prototype as the new project's validator.
 

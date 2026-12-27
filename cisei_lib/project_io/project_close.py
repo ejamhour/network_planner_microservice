@@ -38,6 +38,14 @@ def _inventory(outputs, connection, inputs):
         for item in inventory.get("requires", []) + inventory["files"]:
             files[item["path"].casefold()] = {**{key: item[key] for key in ("path", "size", "sha256")},
                                            "operation_id": item["download_path"].split("/")[4]}
+    # A later explicit sync may have removed or replaced a working layer.
+    from .placement_layers import PREFIX
+    from .output_files import file_identity
+    for key, item in list(files.items()):
+        if key.startswith(PREFIX):
+            path = outputs.folder / item["path"]
+            if not path.is_file() or file_identity(path)[1] != item["sha256"]:
+                del files[key]
     source = sqlite3.connect(outputs.directory / ".sync.sqlite")
     try:
         sources = ([dict(path=path, size=size, sha256=digest) for path, size, digest in source.execute("SELECT path, size, sha256 FROM inputs ORDER BY path")]

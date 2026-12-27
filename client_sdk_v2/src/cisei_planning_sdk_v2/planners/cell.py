@@ -6,6 +6,8 @@ class CellPlanning(common.PlanningOperations):
     kind = "cell"
 
     # Reuse implementations without introducing a second base-class tier.
+    extract_features = common.extract_features
+    prepare_metric_inputs = common.prepare_metric_inputs
     compute_metrics = common.compute_metrics
     get_metrics = common.get_metrics
     solve = common.solve
@@ -23,17 +25,14 @@ class CellPlanning(common.PlanningOperations):
         """Resolve the current radio link geometry and heights for feature inspection."""
         return self._request("get", "cell/link", params={"src": src, "dst": dst})
 
-    def reset_sector_orientations(self):
-        """Remove applied orientations and recompile the original placements."""
-        return self._request("post", "cell/sectors/reset", artifact_operation=True)
+    def remove_sector_orientations(self):
+        """Legacy Cell reset. Archive azimuth layers and rebuild from the baseline."""
+        from ..placement_layers import reset_cell_layers
+        return reset_cell_layers(self._project)
 
     def apply_sector_orientations(self, **settings):
         """Tune eligible sectors, save their placement overrides and recompile."""
         return self.tune_sectors(apply_rotation=True, **settings)
-
-    def remove_sector_orientations(self):
-        """Remove the generated placement overrides and recompile."""
-        return self.reset_sector_orientations()
 
     def build_candidate_edges(self, *, preserve_existing=True, primary_tech="lte",
                               sector_aware=True, limit_m=None, degree=None):

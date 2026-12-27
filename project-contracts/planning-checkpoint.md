@@ -4,6 +4,13 @@ SDK v2 saves an ongoing project's accepted planning state at supported operation
 boundaries. A checkpoint is JSON data, not a serialized Python process or pickle.
 The server owns its construction and validation; the SDK transfers opaque files.
 
+**Placement migration.** The [ordered working layers contract](antenna-placements.toml.md#ordered-working-layers)
+supersedes the single-file placement behavior documented here. Existing
+implementations still use the legacy paths. Numbered layers must survive
+delivery and reopening without automatic promotion or restoration of deleted
+files. The permanent baseline changes only through explicit input edits or
+consolidation.
+
 ## Delivered files
 
 | Project-relative path | Purpose |

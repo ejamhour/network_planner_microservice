@@ -34,8 +34,11 @@ function antennaDisplayFields(network, node) {
   visited.add(profile);profile=profiles[profile].placement_base_antenna_id;
  }
  const settings={...effective,...placement};
+ if(settings.shadow_opposite && placement.shadow_azimuth_deg==null){
+  settings.shadow_azimuth_deg=node.effective_shadow_azimuth_deg;
+ }
  const fields={'Antenna profile':typeof profile==='string'&&profile.startsWith('__placement_')?'Customized antenna (source profile unavailable)':profile};
- for(const [key,label]of [['azimuth_deg','Azimuth (°)'],['downtilt_deg','Downtilt (°)'],['beamwidth_deg','Beamwidth (°)'],['shadow_azimuth_deg','Shadow azimuth (°)'],['shadow_width_deg','Shadow width (°)'],['shadow_loss_db','Shadow loss (dB)']]){
+ for(const [key,label]of [['azimuth_deg','Azimuth (°)'],['downtilt_deg','Downtilt (°)'],['beamwidth_deg','Beamwidth (°)'],['shadow_opposite','Shadow opposite boresight'],['shadow_azimuth_deg','Shadow azimuth (°)'],['shadow_width_deg','Shadow width (°)'],['shadow_loss_db','Shadow loss (dB)']]){
   if(settings[key]!=null)fields[label]=settings[key];
  }
  return fields;

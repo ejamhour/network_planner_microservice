@@ -1,0 +1,28 @@
+# A omni mantém os demais vizinhos. A Yagi atende apenas o enlace selecionado.
+[assemblies.b2b]
+devices = ["ge_radio_1", "ge_radio_2"]
+[[assemblies.b2b.internal_links]]
+src = "d0:i0"
+dst = "d1:i0"
+metric = 0.0
+
+[[replacement]]
+device_id = "AGU-S-GE-004:d0"
+replace_with = "b2b"
+[replacement.link_assignment]
+"d0:i0" = ["AGU-S-GE-003", "AGU-S-GE-037"]
+"d1:i0" = ["AGU-S-GE-005"]
+
+[[replacement]]
+device_id = "AGU-S-GE-005:d0"
+replace_with = "b2b"
+[replacement.link_assignment]
+"d0:i0" = ["AGU-S-GE-006"]
+"d1:i0" = ["AGU-S-GE-004"]
+
+[[replacement]]
+device_id = "AGU-S-GE-031:d0"
+replace_with = "b2b"
+[replacement.link_assignment]
+"d0:i0" = ["AGU-S-GE-032"]
+"d1:i0" = ["AGU-S-GE-022"]

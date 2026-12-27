@@ -14,7 +14,7 @@ def show_replacement_preview(report):
     if report.get('format') != 'cisei-network-selection-preview':
         raise ValueError('Use the report returned by preview_replacements().')
     parts = ['<h3>Replacement selection preview</h3>',
-             '<p>Original equipment selected by each query. This display makes no project changes.</p>']
+             '<p>Original equipment selected by each rule. This display makes no project changes.</p>']
     for name, view in report.get('views', {}).items():
         parts.append('<details><summary>View: ' + escape(str(name)) + '</summary><pre>'
                      + escape(view['select']) + '</pre></details>')
@@ -26,12 +26,20 @@ def show_replacement_preview(report):
             parts.append('<tr>' + ''.join('<td>' + escape(str(device.get(key, ''))) + '</td>'
                                          for key in ('device_id', 'site_id', 'device_profile')) + '</tr>')
         parts.append('</tbody></table></details>')
-    parts.append('<h4>Ordered replacement actions</h4><table><thead><tr><th>Order</th><th>Source set</th><th>Replacement profile</th><th>Devices to change</th></tr></thead><tbody>')
+    parts.append('<h4>Ordered replacement actions</h4><table><thead><tr><th>Order</th><th>Source set or device</th><th>Replacement profile</th><th>Devices to change</th></tr></thead><tbody>')
     for action in report['diagnostics']:
         if action['stage'] == 'replacement':
             parts.append('<tr>' + ''.join('<td>' + escape(str(value)) + '</td>' for value in (
-                action['index'] + 1, action['from_set'], action['replace_with'], len(action['selected_ids']))) + '</tr>')
+                action['index'] + 1, action.get('from_set', action.get('device_id')), action['replace_with'], len(action['selected_ids']))) + '</tr>')
     parts.append('</tbody></table>')
+    for action in report.get('assignments', []):
+        if 'interface_ids' in action:
+            parts.append('<h4>' + escape(action['id']) + ' · ' + escape(action['replace_with']) + '</h4>')
+            for alias, iid in action['interface_ids'].items():
+                peers = action.get('link_assignment', {}).get(alias, [])
+                parts.append('<p>' + escape(f"{alias} → {iid} · {', '.join(peers)}") + '</p>')
+            for link in action['internal_links']:
+                parts.append('<p>Internal · ' + escape(f"{link['src']} ↔ {link['dst']}") + '</p>')
     return HTML(''.join(parts))
 
 

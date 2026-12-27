@@ -1,10 +1,9 @@
-# Existing-network equipment replacement — SQL recipe v1
+# Existing-network equipment replacement — manual and SQL recipes
 
 Status: implemented in SDK v2; reviewed against source on 2026-12-08.
 This contract supersedes the provisional predicate-based `compile_replacements`
 design. That method and `authoring/replacement_sets.py` no longer exist.
-The supported recipe model for new work is SQLite views, SELECT sets and
-ordered equipment replacement actions. Legacy CSV `replacement.rules` still
+Ordered equipment replacement actions select devices by ID or by SQL set. Legacy CSV `replacement.rules` still
 has a compatibility implementation; it is not this contract.
 
 ## Purpose and ownership
@@ -35,7 +34,7 @@ Import these functions from `cisei_planning_sdk_v2.authoring`:
 | `read_replacement_recipe(path)` | Parse the recipe; deeper SQL/profile checks occur in preview/preparation. |
 | `select_network_groups(source, sets, *, views=None, replacements=(), profiles=None, result=None, max_query_steps=10_000_000)` | Pure in-memory SQLite selection and assignment preview. |
 | `preview_replacements(source, *, recipe, result=None, max_query_steps=10_000_000)` | Read recipe, merge target profile definitions for selection validation and return preview; no writes. |
-| `prepare_replacement_project(source, destination, *, recipe, result=None, equipment_evidence=None, reapply=False)` | Validate, select and publish a derived project locally. `equipment_evidence` must remain `None`; canonical tables provide evidence. |
+| `prepare_replacement_project(source, destination, *, recipe, result=None, equipment_evidence=None, overwrite=False, reapply=False)` | Validate, select and publish a derived project locally. `equipment_evidence` must remain `None`; canonical tables provide evidence. |
 | `prepare_derived_project(source, destination, *, recipe, result=None, reapply=False, equipment_evidence=None)` | Existing public dispatcher; SQL recipes use the same preparation path. |
 
 A source can be an `ExistingNetwork`, resolved scenario dictionary, `{scenario,
@@ -136,12 +135,47 @@ SELECT predicates express intersections (AND), UNION expresses alternatives
 see the same original network, including equipment selected in other groups.
 A group does not consume equipment and does not itself assign a replacement.
 
-Each `[[replacement]]` contains **only** `from_set` and `replace_with`. The set
-must exist and the target must be a known device profile after merging recipe
-catalog additions. Actions run in order. The first assignment consumes an
-instance for later actions; selecting its existing profile is a no-op that also
-consumes it. There is no separate implicit original-profile restriction: include
-that restriction in the SELECT if needed. There is no replacement of links.
+Each `[[replacement]]` specifies exactly one of `device_id` and `from_set`,
+plus `replace_with` and an optional `link_assignment` table. Manual recipes
+require no SQL. Both selectors operate on the original network. The first
+matching rule wins, including an unchanged profile. Target names resolve to
+device profiles or assemblies in disjoint namespaces.
+
+### Multiple radios at one site
+
+```toml
+[assemblies.bridge]
+devices = ["ge_radio_1", "ge_radio_2"]
+
+[[assemblies.bridge.internal_links]]
+src = "d0:i0"
+dst = "d1:i0"
+metric = 0.0
+
+[[replacement]]
+device_id = "AGU-S-GE-014:d0"
+replace_with = "bridge"
+
+[replacement.link_assignment]
+"d0:i0" = ["AGU-S-GE-011", "AGU-S-GE-058"]
+"d1:i0" = ["AGU-S-GE-015"]
+```
+
+The first member retains the original device ID. Additional members receive
+unused IDs on the same site. Each profile defines connectivity and routing.
+The original mounting height is inherited when a member profile omits it.
+Local aliases index members and their profile interfaces from zero. The
+preview and report return the actual device IDs and interface mapping.
+Declare internal links only for wired pairs. Independent POP radios use
+connected profiles and need no internal link.
+
+For an assembly or explicitly mapped profile, assign every incident RF link
+exactly once by original peer site ID or original peer interface ID. Use
+interface IDs for ambiguous sites. Both ends may be replaced in one recipe.
+Each selected device uses the same mapping for that action. Missing, extra,
+ambiguous and incompatible assignments fail before publication. Existing
+internal links must retain valid endpoints. Ordinary profile replacements
+without a mapping retain their previous behavior.
 
 Recipe additions may use existing scenario/catalog sections (`scenario`,
 `antennas`, `antenna_library`, `interfaces`, `devices`, `metrics`, `net`) and
@@ -262,9 +296,9 @@ source/recipe SHA-256, `selection_preview`, `sets`, `assignments`, diagnostics,
 
 Source/destination folders must be separate and non-nested. A standalone source
 snapshot must not reside inside the destination. New/recipe-only destinations
-are supported. Identical existing prepared inputs can be reused without replacing
-generated results. Changed prepared inputs require a new destination or explicit
-`reapply=True`, which stages new inputs, backs up previous inputs and generated
+are supported. Existing prepared projects require explicit
+`overwrite=True` (or the compatibility alias `reapply=True`) even for identical
+inputs. The SDK stages new inputs, backs up previous inputs and generated
 outputs under `.outputs/replacement-backups/`, and publishes with rollback on
 publication failure. The report then includes `previous_project_backup`.
 Reruns must use the original network, never feed the replaced destination back

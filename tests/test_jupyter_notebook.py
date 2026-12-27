@@ -40,7 +40,8 @@ destination.mkdir(parents=True)
 for name in FILES_VALUE:
     shutil.copyfile(source/name, destination/name)
 os.environ['CISEI_EXAMPLES_WORKSPACE'] = str(workspace)
-patches.setattr(cisei_planning_sdk_v2, 'PlanningClient', lambda url, workspace, **kwargs: sdk_for(Path(workspace), api))
+patches.setattr(cisei_planning_sdk_v2, 'PlanningClient', lambda workspace, **kwargs: sdk_for(Path(workspace).resolve(), api))
+os.chdir(workspace/'projects')
 '''.replace('PROJECT_VALUE', repr(project_name)).replace('FILES_VALUE', repr(files)).replace('TEST_ROOT_VALUE', repr(str(tmp_path))).replace('ROOT_VALUE', repr(str(root)))
     notebook.cells.insert(0, nbformat.v4.new_code_cell(bootstrap))
     return notebook, path
@@ -61,7 +62,7 @@ patches.setattr(runtime, 'get_geo_pool', geo_pool)
 
 inspected = []
 class FeaturesNotebook:
-    def __init__(self, url):
+    def __init__(self, url, *, timeout):
         self.client = self
     def link(self, tx, rx, **settings):
         inspected.append((tx, rx, settings))
@@ -81,10 +82,17 @@ del candidates, solution
 worker_disconnect(runtime)
 assert project.activate()['checkpoint_restored']
 """))
-    notebook.cells.append(nbformat.v4.new_code_cell("""
+    close_cell = next(i for i, cell in enumerate(notebook.cells)
+                      if cell.cell_type == "code" and "project.close()" in cell.source)
+    notebook.cells.insert(close_cell, nbformat.v4.new_code_cell("""
+from cisei_planning_sdk_v2.jupyter import show_cell_evaluation
+evaluation = project.cell.evaluate(rank_threshold=2)
+show_cell_evaluation(project, evaluation)
+"""))
+    notebook.cells.insert(close_cell + 1, nbformat.v4.new_code_cell("""
 assert tuning['valid'] and tuning['rotation']
 if any(row['applied'] for row in tuning['rotation']):
-    assert (project.path / 'outputs/applied_antenna_placements.toml').is_file()
+    assert (project.path / tuning['placement_layer']).is_file()
 assert candidates['valid'] and candidates['candidate_edges'] and candidates['rpl_nodes']
 assert metrics['valid'] and metrics['complete']
 assert solution['valid'] and solution['planned_edges']
@@ -110,12 +118,15 @@ for group in ('Candidates', 'Selected'):
     assert tx != rx and settings == {'tx_ha': heights[src], 'rx_ha': heights[dst], 'freq_mhz': 915.0}
 inspector._close(None)
 assert inspected[-1] == 'closed'
-assert project.close()['deleted']
+
 """))
     NotebookClient(notebook, timeout=240, kernel_name='python3',
                    resources={'metadata': {'path': str(path.parent)}}).execute()
     for call in ('show_cell_metrics(metrics)', 'show_cell_evaluation(project, evaluation)'):
         cell = next(cell for cell in notebook.cells if cell.cell_type == 'code' and call in cell.source)
-        assert any('text/html' in output.get('data', {}) for output in cell.outputs)
+        if call == "show_cell_metrics(metrics)":
+            assert any("Candidate graph updated:" in output.get("text", "") for output in cell.outputs)
+        else:
+            assert any('text/html' in output.get('data', {}) for output in cell.outputs)
     assert all('application/json' not in output.get('data', {})
                for cell in notebook.cells for output in cell.get('outputs', []))

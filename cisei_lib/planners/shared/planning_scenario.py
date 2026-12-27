@@ -13,6 +13,7 @@ from cisei_lib.planners.shared.planner_classes import (
     AntennaSpec,
     Device,
     RadioInterface,
+    validate_feeder_loss,
     Site,
     SiteNode,
     SitePattern,
@@ -346,6 +347,8 @@ class PlanningScenario:
                     f"Interface profile {profile_id!r} requires {key!r}"
                 )
 
+        if "feeder_loss_db" in profile:
+            profile["feeder_loss_db"] = validate_feeder_loss(profile["feeder_loss_db"])
         for key in ("freq_mhz", "tx_power_dbm"):
             if key in profile:
                 profile[key] = self._finite_float(profile[key], key)
@@ -805,6 +808,8 @@ class PlanningScenario:
                 "lon": node.site.lon,
                 "x": node.site.x,
                 "y": node.site.y,
+                "terrain_elevation_m": node.site.terrain_elevation_m,
+                "platform_height_m": node.site.platform_height_m or None,
                 "mount_height_m": device.mount_height_m,
                 "connected": device.connected,
                 "can_route": device.can_route,
@@ -1413,7 +1418,7 @@ class PlanningScenario:
             raise error
 
         profile = self.device_profiles[profile_id]
-        for field in ("lat", "lon", "x", "y", "mount_height_m", "ant_h", "antenna_height_m"):
+        for field in ("lat", "lon", "x", "y", "terrain_elevation_m", "platform_height_m", "mount_height_m", "ant_h", "antenna_height_m"):
             try:
                 self._optional_float(record.get(field))
             except (ValueError, TypeError) as exc:
@@ -1448,6 +1453,8 @@ class PlanningScenario:
             "x",
             "y",
             "kind",
+            "terrain_elevation_m",
+            "platform_height_m",
             "mount_height_m",
             "ant_h",
             "antenna_height_m",
@@ -1458,6 +1465,8 @@ class PlanningScenario:
         }
         site = Site(
             site_id=site_id,
+            terrain_elevation_m=self._optional_float(record.get("terrain_elevation_m")),
+            platform_height_m=self._optional_float(record.get("platform_height_m")) or 0.0,
             lat=self._optional_float(record.get("lat")),
             lon=self._optional_float(record.get("lon")),
             x=self._optional_float(record.get("x")),
@@ -1509,7 +1518,8 @@ class PlanningScenario:
                     max_links=self._max_links_value(
                         interface_profile.get("max_links")
                     ),
-                    extra={"interface_profile": interface_profile_id},
+                    extra={"interface_profile": interface_profile_id,
+                           **{k: interface_profile[k] for k in ("feeder_loss_db",) if k in interface_profile}},
                     enabled=interface_profile.get("enabled", True),
                 )
             )
@@ -1546,13 +1556,15 @@ class PlanningScenario:
         devices_config = list(config.pop("devices", []))
         interfaces_config = list(config.pop("interfaces", []))
 
-        known_site_keys = {"site_id", "kind", "lat", "lon", "x", "y"}
+        known_site_keys = {"terrain_elevation_m", "platform_height_m", "site_id", "kind", "lat", "lon", "x", "y"}
         site_id = PlanningScenario._clean_id(
             config.get("site_id"),
             "site id",
         )
         site = Site(
             site_id=site_id,
+            terrain_elevation_m=PlanningScenario._optional_float(config.get("terrain_elevation_m")),
+            platform_height_m=PlanningScenario._optional_float(config.get("platform_height_m")) or 0.0,
             kind=str(config.get("kind", "field")),
             lat=(
                 float(config["lat"])
@@ -1711,6 +1723,7 @@ class PlanningScenario:
             "azimuth_deg",
             "downtilt_deg",
             "beamwidth_deg",
+            "shadow_opposite",
             "shadow_azimuth_deg",
             "shadow_width_deg",
             "shadow_loss_db",
@@ -1798,6 +1811,8 @@ class PlanningScenario:
             "lon",
             "x",
             "y",
+            "terrain_elevation_m",
+            "platform_height_m",
             "mount_height_m",
             "connected",
             "can_route",
